@@ -80,6 +80,10 @@ h2{font-size:1.45rem; margin:0}
 .botao:hover{background:var(--ouro); border-color:var(--ouro); color:var(--azul)}
 .botao:focus-visible{outline:3px solid var(--ouro); outline-offset:3px}
 .botao svg{width:16px; height:16px}
+.guia{display:inline-flex; align-items:center; gap:5px; margin-top:10px; font-size:.82rem; font-weight:700; color:var(--suave); text-decoration:none}
+.guia:hover{color:var(--azul-2); text-decoration:underline}
+.guia:focus-visible{outline:3px solid var(--ouro); outline-offset:2px; border-radius:4px}
+.guia svg{width:14px; height:14px}
 
 .artigo2{margin:44px auto 0; max-width:1180px; padding:0 24px}
 .artigo2 blockquote{margin:0; padding:20px 24px; border-left:6px solid var(--ouro); background:var(--cartao);
@@ -97,6 +101,7 @@ footer{max-width:1180px; margin:0 auto; padding:32px 24px 40px; color:var(--suav
   :root{--papel:#070c1e; --tinta:#eef1fb; --suave:#a9b3d6; --cartao:rgba(18,26,54,.78); --linha:rgba(143,168,255,.18)}
   .botao{background:var(--ouro); border-color:var(--ouro); color:#0b2a7a}
   .botao:hover{background:transparent; color:var(--ouro)}
+  .guia:hover{color:var(--ouro)}
 }
 @media (prefers-reduced-motion:reduce){ .hemiciclo circle{animation:none} .cartao,.faixa svg{transition:none} }
 </style>
@@ -276,6 +281,34 @@ footer{max-width:1180px; margin:0 auto; padding:32px 24px 40px; color:var(--suav
         <h3>Missão Humanidade (versão 2)</h3>
         <p>O mesmo mistério dos direitos perdidos, num campus em tons de azul, com mapa e caderno sempre à mão na barra de cima e a missão atual em destaque no fundo do ecrã.</p>
         <a class="botao" href="MissaoHumanidade/jogo2/index.html">Abrir jogo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </article>
+
+    <article class="cartao" data-pasta="Guardioes_dos_Direitos">
+      <div class="faixa" style="--c1:#0e2f66;--c2:#1f6fd1">
+        <img class="previa" src="assets/previews/Guardioes_dos_Direitos.jpg" alt="" loading="lazy" onerror="this.remove()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span class="tema">Direitos humanos 3D</span>
+      </div>
+      <div class="corpo">
+        <h3>Guardiões dos Direitos</h3>
+        <p>9 de dezembro, véspera do Dia dos Direitos Humanos: os 30 artigos da Declaração Universal apagaram-se. Explora a sede, ajuda quem precisa e recupera-os antes da cerimónia de Paris, 1948.</p>
+        <a class="botao" href="Guardioes_dos_Direitos/index.html">Abrir jogo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="guia" href="Guardioes_dos_Direitos/guia-guardioes-dos-direitos.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Guia do jogo (PDF)</a>
+      </div>
+    </article>
+
+    <article class="cartao" data-pasta="Perto_de_Casa">
+      <div class="faixa" style="--c1:#7a3b12;--c2:#e07b39">
+        <img class="previa" src="assets/previews/Perto_de_Casa.jpg" alt="" loading="lazy" onerror="this.remove()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+        <span class="tema">Direitos humanos · escola</span>
+      </div>
+      <div class="corpo">
+        <h3>Perto de Casa</h3>
+        <p>És o novo repórter do jornal da escola do bairro. Em cinco capítulos e um epílogo, descobre onde começam os direitos humanos e ajuda o 7.º 1 a escrever a sua Carta da Turma.</p>
+        <a class="botao" href="Perto_de_Casa/index.html">Abrir jogo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="guia" href="Perto_de_Casa/guia-perto-de-casa.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Guia do jogo (PDF)</a>
       </div>
     </article>
 

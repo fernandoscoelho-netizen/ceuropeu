@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-28T18:32:13+00:00",
+  "gerado": "2026-11-28T19:40:58+00:00",
   "pastas": [
     {
       "pasta": "Clube_Europeu_UE",
@@ -195,6 +195,45 @@
       ]
     },
     {
+      "pasta": "Guardioes_dos_Direitos",
+      "ficheiros": [
+        {
+          "nome": "data.js",
+          "caminho": "Guardioes_dos_Direitos/data.js",
+          "tamanho": 22201
+        },
+        {
+          "nome": "engine.js",
+          "caminho": "Guardioes_dos_Direitos/engine.js",
+          "tamanho": 66619
+        },
+        {
+          "nome": "game.js",
+          "caminho": "Guardioes_dos_Direitos/game.js",
+          "tamanho": 86276
+        },
+        {
+          "nome": "guia-guardioes-dos-direitos.pdf",
+          "caminho": "Guardioes_dos_Direitos/guia-guardioes-dos-direitos.pdf",
+          "tamanho": 2967737
+        },
+        {
+          "nome": "index.html",
+          "caminho": "Guardioes_dos_Direitos/index.html",
+          "tamanho": 16852
+        },
+        {
+          "nome": "three.min.js",
+          "caminho": "Guardioes_dos_Direitos/three.min.js",
+          "tamanho": 603445
+        }
+      ],
+      "principal": "Guardioes_dos_Direitos/index.html",
+      "paginas": [
+        "Guardioes_dos_Direitos/index.html"
+      ]
+    },
+    {
       "pasta": "MissaoHumanidade",
       "ficheiros": [
         {
@@ -262,6 +301,30 @@
       "paginas": [
         "Parlamento_Europeu_3D/index.html",
         "Parlamento_Europeu_3D/codigo-fonte/src/template.html"
+      ]
+    },
+    {
+      "pasta": "Perto_de_Casa",
+      "ficheiros": [
+        {
+          "nome": "guia-perto-de-casa.pdf",
+          "caminho": "Perto_de_Casa/guia-perto-de-casa.pdf",
+          "tamanho": 6001502
+        },
+        {
+          "nome": "index.html",
+          "caminho": "Perto_de_Casa/index.html",
+          "tamanho": 194068
+        },
+        {
+          "nome": "three.min.js",
+          "caminho": "Perto_de_Casa/three.min.js",
+          "tamanho": 603445
+        }
+      ],
+      "principal": "Perto_de_Casa/index.html",
+      "paginas": [
+        "Perto_de_Casa/index.html"
       ]
     },
     {

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardiões dos Direitos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, hopeful classroom adventure for ages 10 to 15
+   IDEA a living 3D diorama of a fictional peace headquarters at dusk on 9 December, ending in Paris 1948
+   PICTURE the full-screen toon-shaded world with an orbit camera; dozens of small characters with thin outlines
+   COLOUR assembly blue #1f6fd1 leads, sandstone and lawn support, sunset orange #ff8a3d accent
+   TYPE Baloo 2 + Nunito; LAYOUT world fills the screen, slim top bar, dialogue card at the bottom, centred cards */
+:root{color-scheme:light;--blue:#1f6fd1;--deep:#0e2f66;--ink:#13284d;--sun:#ff8a3d;--gold:#ffc845;--card:#fffdf8;--line:#e6dfcf;--ok:#23955a;--bad:#d23f55}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#0e2f66;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:filter 2.5s}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{min-height:44px;padding:8px 18px;border-radius:14px;border:2px solid var(--deep);background:#fff;color:var(--deep);font-weight:800}
+.btn:hover{background:#eef4ff}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,.art:focus-visible,.sw:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 0 #0b4596}
+.btn.pri:hover{background:#2c7fe6}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 14px;pointer-events:none;z-index:4}
+#hud>*{pointer-events:auto}
+#goal{font:600 15px Nunito,sans-serif;color:#12305e;text-align:left;cursor:pointer;max-width:min(620px,94vw);border-left:6px solid #ff8a3d;line-height:1.3}
+#goal b{color:#ff8a3d;margin-right:4px}
+.pill{background:rgba(255,253,248,.95);border-radius:16px;padding:6px 14px;box-shadow:0 3px 0 rgba(14,47,102,.28);display:flex;align-items:center;gap:10px;min-height:44px;border:2px solid #2a2140}
+.brand{font:800 20px/1 'Baloo 2',sans-serif;color:var(--deep);white-space:nowrap}
+.logo{width:26px;height:26px;flex:none}
+.prog{flex:1 1 250px;max-width:400px}
+.prog span{font-weight:800;font-size:14px;white-space:nowrap}
+.bar{flex:1;height:12px;border-radius:8px;background:#dfe7f5;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#4aa8ff);border-radius:8px;transition:width .7s}
+#zonetxt{font-weight:800;font-size:14px;white-space:nowrap}
+#seedtxt{font-weight:800;font-size:14px;white-space:nowrap}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav .btn{min-height:44px;padding:6px 12px;font-size:14px;border:2px solid #2a2140;box-shadow:0 3px 0 rgba(14,47,102,.28)}
+nav .btn[aria-pressed=true]{background:var(--deep);color:#fff}
+#camctl{position:fixed;right:14px;bottom:96px;display:grid;grid-template-columns:repeat(2,48px);gap:6px;z-index:4}
+#camctl .btn{min-height:48px;padding:0;font-size:22px;border:2px solid #2a2140;background:rgba(255,253,248,.92)}
+#act{position:fixed;right:14px;bottom:22px;min-height:60px;padding:10px 26px;font-size:18px;border-radius:20px;z-index:5;border:2px solid #2a2140}
+#tag{position:fixed;left:0;top:0;pointer-events:none;z-index:3;transform:translate(-50%,-100%);background:#fffdf8;border:2px solid #2a2140;border-radius:12px;padding:2px 10px;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 rgba(14,47,102,.3)}
+#tag small{font-weight:700;color:#56688a}
+#dlg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(800px,calc(100% - 24px));background:var(--card);border-radius:22px;border:3px solid #2a2140;box-shadow:0 6px 0 rgba(14,47,102,.4);display:flex;gap:14px;padding:14px;z-index:6;cursor:pointer}
+#por{width:112px;height:112px;border-radius:18px;flex:none;border:2px solid #2a2140;background:#bfe0ff}
+#dlg .who b{font:800 21px/1.1 'Baloo 2',sans-serif;color:var(--deep)}
+#dlg .who small{display:block;color:#56688a;font-weight:700;font-size:14px}
+#dtext{margin:6px 0 4px;font-size:17px;min-height:54px}
+#dch{display:grid;gap:8px;margin-top:6px}
+#dfoot{display:flex;justify-content:flex-end;gap:8px}
+.modal{position:fixed;inset:0;background:rgba(9,25,58,.55);display:grid;place-items:center;padding:16px;z-index:8}
+.card{background:var(--card);border-radius:24px;border:3px solid #2a2140;box-shadow:0 8px 0 rgba(14,47,102,.4);width:min(780px,100%);max-height:calc(100% - 20px);overflow:auto;padding:22px clamp(16px,3vw,28px)}
+.card h2{font:800 clamp(26px,4vw,34px)/1.05 'Baloo 2',sans-serif;margin:0 0 6px;color:var(--deep);text-wrap:balance}
+.card h3{font:800 20px/1.1 'Baloo 2',sans-serif;margin:16px 0 6px;color:var(--deep)}
+.card p{margin:6px 0 10px}
+.sub{color:#56688a;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:12px}
+.opt{min-height:52px;text-align:left;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700}
+.opt:hover{border-color:var(--blue)}
+.opt.sel{border-color:var(--blue);background:#e8f1ff}
+.opt.ok{border-color:var(--ok);background:#e3f6eb;color:#0f5a32}
+.opt.no{border-color:var(--bad);background:#fdebee;animation:shake .35s}
+.opt canvas{width:100%;aspect-ratio:1;border-radius:10px;display:block;margin-bottom:6px;background:#dbe9ff}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{min-height:24px;font-weight:700;margin-top:10px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}}
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.art{border-radius:16px;padding:10px 12px;background:#fff;border:2px solid var(--line);text-align:left;min-height:96px}
+.art.on{background:linear-gradient(160deg,#fff,#eaf2ff);border-color:#a9c6f2}
+.art .n{font:800 22px/1 'Baloo 2',sans-serif;color:var(--blue)}
+.art.off .n{color:#b9b2a2}
+.art p{margin:4px 0 0;font-size:14px;line-height:1.35}
+.big{display:grid;gap:10px;margin-top:10px}
+.big .art{display:flex;gap:14px;align-items:flex-start;min-height:0;animation:pop .45s both}
+.big .art .n{font-size:34px;min-width:64px;text-align:center;background:var(--blue);color:#fff;border-radius:14px;padding:10px 0}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.tabs .btn{min-height:40px;font-size:15px}
+.tabs .btn[aria-selected=true]{background:var(--deep);color:#fff}
+.clue{padding:8px 12px;border-left:4px solid var(--sun);background:#fff6ec;border-radius:8px;margin:6px 0;font-weight:700}
+.clue.done{border-color:var(--ok);background:#ecf8f0;color:#356b4b}
+.code{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.code i{font:800 40px/64px 'Baloo 2',sans-serif;width:56px;height:68px;text-align:center;border-radius:14px;background:#fff;border:3px solid var(--deep);font-style:normal;color:var(--deep)}
+.code i.e{color:#c9c2b1;border-style:dashed}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center}
+.pad .btn{min-height:56px;font-size:22px}
+.draft{font:700 22px/1.6 Georgia,serif;background:#fbf3df;border:2px dashed #c9b48a;border-radius:12px;padding:14px 16px}
+.draft button{font:inherit;border:0;background:none;padding:0 2px;border-bottom:3px dotted #c9b48a;color:#3a2a1a}
+.draft button:hover{background:#f3e2b8}
+.lang{font-size:18px;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:start}
+.lang.sel{border-color:var(--blue);background:#e8f1ff}.lang.ok{border-color:var(--ok);background:#e3f6eb;cursor:default}
+.lang small{display:block;font-size:13px;color:#56688a}
+.chip{display:inline-block;border-radius:10px;padding:2px 10px;font-weight:800;font-size:14px;background:#e8f1ff;color:var(--deep);margin:2px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.pers{display:flex;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px;align-items:center}
+.pers canvas{width:64px;height:64px;border-radius:10px;flex:none;background:#dbe9ff}
+.pers p{margin:0;font-size:14px;line-height:1.35}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
+.cromo{background:linear-gradient(170deg,#fff,#f4ecd9);border:3px solid #2a2140;border-radius:16px;padding:10px;text-align:center}
+.cromo canvas{width:120px;height:120px;border-radius:50%;border:3px solid #c8a040;background:#e8dcc0}
+.cromo b{display:block;font:800 18px/1.1 'Baloo 2',sans-serif;color:var(--deep);margin-top:4px}
+.cromo small{display:block;color:#56688a;font-weight:700;font-size:13px}
+.cromo p{font-size:14px;margin:6px 0 2px;line-height:1.35}
+.cromo i{font-size:12px;color:#7a6a4a}
+.cromo.off{filter:grayscale(1);opacity:.55}
+#toasts{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:9;display:grid;gap:8px;pointer-events:none;width:min(520px,calc(100% - 24px))}
+.toast{background:#fffdf8;border:3px solid #2a2140;border-radius:18px;padding:10px 16px;box-shadow:0 5px 0 rgba(14,47,102,.35);font-weight:800;animation:pop .4s both;display:flex;gap:12px;align-items:center}
+.toast .n{font:800 26px/1 'Baloo 2',sans-serif;background:var(--blue);color:#fff;border-radius:12px;padding:8px 10px;min-width:52px;text-align:center}
+#cap{position:fixed;left:14px;bottom:22px;z-index:5;max-width:min(360px,60vw);pointer-events:none}
+#cap div{background:rgba(9,25,58,.85);color:#fff;font-weight:700;border-radius:10px;padding:4px 10px;margin-top:4px;font-size:14px}
+#start{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 90% at 50% 0%,rgba(255,200,120,.35),rgba(14,47,102,.85))}
+#start .card{width:min(940px,100%)}
+.stgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:720px){.stgrid{grid-template-columns:minmax(0,1fr)}}
+#prev{width:100%;aspect-ratio:1;max-width:300px;border-radius:20px;border:3px solid #2a2140;background:#cfe3ff;display:block;margin:0 auto}
+.title{font:800 clamp(38px,7vw,60px)/1 'Baloo 2',sans-serif;color:var(--deep);margin:0}
+.swrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #2a2140;cursor:pointer;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--sun),0 0 0 5px #2a2140}
+.stbtn{min-height:40px;padding:4px 10px;font-size:14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700}
+.stbtn[aria-pressed=true]{border-color:var(--blue);background:#e8f1ff}
+label{font-weight:800}
+input[type=text],textarea,select{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:12px;border:2px solid #2a2140;padding:8px 12px;background:#fff}
+#fade{position:fixed;inset:0;background:#0b1430;opacity:0;pointer-events:none;z-index:9;transition:opacity 1.2s;display:grid;place-items:center;color:#f6e7c8;text-align:center}
+#fade.on{opacity:1;pointer-events:auto}
+#fade h1{font:800 clamp(34px,6vw,58px)/1.05 Georgia,serif;margin:0}
+#fade p{font:700 clamp(17px,2.4vw,22px)/1.4 Georgia,serif;margin:10px 0 0;opacity:.85}
+#vote{position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:5;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#vote div{background:#f6ecd4;border:3px solid #2a2140;border-radius:16px;padding:6px 16px;text-align:center;min-width:110px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#vote b{display:block;font:800 40px/1 Georgia,serif;color:#2a2140}
+#vote small{font-weight:800;font-size:13px;color:#5a4a3a}
+.cert canvas{width:100%;border-radius:12px;border:2px solid #2a2140}
+.tq li{margin:4px 0}
+@media(max-width:600px){#por{width:72px;height:72px}#dtext{font-size:16px}.brand{display:none}#camctl{bottom:92px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Mundo 3D do jogo: a sede da Casa Comum das Nações, com personagens a passear"></canvas>
+<header id="hud" hidden>
+ <div class="pill"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#1f6fd1"/><circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="7" fill="#ffc845"/><g stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"><path d="M20 4v4M20 32v4M4 20h4M32 20h4M8.7 8.7l2.8 2.8M28.5 28.5l2.8 2.8M8.7 31.3l2.8-2.8M28.5 11.5l2.8-2.8"/></g></svg><span class="brand">Guardiões dos Direitos</span></div>
+ <div class="pill prog"><span id="progtxt">Artigos recuperados: 0/30</span><div class="bar"><b id="progbar"></b></div></div>
+ <div class="pill" id="zonetxt">Praça das Bandeiras · 9 de dezembro, 17h30</div>
+ <div class="pill" id="seedtxt" title="Sementes para pedir pistas">🌱 1 semente</div>
+ <nav>
+  <button class="btn" id="bBook">Caderno</button>
+  <button class="btn" id="bHint">Pistas</button>
+  <button class="btn" id="bSnd" aria-pressed="false">Som ligado</button>
+  <button class="btn" id="bCap" aria-pressed="true">Legendas</button>
+  <button class="btn" id="bProf">Professor</button>
+ </nav>
+ <div style="flex-basis:100%;height:0;pointer-events:none"></div>
+ <button class="pill" id="goal" hidden title="Abrir as pistas do Artigo 1"></button>
+</header>
+<div id="camctl" hidden>
+ <button class="btn" id="cL" aria-label="Rodar a câmara para a esquerda">↺</button><button class="btn" id="cR" aria-label="Rodar a câmara para a direita">↻</button>
+ <button class="btn" id="cI" aria-label="Aproximar">+</button><button class="btn" id="cO" aria-label="Afastar">−</button>
+</div>
+<div id="tag" hidden></div>
+<button class="btn pri" id="act" hidden>Falar</button>
+<div id="dlg" hidden role="dialog" aria-live="polite">
+ <canvas id="por" width="224" height="224"></canvas>
+ <div style="flex:1">
+  <div class="who"><b id="dname"></b><small id="drole"></small></div>
+  <p id="dtext"></p>
+  <div id="dch"></div>
+  <div id="dfoot"><button class="btn pri" id="dnext">Continuar</button></div>
+ </div>
+</div>
+<div id="vote" hidden><div><b id="vF">0</b><small>A favor</small></div><div><b id="vC">0</b><small>Contra</small></div><div><b id="vA">0</b><small>Abstenções</small></div></div>
+<div class="modal" id="modal" hidden><div class="card" id="mcard" role="dialog" aria-modal="true"></div></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="cap" aria-live="polite"></div>
+<div id="fade"><div><h1 id="fadeT"></h1><p id="fadeP"></p></div></div>
+<div id="start">
+ <div class="card">
+  <div class="stgrid">
+   <div>
+    <p class="sub" style="margin:0">9 de dezembro · fim de tarde · Casa Comum das Nações</p>
+    <h1 class="title">Guardiões dos Direitos</h1>
+    <p>Amanhã é o Dia Internacional dos Direitos Humanos, mas os 30 artigos da Declaração Universal apagaram-se, um a um, levados pelo esquecimento. Um artigo só volta quando alguém o usa para ajudar outra pessoa. Explora a sede, ajuda quem precisa e recupera-os antes da cerimónia.</p>
+    <label for="pname">O teu nome de Guardião</label>
+    <input type="text" id="pname" maxlength="28" placeholder="Escreve o teu nome" autocomplete="off">
+    <div class="row">
+     <button class="btn pri" id="bGo">Começar a missão</button>
+     <button class="btn" id="bCont" hidden>Continuar a missão</button>
+     <button class="btn" id="bProf2">Modo professor</button>
+    </div>
+    <p class="sub" style="font-size:14px;margin-top:12px">Move-te com as setas, WASD ou tocando no chão. Arrasta para rodar a câmara, usa a roda ou os botões + e − para aproximar. E ou Espaço para falar, N para o caderno, H para pistas.</p>
+   </div>
+   <div>
+    <canvas id="prev" width="600" height="600" aria-label="Pré-visualização do teu Guardião"></canvas>
+    <div id="custom"></div>
+   </div>
+  </div>
+ </div>
+</div>
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

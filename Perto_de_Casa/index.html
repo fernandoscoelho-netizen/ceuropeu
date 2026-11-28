@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Perto de Casa · Jogo dos Direitos Humanos</title>
+<style>
+:root{--ink:#2b2233;--paper:#fff8ec;--paper2:#f6ead3;--coral:#e8684a;--teal:#2f8f88;--gold:#f2b544;--soft:#6d6273}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2140;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:10px 16px;font-size:16px;font-weight:700;color:var(--ink);box-shadow:0 3px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--coral);color:#fff}
+.btn.teal{background:var(--teal);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+#bubbles{position:fixed;inset:0;pointer-events:none;z-index:5}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 11px;font-size:14px;line-height:1.3;max-width:230px;text-align:center;box-shadow:0 3px 0 rgba(43,34,51,.35);animation:pop .18s ease-out}
+.bub:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.bub b{color:var(--coral)}
+@keyframes pop{from{transform:translate(-50%,-90%) scale(.7);opacity:0}to{transform:translate(-50%,-100%) scale(1);opacity:1}}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:flex-start;padding:12px;z-index:6;pointer-events:none}
+#hud>*{pointer-events:auto}
+.chip{background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:7px 14px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 var(--ink);font-size:15px}
+#obj{flex:1;max-width:520px;border-radius:16px;font-weight:600;font-size:15px;line-height:1.3}
+#obj small{display:block;color:var(--soft);font-weight:600}
+.seedI{width:16px;height:20px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#a0703c;border:2px solid var(--ink);position:relative}
+.seedI:after{content:"";position:absolute;width:8px;height:6px;background:#6cbf5a;border:2px solid var(--ink);border-radius:8px 0;top:-8px;left:4px}
+#hudR{margin-left:auto;display:flex;gap:8px}
+.pulse{animation:pulse 1.1s infinite}
+@keyframes pulse{50%{transform:scale(1.08);background:var(--gold)}}
+#noiteB{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:6;display:none;font-size:18px;background:#3b3f78;color:#fff}
+#dlg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:14px 18px 14px;z-index:8;display:none;box-shadow:0 5px 0 var(--ink)}
+#dlg .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.av{width:42px;height:42px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px;flex:none}
+.av.page{border-radius:6px;background:#fff;color:var(--ink);transform:rotate(-6deg)}
+#dlg .nm{font-weight:800;font-size:17px}
+#dlg .rl{font-size:13px;color:var(--soft);font-weight:600}
+#dlg .tx{font-size:18px;line-height:1.45;min-height:48px}
+#dlg .tx i{color:var(--soft)}
+#dlg .op{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#dlg .op .btn{text-align:left;font-size:16px;display:flex;gap:10px;align-items:center}
+#dlg .op .btn .tag{font-size:12px;background:var(--ink);color:#fff;border-radius:8px;padding:2px 7px;flex:none}
+#dlg .op .btn .fc{display:flex;gap:3px;margin-left:auto;flex:none}
+#dlg .op .btn .fc span{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);font-size:10px;display:grid;place-items:center;color:#fff;font-weight:800}
+#dlg .nx{display:flex;justify-content:flex-end;margin-top:6px}
+#meter{margin-left:auto;font-size:13px;font-weight:700;display:none;align-items:center;gap:4px}
+#meter i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);display:inline-block;background:#fff}
+#meter i.on{background:var(--teal)}
+.ovl{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(29,33,64,.45);padding:14px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);width:min(820px,100%);max-height:calc(100% - 10px);overflow:auto;padding:20px 22px;position:relative}
+.card h2{margin:0 0 6px;font-size:24px}
+.card h3{margin:16px 0 6px;font-size:17px}
+.x{position:absolute;top:10px;right:12px;background:none;border:none;font-size:28px;font-weight:800;color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.tabs button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:6px 12px;font-weight:700}
+.tabs button.on{background:var(--ink);color:#fff}
+.it{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.4}
+.it .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--teal)}
+.it.lock{opacity:.45;border-style:dashed}
+.q{margin:10px 0 14px}
+.q p{font-weight:700;margin:0 0 6px}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q .opts button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:8px 12px;font-size:15px;text-align:left}
+.q .opts button.ok{background:#bfe6c4}
+.q .opts button.no{background:#f7d2c8}
+.cromo{display:inline-flex;flex-direction:column;width:200px;vertical-align:top;margin:6px;border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.cromo .pic{height:90px;display:grid;place-items:center;font-size:34px;font-weight:800;color:#fff}
+.cromo .bd{padding:8px 10px;font-size:13px;line-height:1.35}
+.cromo .bd b{display:block;font-size:14px}
+.laco{display:flex;align-items:center;gap:10px;margin:6px 0}
+.laco .fio{flex:1;height:8px;border-radius:8px;background:#eee;border:2px solid var(--ink);overflow:hidden}
+.laco .fio i{display:block;height:100%}
+#start{display:flex;background:none;justify-content:flex-start;align-items:stretch;padding:0}
+#start .card{width:min(460px,100%);height:100%;max-height:none;border-radius:0 22px 22px 0;border-left:0;box-shadow:6px 0 0 var(--ink);padding:24px 24px 30px}
+.logo{font-size:38px;font-weight:900;line-height:1;letter-spacing:-.01em}
+.logo span{color:var(--coral)}
+.sub{color:var(--soft);font-weight:700;margin:6px 0 12px}
+.quote{font-style:italic;background:var(--paper2);border-left:5px solid var(--gold);padding:8px 12px;border-radius:8px;font-size:14px;line-height:1.4}
+.fl{margin:12px 0 4px;font-weight:800;font-size:14px}
+.sw{display:flex;flex-wrap:wrap;gap:7px}
+.sw button{min-width:34px;height:34px;border-radius:10px;border:2.5px solid var(--ink);background:#fff;font-size:13px;font-weight:700;padding:0 8px}
+.sw button.on{outline:3px solid var(--coral);outline-offset:2px}
+input[type=text],textarea{width:100%;font:inherit;font-size:17px;padding:9px 12px;border:2.5px solid var(--ink);border-radius:12px;background:#fff}
+#duplaBox{margin-top:16px;padding:12px;border:2.5px dashed var(--ink);border-radius:14px;background:#fff;display:none}
+#duplaBox .nmd{font-size:22px;font-weight:900}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#fim .card{width:min(900px,100%)}
+.jornal{background:#fdfbf6;border:2.5px solid var(--ink);border-radius:12px;padding:12px 16px;font-family:Georgia,serif}
+.jornal .mast{font-weight:900;font-size:22px;border-bottom:3px double var(--ink);padding-bottom:4px;margin-bottom:8px;letter-spacing:.02em}
+.jornal .hl{font-size:21px;font-weight:700;line-height:1.25}
+#carta{background:#fffdf7;border:3px solid var(--ink);border-radius:6px;padding:18px 22px;margin-top:14px;font-family:Georgia,serif;position:relative}
+#carta h3{font-size:24px;margin:0 0 4px;text-align:center}
+#carta .cl{font-size:20px;line-height:1.45;margin:14px 0}
+#carta .ass{font-size:14px;color:var(--soft);text-align:right}
+.comp{display:grid;gap:10px}
+.comp .opts button{width:100%}
+#prev{font-size:18px;font-family:Georgia,serif;background:#fffdf7;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;min-height:54px}
+#mute{width:44px;justify-content:center;padding:7px}
+.help{position:fixed;right:12px;bottom:12px;z-index:4;background:rgba(255,248,236,.9);border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:600;max-width:260px}
+#phone .card{width:min(400px,100%);background:#1f1d2b;color:#fff;border-radius:34px;padding:16px 14px}
+.ph-h{display:flex;align-items:center;gap:10px;padding:4px 6px 10px;border-bottom:1px solid #444}
+.ph-h b{font-size:17px}.ph-h small{color:#aaa}
+.ph-m{display:flex;flex-direction:column;gap:6px;padding:12px 4px;min-height:280px}
+.ph-m .m{background:#2e2b40;border-radius:14px;padding:7px 11px;max-width:82%;font-size:15px;animation:pop .2s}
+.ph-m .m i{display:block;font-style:normal;font-size:12px;font-weight:800;color:#f2b544}
+.ph-m .m.me{align-self:flex-end;background:#2f8f88}
+.ph-m .ft{height:120px;border-radius:10px;background:repeating-linear-gradient(45deg,#57536e,#57536e 8px,#4a465f 8px,#4a465f 16px);display:grid;place-items:center;font-size:13px;color:#ddd;filter:blur(.4px);margin-top:4px;text-align:center;padding:8px}
+#phone .op{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#phone .op .btn{text-align:left;font-size:15px}
+.dp{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.dp .pp{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:8px}
+.dp .pp .nmx{display:flex;align-items:center;gap:8px;font-weight:800}
+.dp .pp .av{width:32px;height:32px;font-size:14px}
+.nuv{display:block;width:100%;margin-top:7px;text-align:left;border:2px solid var(--ink);border-radius:18px;padding:7px 10px;background:#f1eef7;font-size:14px;line-height:1.3}
+.nuv.sel{background:var(--gold)}
+.nuv.done{background:#d8f0db;text-decoration:line-through;opacity:.7}
+.hand{display:flex;flex-wrap:wrap;gap:8px}
+.hand button{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:7px 10px;font-size:14px;text-align:left;max-width:260px}
+.hand button .k{display:block;font-size:11px;font-weight:800;color:var(--teal);text-transform:uppercase}
+#debMsg{min-height:44px;background:var(--paper2);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}
+.tal{display:flex;align-items:center;gap:8px;margin:6px 0}.tal b{width:180px}.tal .bar{flex:1;height:18px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}.tal .bar i{display:block;height:100%;background:var(--teal);transition:width .4s}
+.caps{display:grid;gap:6px;margin-top:10px}
+.caps button{text-align:left;font-size:14px;padding:8px 12px}
+@media (max-width:640px){#obj{font-size:13px}.logo{font-size:30px}#dlg .tx{font-size:16px}.help{display:none}}
+@media print{
+ body *{visibility:hidden!important}
+ #carta,#carta *{visibility:visible!important}
+ #carta{position:fixed;left:0;top:0;width:100%;border:3px solid #000}
+ html,body{background:#fff;overflow:visible}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="bubbles"></div>
+
+<div id="hud" style="display:none">
+ <div class="chip" id="obj">Conhece o Artigo 1, o teu companheiro de bolso.</div>
+ <div id="hudR">
+  <button class="chip" id="seedC" title="Sementes"><span class="seedI"></span><span id="seedN">0</span></button>
+  <button class="chip" id="lenteB" style="display:none" title="Lente dos direitos">👁 Lente</button>
+  <button class="chip" id="art1B" title="Pedir uma pista ao Artigo 1">📄 Artigo 1</button>
+  <button class="chip" id="cadB" title="Abrir o caderno do Guardião">📓 Caderno</button>
+  <button class="chip" id="mute" title="Som">🔊</button>
+ </div>
+</div>
+<button class="btn" id="noiteB">🌙 Esperar pela noite</button>
+<div class="help" id="help">Arrasta para rodar a câmara 360º · roda do rato ou dois dedos para aproximar · toca em qualquer pessoa</div>
+
+<div id="dlg">
+ <div class="hd"><div class="av" id="dAv"></div><div><div class="nm" id="dNm"></div><div class="rl" id="dRl"></div></div><div id="meter">Calma <i></i><i></i><i></i></div></div>
+ <div class="tx" id="dTx"></div>
+ <div class="op" id="dOp"></div>
+ <div class="nx" id="dNx"><button class="btn" id="dGo">Continuar ▸</button></div>
+</div>
+
+<div class="ovl" id="start">
+ <div class="card">
+  <div class="logo">Perto <span>de Casa</span></div>
+  <div class="sub">Cinco capítulos e um epílogo · a semana dos Direitos Humanos</div>
+  <div class="quote">«Onde começam, afinal, os direitos humanos? Em pequenos lugares, perto de casa.» <b style="font-style:normal">Eleanor Roosevelt, 1958</b></div>
+  <p style="font-size:15px;line-height:1.45">És o novo repórter do jornal da Escola do Alto da Fonte. Faltam poucos dias para a Noite dos Direitos, a 10 de dezembro, e o 7.º 1 vai escrever a sua Carta da Turma. Primeiro, cria o teu Guardião.</p>
+  <div class="fl">O nome que vai aparecer na Carta</div>
+  <input type="text" id="nome" maxlength="24" placeholder="Escreve um nome ou alcunha" autocomplete="off">
+  <div class="fl">Pele</div><div class="sw" id="swSkin"></div>
+  <div class="fl">Cabelo</div><div class="sw" id="swHairS"></div><div class="sw" id="swHairC" style="margin-top:7px"></div>
+  <div class="fl">Camisola</div><div class="sw" id="swShirt"></div>
+  <div class="fl">Acessório</div><div class="sw" id="swAcc"></div>
+  <div class="row"><button class="btn teal" id="sortB">🎲 Sortear a minha dupla</button></div>
+  <div id="capsBox"></div>
+  <div id="duplaBox">
+   <div style="font-size:13px;font-weight:800;color:var(--soft)">A TUA DUPLA NESTA PARTIDA</div>
+   <div class="nmd" id="dupNm">…</div>
+   <div id="dupDs" style="font-size:14px;line-height:1.4;margin-top:4px"></div>
+   <div style="font-size:12.5px;color:var(--soft);margin-top:6px">Cada partida sorteia outra pessoa, e a história conta-se de outro ponto de vista.</div>
+   <div class="row"><button class="btn pri" id="goB">Começar ▸</button></div>
+  </div>
+ </div>
+</div>
+
+<div class="ovl" id="cad"><div class="card"><button class="x" id="cadX">×</button><h2>📓 Caderno do Guardião</h2><div class="tabs" id="cadT"></div><div id="cadC"></div></div></div>
+<div class="ovl" id="profO" style="z-index:60"><div class="card"><button class="x" id="profX">×</button><h2>👩‍🏫 Modo professor</h2><div class="tabs" id="profT"></div><div id="profC"></div></div></div>
+<div class="ovl" id="compO"><div class="card" id="compC"></div></div>
+<div class="ovl" id="fim"><div class="card" id="fimC"></div></div>
+<div class="ovl" id="phone"><div class="card" id="phoneC"></div></div>
+<div class="ovl" id="debO"><div class="card" id="debC"></div></div>
+<div class="ovl" id="urnaO"><div class="card" id="urnaC"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="three.min.js"><\/script>')</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const V3=THREE.Vector3;
+
+/* ---------- renderer & scene ---------- */
+const cv=$('cv');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,0.1,400);
+function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+
+const gData=new Uint8Array([92,92,92,255,165,165,165,255,232,232,232,255]);
+const grad=new THREE.DataTexture(gData,3,1,THREE.RGBAFormat);
+grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
+const MC={};
+function mat(c,o){const k=c+(o?JSON.stringify(Object.keys(o)):'');if(o)return new THREE.MeshToonMaterial(Object.assign({color:c,gradientMap:grad},o));return MC[k]||(MC[k]=new THREE.MeshToonMaterial({color:c,gradientMap:grad}));}
+const OUT=new THREE.MeshBasicMaterial({color:0x2b2233,side:THREE.BackSide});
+const LINE=new THREE.LineBasicMaterial({color:0x3a2e44,transparent:true,opacity:.55});
+const GC={};
+const box=(w,h,d)=>GC['b'+w+h+d]||(GC['b'+w+h+d]=new THREE.BoxGeometry(w,h,d));
+const sph=(r,a=16,b=12)=>GC['s'+r+a]||(GC['s'+r+a]=new THREE.SphereGeometry(r,a,b));
+const cyl=(t,b,h,s=12)=>GC['c'+t+b+h+s]||(GC['c'+t+b+h+s]=new THREE.CylinderGeometry(t,b,h,s));
+function part(par,geo,c,x,y,z,o={}){
+ const m=new THREE.Mesh(geo,o.mat||mat(c));m.position.set(x,y,z);
+ m.castShadow=o.shadow!==false;m.receiveShadow=!!o.recv;
+ if(o.outline!==false){const e=new THREE.Mesh(geo,OUT);e.scale.setScalar(o.os||1.08);m.add(e);}
+ par.add(m);return m;}
+function blk(par,w,h,d,c,x,y,z,o={}){
+ const g=box(w,h,d);const m=new THREE.Mesh(g,o.mat||mat(c));m.position.set(x,y,z);
+ m.castShadow=o.shadow!==false;m.receiveShadow=o.recv!==false;
+ if(o.edges!==false){const l=new THREE.LineSegments(GC['e'+w+h+d]||(GC['e'+w+h+d]=new THREE.EdgesGeometry(g)),LINE);m.add(l);}
+ par.add(m);return m;}
+function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}return t;}
+
+/* ---------- sky, lights ---------- */
+function skyTex(top,mid,bot){return ctex(8,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,top);gr.addColorStop(.5,mid);gr.addColorStop(.62,bot);gr.addColorStop(1,bot);g.fillStyle=gr;g.fillRect(0,0,w,h);});}
+const skyDay=new THREE.Mesh(new THREE.SphereGeometry(200,24,16),new THREE.MeshBasicMaterial({map:skyTex('#79a9d6','#f7c58e','#f2a46c'),side:THREE.BackSide,fog:false,transparent:true,depthWrite:false}));
+const skyNight=new THREE.Mesh(new THREE.SphereGeometry(199,24,16),new THREE.MeshBasicMaterial({map:skyTex('#0b1230','#2a2d5e','#4a3760'),side:THREE.BackSide,fog:false,transparent:true,opacity:0,depthWrite:false}));
+scene.add(skyDay,skyNight);
+// stars
+{const g=new THREE.BufferGeometry(),p=[];for(let i=0;i<400;i++){const a=rnd()*Math.PI*2,e=.15+rnd()*1.2;p.push(Math.cos(a)*Math.cos(e)*190,Math.sin(e)*190,Math.sin(a)*Math.cos(e)*190);}g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+ var stars=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.4,transparent:true,opacity:0,fog:false}));scene.add(stars);}
+scene.fog=new THREE.Fog(0xf3c9a0,55,140);
+const hemi=new THREE.HemisphereLight(0xffe2b8,0x8a6f8f,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffb46b,1.05);sun.position.set(-34,20,22);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:120});sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.02;
+scene.add(sun);
+const lamps=[];
+
+/* ---------- world ---------- */
+const W=new THREE.Group();scene.add(W);
+const calc=ctex(256,256,(g,w,h)=>{g.fillStyle='#e9dcc3';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16){const s=rnd();g.fillStyle=s<.12?'#d9c7a6':s<.2?'#f4ead7':'#e4d5b8';g.beginPath();g.roundRect?g.roundRect(x+1.5,y+1.5,13,13,4):g.rect(x+1.5,y+1.5,13,13);g.fill();}
+ g.strokeStyle='rgba(120,100,80,.25)';g.lineWidth=1;for(let y=0;y<h;y+=16){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}},[18,18]);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat('#9cbf78'));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;W.add(ground);
+const patio=new THREE.Mesh(new THREE.PlaneGeometry(46,36),mat('#ffffff',{map:calc}));patio.rotation.x=-Math.PI/2;patio.position.set(-2,0.01,-1);patio.receiveShadow=true;W.add(patio);
+// street outside
+const rua=new THREE.Mesh(new THREE.PlaneGeometry(240,9),mat('#5d5a66'));rua.rotation.x=-Math.PI/2;rua.position.set(0,0.015,22);rua.receiveShadow=true;W.add(rua);
+for(let x=-100;x<100;x+=6){const d=new THREE.Mesh(box(2.6,.02,.25),mat('#f2efe6'));d.position.set(x,.03,22);W.add(d);}
+const passeio=new THREE.Mesh(new THREE.PlaneGeometry(240,3),mat('#ffffff',{map:calc}));passeio.rotation.x=-Math.PI/2;passeio.position.set(0,0.02,18.4);passeio.receiveShadow=true;W.add(passeio);
+// campo
+const campo=new THREE.Mesh(new THREE.PlaneGeometry(13,9),mat('#5f9e78'));campo.rotation.x=-Math.PI/2;campo.position.set(9,0.025,-8.5);campo.receiveShadow=true;W.add(campo);
+{const lm=new THREE.MeshBasicMaterial({color:0xf5f1e6});const L=(w,d,x,z)=>{const m=new THREE.Mesh(box(w,.01,d),lm);m.position.set(x,.04,z);W.add(m);};
+ L(12.4,.1,9,-4.3);L(12.4,.1,9,-12.7);L(.1,8.4,2.8,-8.5);L(.1,8.4,15.2,-8.5);L(.1,8.4,9,-8.5);
+ const c=new THREE.Mesh(new THREE.RingGeometry(1.3,1.42,32),lm);c.rotation.x=-Math.PI/2;c.position.set(9,.04,-8.5);W.add(c);}
+// tabela de basquete
+{const g=new THREE.Group();g.position.set(14.6,0,-8.5);W.add(g);part(g,cyl(.08,.08,3.2),'#4b4d63',0,1.6,0);blk(g,.1,1.1,1.6,'#ffffff',-.15,3.1,0);part(g,new THREE.TorusGeometry(.28,.03,8,20),'#e8684a',-.5,2.8,0).rotation.x=Math.PI/2;}
+
+// escola
+const winMat=mat('#8fc0d8',{emissive:new THREE.Color(0),emissiveIntensity:1});
+const escola=new THREE.Group();W.add(escola);
+blk(escola,34,8.5,6,'#f1c99a',-2,4.25,-19.5);
+blk(escola,34.6,.5,6.6,'#fff4e2',-2,8.6,-19.5);
+blk(escola,34.4,.35,.2,'#fff4e2',-2,4.3,-16.4,{shadow:false});
+for(let i=0;i<11;i++){const x=-17.5+i*3.1;if(Math.abs(x-0.1)<1.6)continue;blk(escola,1.6,1.8,.2,'',x,2.3,-16.45,{mat:winMat});blk(escola,1.6,1.8,.2,'',x,6.2,-16.45,{mat:winMat});}
+blk(escola,2.8,3.2,.3,'#6b4b3a',0.1,1.6,-16.4);
+blk(escola,5,.25,1.6,'#d8cbb5',0.1,.12,-15.6);blk(escola,5,.25,1,'#d8cbb5',0.1,.37,-15.9);
+{const t=ctex(512,80,(g,w,h)=>{g.fillStyle='#fff8ec';g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#2b2233';g.font='bold 34px Trebuchet MS, sans-serif';g.textAlign='center';g.fillText('Escola Básica do Alto da Fonte',w/2,52);});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(9,1.4),new THREE.MeshBasicMaterial({map:t}));m.position.set(0.1,3.9,-16.28);escola.add(m);}
+{const t=ctex(256,128,(g,w,h)=>{g.fillStyle='#ffd34d';g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#2b2233';g.font='bold 30px Trebuchet MS';g.textAlign='center';g.fillText('ELEVADOR',w/2,52);g.fillText('AVARIADO',w/2,92);});
+ var elevSign=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.65),new THREE.MeshBasicMaterial({map:t}));elevSign.position.set(5.2,1.7,-16.28);escola.add(elevSign);elevSign.userData.bad=t;
+ blk(escola,1.6,2.6,.15,'#9aa3ad',5.2,1.3,-16.38);}
+// murais no muro da escola
+{const t=ctex(512,128,(g,w,h)=>{const cs=['#e8684a','#2f8f88','#f2b544','#6c63b5','#7cc16b'];for(let i=0;i<9;i++){g.fillStyle=cs[i%5];g.beginPath();g.arc(30+i*58,70+Math.sin(i)*20,34,0,7);g.fill();}g.fillStyle='#fff';g.font='bold 30px Trebuchet MS';g.fillText('TODOS DIFERENTES, TODOS IGUAIS',14,120);});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(9,2.2),new THREE.MeshBasicMaterial({map:t}));m.position.set(-12,1.4,-16.27);escola.add(m);}
+
+// refeitório (cutaway)
+const REF={x:-13,z:0};
+blk(W,14,.2,10,'#d9c7a5',-13,.1,0,{shadow:false});
+{const tile=ctex(128,128,(g,w,h)=>{g.fillStyle='#f6f2ea';g.fillRect(0,0,w,h);g.strokeStyle='#9ec3d6';g.lineWidth=3;for(let i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}g.fillStyle='#4f86b8';for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i+j)%2==0){g.beginPath();g.arc(16+i*32,16+j*32,6,0,7);g.fill();}},[6,1]);
+ blk(W,14,1.5,.3,'',-13,.85,-5,{mat:mat('#fff',{map:tile})});
+ const t2=tile.clone();t2.needsUpdate=true;t2.repeat.set(4,1);blk(W,.3,1.5,10,'',-20,.85,0,{mat:mat('#fff',{map:t2})});}
+for(const [x,z] of [[-20,-5],[-6,-5],[-20,5],[-6,5]])part(W,cyl(.15,.15,3.6),'#f1e3c6',x,1.8,z);
+blk(W,14.4,.25,.4,'#e8684a',-13,3.7,-5);blk(W,14.4,.25,.4,'#e8684a',-13,3.7,5);blk(W,.4,.25,10.4,'#e8684a',-20,3.7,0);blk(W,.4,.25,10.4,'#e8684a',-6,3.7,0);
+{const t=ctex(256,64,(g,w,h)=>{g.fillStyle='#e8684a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 40px Trebuchet MS';g.textAlign='center';g.fillText('Refeitório',w/2,46);});const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));m.position.set(-13,4.3,5);W.add(m);}
+// balcão
+blk(W,8,1.1,.9,'#c9d3db',-14,.75,-3.9);blk(W,8.2,.1,1.1,'#eef2f4',-14,1.35,-3.9);
+for(let i=0;i<4;i++)part(W,cyl(.3,.25,.25),'#b6c0c8',-17+i*2,1.5,-3.9);
+// mesas
+const TBL=[{x:-13,z:-1.3},{x:-13,z:2.2}];
+for(const t of TBL){blk(W,5.6,.1,1.2,'#f4ede0',t.x,.78,t.z);for(const dx of[-2.5,2.5])blk(W,.12,.72,1,'#8b8f9c',t.x+dx,.4,t.z,{edges:false});
+ for(const dz of[-.82,.82])blk(W,5.4,.08,.42,'#5aa6b2',t.x,.46,t.z+dz);}
+// cadeira da mochila (fim da mesa 1)
+blk(W,.5,.08,.5,'#e8684a',-9.6,.48,-1.3);blk(W,.5,.6,.08,'#e8684a',-9.35,.78,-1.3).rotation.y=Math.PI/2;
+for(const [dx,dz] of[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]])blk(W,.05,.46,.05,'#555',-9.6+dx,.23,-1.3+dz,{edges:false});
+const mochila=new THREE.Group();mochila.position.set(-9.6,.75,-1.3);W.add(mochila);blk(mochila,.42,.46,.26,'#6c63b5',0,0,0);blk(mochila,.3,.18,.08,'#f2b544',0,-.06,.15);
+// tabuleiros
+const trays=[];for(const [x,z] of [[-15.3,1.85],[-11.2,-.95],[-10.4,-.95],[-11.9,-1.65],[-10.8,2.55],[-11.6,2.55]]){trays.push(blk(W,.55,.04,.38,'#e5b36a',x,.85,z,{edges:false}));}
+
+// árvores
+function tree(x,z,s=1,c='#6fae5a'){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);W.add(g);
+ part(g,cyl(.22,.32,2.6,10),'#7a5236',0,1.3,0,{os:1.1});
+ for(const [a,b,c2,r] of [[0,3.4,0,1.5],[.9,3,.3,1.1],[-.9,3.1,-.2,1.15],[.2,4.2,.2,1.05],[-.3,3,.9,1],[.4,3.1,-.9,1]])part(g,sph(r,14,10),c,a,b,c2,{os:1.04});
+ return g;}
+tree(-1,-4.2,1.25);tree(-22,10,1.1,'#5f9e4d');tree(19,-14,1.2);tree(-23,-12,1);tree(20,14,1.1,'#7cba5e');tree(10,13.2,.9,'#5f9e4d');
+// banco sob a árvore
+function banco(x,z,ry=0,c='#4f86b8'){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;W.add(g);blk(g,2.2,.12,.6,c,0,.48,0);blk(g,2.2,.5,.1,c,0,.85,-.28);for(const dx of[-.95,.95])blk(g,.1,.46,.5,'#3d3a48',dx,.23,0,{edges:false});return g;}
+banco(-1.5,-2.2,Math.PI);banco(-6,6,Math.PI/2,'#e8684a');banco(4,-1.5,0,'#6c63b5');
+// jardim Eleanor
+const JAR={x:13,z:6};
+{const gr=new THREE.Mesh(new THREE.CircleGeometry(6.2,40),mat('#8ccf6a'));gr.rotation.x=-Math.PI/2;gr.position.set(JAR.x,.03,JAR.z);gr.receiveShadow=true;W.add(gr);
+ const rim=new THREE.Mesh(new THREE.RingGeometry(6.2,6.6,40),mat('#d9c7a5'));rim.rotation.x=-Math.PI/2;rim.position.set(JAR.x,.035,JAR.z);W.add(rim);
+ const az=ctex(256,64,(g,w,h)=>{g.fillStyle='#fbfbf6';g.fillRect(0,0,w,h);g.strokeStyle='#2f5fa8';g.lineWidth=3;for(let i=0;i<8;i++){const cx=16+i*32;g.strokeRect(cx-16,0,32,32);g.strokeRect(cx-16,32,32,32);g.beginPath();g.arc(cx,16,9,0,7);g.stroke();g.beginPath();g.arc(cx,48,9,0,7);g.stroke();g.fillStyle='#2f5fa8';g.fillRect(cx-3,13,6,6);g.fillRect(cx-3,45,6,6);}});
+ const bg=new THREE.Group();bg.position.set(JAR.x+.5,0,JAR.z-3.4);W.add(bg);
+ blk(bg,3.6,.5,.8,'',0,.25,0,{mat:mat('#fff',{map:az})});blk(bg,3.6,.12,.9,'#f4ede0',0,.56,0);blk(bg,3.6,.9,.25,'',0,1.0,-.33,{mat:mat('#fff',{map:az})});
+ const pl=ctex(512,160,(g,w,h)=>{g.fillStyle='#fbfbf6';g.fillRect(0,0,w,h);g.strokeStyle='#2f5fa8';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#2f5fa8';g.textAlign='center';g.font='italic bold 30px Georgia';g.fillText('«Em pequenos lugares,',w/2,58);g.fillText('perto de casa»',w/2,96);g.font='bold 22px Georgia';g.fillText('Eleanor Roosevelt · 1958',w/2,136);});
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.6),new THREE.MeshBasicMaterial({map:pl}));p.position.set(0,1.05,-.19);bg.add(p);
+ // canteiro
+ const cant=new THREE.Mesh(new THREE.CircleGeometry(1.6,24),mat('#7a5236'));cant.rotation.x=-Math.PI/2;cant.position.set(JAR.x-1.5,.05,JAR.z+1);W.add(cant);
+ for(let i=0;i<14;i++){const a=rnd()*7,r=rnd()*1.3;part(W,sph(.14,8,6),pick(['#e8684a','#f2b544','#ffffff','#c86bb5']),JAR.x-1.5+Math.cos(a)*r,.28,JAR.z+1+Math.sin(a)*r,{os:1.15});}
+ tree(JAR.x+4.6,JAR.z+1.8,.8,'#7cba5e');tree(JAR.x-4.6,JAR.z-2,.75);}
+// vedação e portão
+{const fz=16.5;for(let x=-24.5;x<=21;x+=1.5){if(x>-1.6&&x<3.2)continue;blk(W,.12,1.4,.12,'#3d3a48',x,.7,fz,{edges:false});}
+ blk(W,24,.12,.12,'#3d3a48',-13,1.35,fz,{edges:false});blk(W,18,.12,.12,'#3d3a48',12.1,1.35,fz,{edges:false});
+ blk(W,24,.5,.35,'#e9dcc3',-13,.25,fz);blk(W,18,.5,.35,'#e9dcc3',12.1,.25,fz);
+ for(const x of[-1.7,3.3])blk(W,.5,2.2,.5,'#e9dcc3',x,1.1,fz);
+ for(let z=-16;z<=16;z+=1.5){blk(W,.12,1.4,.12,'#3d3a48',-25,.7,z,{edges:false});if(z<3.5||z>8.5)blk(W,.12,1.4,.12,'#3d3a48',21,.7,z,{edges:false});}
+ blk(W,.35,.5,33,'#e9dcc3',-25,.25,0);blk(W,.35,.5,20,'#e9dcc3',21,.25,-6.5);blk(W,.35,.5,8,'#e9dcc3',21,.25,12.5);}
+// vasos e bicicleta
+for(const [x,z] of[[4.5,15.6],[-2.8,15.6],[8.5,15.4]]){part(W,cyl(.38,.28,.6),'#c8673f',x,.3,z);part(W,sph(.45,10,8),'#5f9e4d',x,.85,z);}
+const bike=new THREE.Group();bike.position.set(-5,0,13.5);bike.rotation.y=.4;W.add(bike);
+for(const dx of[-.55,.55]){const t=part(bike,new THREE.TorusGeometry(.36,.05,8,20),'#2b2233',dx,.38,0,{outline:false});}
+blk(bike,1.1,.06,.06,'#e8684a',0,.6,0,{edges:false});blk(bike,.06,.5,.06,'#e8684a',-.2,.45,0,{edges:false});blk(bike,.3,.06,.15,'#2b2233',-.3,.75,0,{edges:false});
+blk(bike,.4,.25,.35,'#d9b36c',.65,.82,0);
+// caixote e papeleiras
+for(const [x,z] of[[6.5,3],[-7.5,-10],[16,0]]){part(W,cyl(.3,.26,.8),'#2f8f88',x,.4,z);}
+// bairro (prédios para lá da rua)
+const bairro=new THREE.Group();W.add(bairro);
+{const cs=['#f4b9a0','#f6dc9c','#b9d7c9','#c9c2e6','#f2c79b','#a8cfe0','#f4cfd8'];let x=-60;
+ while(x<60){const w=6+rnd()*5,h=7+rnd()*9,c=pick(cs);blk(bairro,w,h,7,c,x+w/2,h/2,31);blk(bairro,w+.4,.5,7.4,'#fff4e2',x+w/2,h+.25,31);
+  for(let fy=2;fy<h-1.5;fy+=3)for(let fx=x+1.2;fx<x+w-1;fx+=2.2)blk(bairro,1.1,1.5,.2,'',fx+.5,fy,27.45,{mat:winMat,shadow:false,edges:false});
+  x+=w+.4;}
+ // café da esquina
+ const t=ctex(256,64,(g,w,h)=>{g.fillStyle='#2f8f88';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 36px Trebuchet MS';g.textAlign='center';g.fillText('Café Central',w/2,44);});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshBasicMaterial({map:t}));m.position.set(-8,3.2,27.35);bairro.add(m);
+ for(const x of[-10,-6])for(const z of[25.6]){part(bairro,cyl(.45,.45,.06),'#fff',x,.75,z);part(bairro,cyl(.05,.05,.75),'#555',x,.37,z,{outline:false});}
+ for(let i=-1;i<2;i++)blk(bairro,1.2,.06,1.6,'#e8684a',-8+i*3.6,2.4,26.6,{edges:false});}
+// candeeiros
+function lamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);W.add(g);part(g,cyl(.07,.1,3.8,8),'#3d3a48',0,1.9,0);
+ const b=new THREE.Mesh(sph(.26,12,10),new THREE.MeshBasicMaterial({color:0x8a8476}));b.position.y=3.95;g.add(b);
+ const l=new THREE.PointLight(0xffc66e,0,9,2);l.position.y=3.6;g.add(l);lamps.push({l,b});}
+lamp(9,2.5);lamp(17.5,9.5);lamp(-5,9);lamp(5,-14);lamp(-9,13);
+// luzes de Natal
+const bulbs=[];
+{const poles=[[-5,10],[9,10],[9,-2],[-5,-2]];const H=4.6;
+ for(const [x,z] of poles)part(W,cyl(.06,.08,H,8),'#3d3a48',x,H/2,z);
+ const cols=[0xff6a5a,0xffd35a,0x6ad1ff,0x9cff8a];
+ const segs=[[0,1],[1,2],[2,3],[3,0],[0,2],[1,3]];
+ for(const [a,b] of segs){const A=poles[a],B=poles[b];const n=22;
+  const pts=[];for(let i=0;i<=n;i++){const t=i/n;pts.push(new V3(A[0]+(B[0]-A[0])*t,H-.15-Math.sin(t*Math.PI)*1.2,A[1]+(B[1]-A[1])*t));}
+  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x2b2233}));W.add(ln);
+  for(let i=1;i<n;i++){const m=new THREE.Mesh(sph(.08,6,5),new THREE.MeshBasicMaterial({color:cols[i%4]}));m.position.copy(pts[i]);m.position.y-=.1;m.userData.c=new THREE.Color(cols[i%4]);W.add(m);bulbs.push(m);}}}
+
+/* ---------- mundo: sala, rua, mercearia, associação, palco ---------- */
+const signTex=(txt,bg,fg,w=512,h=96,font=40)=>ctex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);g.fillStyle=fg;g.font='bold '+font+'px Trebuchet MS';g.textAlign='center';g.fillText(txt,w/2,h/2+font*.36);});
+function sign(par,txt,bg,fg,x,y,z,w,h,ry=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:signTex(txt,bg,fg),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;par.add(m);return m;}
+// sala do 7.º 1 (em corte)
+const SALA={x:-17,z:-11};
+blk(W,10,.2,7,'#cdb89a',-17,.1,-11,{shadow:false});
+blk(W,.3,1.5,7,'#f6efe2',-22,.85,-11);blk(W,10,1.5,.3,'#f6efe2',-17,.85,-14.5);
+blk(W,.08,1.1,3.6,'#2f4f45',-21.8,1.75,-11);
+sign(W,'Sala do 7.º 1','#6c63b5','#fff',-17,2.3,-7.5,3,.6);
+for(const [x,z] of[[-22,-14.5],[-12,-14.5],[-12,-7.5],[-22,-7.5]])part(W,cyl(.12,.12,2.6),'#f1e3c6',x,1.3,z);
+const DESKS=[];for(const x of[-19.5,-17,-14.5])for(const z of[-13,-11,-9]){blk(W,.7,.06,1.1,'#e5c79b',x,.74,z);blk(W,.06,.7,.9,'#8b8f9c',x,.37,z,{edges:false});blk(W,.42,.06,.42,'#5aa6b2',x+.62,.46,z,{edges:false});DESKS.push([x,z]);}
+blk(W,1.4,.06,.8,'#c9a66b',-20.8,.8,-9.2);
+// passeio do outro lado da rua
+{const p=new THREE.Mesh(new THREE.PlaneGeometry(240,2.6),mat('#ffffff',{map:calc}));p.rotation.x=-Math.PI/2;p.position.set(0,.022,25.6);p.receiveShadow=true;W.add(p);}
+// paragem do autocarro
+const PAR={x:12,z:19.2};
+{const g=new THREE.Group();g.position.set(PAR.x,0,PAR.z);W.add(g);blk(g,3.4,.12,1.5,'#2f8f88',0,2.5,0);for(const x of[-1.6,1.6])blk(g,.1,2.5,.1,'#3d3a48',x,1.25,-.6,{edges:false});
+ const gl=new THREE.Mesh(box(3.2,1.8,.05),new THREE.MeshBasicMaterial({color:0xbfe3ea,transparent:true,opacity:.35}));gl.position.set(0,1.4,-.62);g.add(gl);
+ blk(g,2.6,.1,.45,'#e5b36a',0,.5,-.35);sign(g,'Paragem · Autocarro 7','#2f8f88','#fff',0,2.75,.2,2.6,.42);}
+// mercearia e carrinha
+sign(bairro,'Mercearia Ilídio','#e8684a','#fff',28,3.4,27.35,4.2,.85);
+for(let i=0;i<4;i++){blk(bairro,.7,.4,.5,'#a8743f',26.6+i*.85,.45,26.9);for(let j=0;j<3;j++)part(bairro,sph(.11,8,6),pick(['#e8684a','#f2b544','#7cc16b']),26.4+i*.85+j*.2,.72,26.9,{outline:false});}
+const carrinha=new THREE.Group();carrinha.position.set(22.3,0,25.7);W.add(carrinha);
+blk(carrinha,3.2,1.6,1.7,'#f4ede0',.2,1.15,0);blk(carrinha,1,1.1,1.7,'#f4ede0',-1.9,.9,0);blk(carrinha,.05,.5,1.4,'#8fc0d8',-2.42,1.15,0,{edges:false});
+sign(carrinha,'Mercearia Ilídio','#e8684a','#fff',.2,1.3,.87,2.4,.45);
+for(const x of[-1.7,1])for(const z of[-.8,.8]){const w=part(carrinha,cyl(.34,.34,.25,14),'#2b2233',x,.34,z,{outline:false});w.rotation.x=Math.PI/2;}
+// rampa nova (aparece se houver petição)
+const rampa=new THREE.Group();rampa.position.set(24.5,0,25.6);W.add(rampa);{const r=blk(rampa,1.6,.06,2.4,'#f2b544',0,.12,0);r.rotation.x=.09;sign(rampa,'Rampa nova · Junta de Freguesia','#f2b544','#2b2233',0,1.6,-1.3,2.4,.4);part(rampa,cyl(.04,.04,1.5,6),'#3d3a48',0,.75,-1.3,{outline:false});}
+rampa.visible=false;
+// associação de moradores (em corte)
+const ASS={x:31,z:-3};
+blk(W,12,.25,10,'#d9c7a5',31,.125,-3,{shadow:false});
+blk(W,.3,1.5,10,'#f2c79b',37,.85,-3);blk(W,12,1.5,.3,'#f2c79b',31,.85,-8);
+{const cs=[0xe8684a,0xf2b544,0x6c63b5,0x2f8f88,0x7cc16b,0x4f86b8];for(let i=0;i<6;i++){const v=new THREE.Mesh(box(.08,1.4,1.3),new THREE.MeshBasicMaterial({color:cs[i],transparent:true,opacity:.75}));v.position.set(37.05,2.4,-7.2+i*1.5+.5);W.add(v);}
+ blk(W,.2,.15,9.6,'#3d3a48',37.05,3.2,-3,{edges:false});blk(W,.2,.15,9.6,'#3d3a48',37.05,1.65,-3,{edges:false});}
+sign(W,'Associação de Moradores do Alto da Fonte','#2f8f88','#fff',25.1,2.6,3.3,4.6,.55,Math.PI/2);part(W,cyl(.06,.06,2.4,6),'#3d3a48',25.1,1.2,3.3,{outline:false});
+for(const [x,z] of[[25,-8],[37,-8],[37,2],[25,2]])part(W,cyl(.15,.15,3.4),'#f1e3c6',x,1.7,z);
+const prensa=new THREE.Group();prensa.position.set(35.4,0,-6.6);W.add(prensa);blk(prensa,1.2,1,.8,'#3d3a48',0,.75,0);blk(prensa,.9,.12,.6,'#9aa3ad',0,1.32,0);part(prensa,cyl(.05,.05,1.2,8),'#9aa3ad',0,1.6,0,{outline:false}).rotation.z=Math.PI/2;part(prensa,new THREE.TorusGeometry(.35,.04,6,16),'#e8684a',.65,1.6,0,{outline:false}).rotation.y=Math.PI/2;
+blk(W,2.6,.08,1,'#c9a66b',34.3,.85,-2.5);for(const dz of[-.35,.35])blk(W,.08,.75,.08,'#555',34.3,.45,-2.5+dz,{edges:false});
+for(let r=0;r<2;r++)for(let i=0;i<5;i++){const x=28.6+r*1.6,z=-6+i*1.5;blk(W,.45,.06,.45,'#e8684a',x,.5,z,{edges:false});blk(W,.06,.5,.45,'#e8684a',x-.2,.75,z,{edges:false});}
+const urna=new THREE.Group();urna.position.set(34.3,.9,-2.5);W.add(urna);blk(urna,.55,.55,.45,'#c9e3ea',0,.28,0);blk(urna,.3,.03,.05,'#2b2233',0,.56,0,{edges:false});urna.visible=false;
+// degrau da associação
+blk(W,.5,.25,3,'#cdbb9a',24.75,.125,-3);
+// palco para a Noite dos Direitos
+const palco=new THREE.Group();palco.position.set(2,0,-4.5);W.add(palco);
+blk(palco,7,.6,3,'#6b4b3a',0,.3,0);blk(palco,7.2,.12,3.2,'#c8673f',0,.62,0);
+sign(palco,'NOITE DOS DIREITOS · 10 DE DEZEMBRO','#2b2233','#f2b544',0,3.5,-1.3,6.6,.8);for(const x of[-3.4,3.4])part(palco,cyl(.08,.08,3.4,8),'#3d3a48',x,1.7,-1.3,{outline:false});
+palco.visible=false;
+// flores plantadas no epílogo
+const FLORES=new THREE.Group();W.add(FLORES);
+// sinal do elevador (muda se for arranjado)
+const elevTexOk=ctex(256,128,(g,w,h)=>{g.fillStyle='#7cc16b';g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#2b2233';g.font='bold 30px Trebuchet MS';g.textAlign='center';g.fillText('ELEVADOR',w/2,52);g.fillText('ARRANJADO',w/2,92);});
+// marcas da lente do Tomás
+const LENTE=new THREE.Group();scene.add(LENTE);LENTE.visible=false;
+{const rt=ctex(128,128,(g)=>{g.strokeStyle='#ff7a1a';g.lineWidth=12;g.beginPath();g.arc(64,64,50,0,7);g.stroke();g.fillStyle='rgba(255,122,26,.25)';g.fill();});
+ for(const [x,y,z] of[[0.1,.6,-15.2],[5.2,1.6,-16],[22.3,1.2,25.7],[24.75,.6,-3],[12,.6,18.6]]){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:rt,depthTest:false,transparent:true}));s.position.set(x,y,z);s.scale.set(2.4,2.4,1);s.renderOrder=6;LENTE.add(s);}}
+
+/* ---------- glow ---------- */
+const glowTex=ctex(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,4,64,64,62);r.addColorStop(0,'rgba(255,230,140,.95)');r.addColorStop(.4,'rgba(255,200,90,.45)');r.addColorStop(1,'rgba(255,190,80,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});
+const starTex=ctex(64,64,(g,w,h)=>{g.translate(32,32);g.fillStyle='#ffd35a';g.strokeStyle='#2b2233';g.lineWidth=3;g.beginPath();for(let i=0;i<10;i++){const r=i%2?11:26,a=i*Math.PI/5-Math.PI/2;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();g.fill();g.stroke();});
+function mkGlow(){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.85}));s.scale.set(2.6,3.2,1);s.position.y=1.1;
+ const st=new THREE.Sprite(new THREE.SpriteMaterial({map:starTex,depthTest:false,transparent:true}));st.scale.set(.42,.42,1);st.position.y=2.35;st.renderOrder=5;const g=new THREE.Group();g.add(s,st);g.visible=false;g.userData={s,st};return g;}
+
+/* ---------- people ---------- */
+const SKIN=['#f6d3b3','#e9b78f','#c98d61','#94603e','#5e3b28'];
+const HAIRC=['#2b1d16','#5a3a22','#a8743f','#e0bf73','#1a1a1a','#9a9a9a','#c4502f'];
+const SHIRT=['#e8684a','#2f8f88','#f2b544','#6c63b5','#7cc16b','#4f86b8','#e58fb0','#f4ede0','#3d3a48'];
+const PANTS=['#3d3a48','#4f6d9a','#6b5a4a','#2f3e5c','#7a6f84','#5b7a5a'];
+const PEOPLE=[];const PICK=[];
+function person(o){
+ const P={o,id:o.id||'',name:o.name||'',role:o.role||'',color:o.color||o.shirt,pitch:o.pitch||(300+rnd()*400),anim:null,t:rnd()*10,path:null,react:o.react||'wave',line:o.line||'',seated:false,wheel:!!o.wheel,speed:o.speed||4.2};
+ const g=new THREE.Group();P.g=g;g.position.set(o.x||0,0,o.z||0);g.rotation.y=o.ry||0;
+ const root=new THREE.Group();g.add(root);P.root=root;
+ const s=(o.kid?.82:1)*(o.h||1);root.scale.setScalar(s);
+ const body=new THREE.Group();root.add(body);P.body=body;
+ const mkLeg=x=>{const L=new THREE.Group();L.position.set(x,.74,0);body.add(L);part(L,cyl(.088,.078,.72,10),o.pants,0,-.36,0);part(L,box(.15,.09,.27),o.shoes||'#3a3340',0,-.71,.05,{outline:false});return L;};
+ P.legL=mkLeg(-.11);P.legR=mkLeg(.11);
+ part(body,cyl(.2,.25,.62,14),o.shirt,0,1.04,0);
+ const sh=part(body,sph(.22,14,10),o.shirt,0,1.32,0);sh.scale.set(1.18,.55,.85);
+ if(o.acc==='scarf'){const sc=part(body,new THREE.TorusGeometry(.17,.07,8,16),'#e8684a',0,1.42,0,{os:1.1});sc.rotation.x=Math.PI/2;}
+ const head=new THREE.Group();head.position.set(0,1.62,0);body.add(head);P.head=head;
+ part(head,cyl(.08,.09,.14,8),o.skin,0,-.15,0,{outline:false});
+ part(head,sph(.24,18,14),o.skin,0,0,0,{os:1.07});
+ for(const x of[-.085,.085])part(head,sph(.032,8,6),'#2b2233',x,.02,.215,{outline:false});
+ for(const x of[-.14,.14]){const ck=part(head,sph(.04,8,6),'#f08a7a',x,-.06,.19,{outline:false});ck.material=mat('#f2a18f');}
+ const hc=o.hair;
+ if(o.acc==='headscarf'){const hs=part(head,sph(.27,16,12),o.scarfC||'#6c63b5',0,.03,-.02,{os:1.05});hs.scale.set(1,1.02,1);const hb=part(head,sph(.2,12,10),o.scarfC||'#6c63b5',0,-.18,-.12,{os:1.06});hb.scale.set(1.2,1,1);}
+ else if(o.hairS!=='bald'){
+  const cap=part(head,sph(.255,16,12,),hc,0,.05,-.03,{os:1.05});cap.scale.set(1.02,.92,1.02);
+  const fr=part(head,sph(.2,12,8),hc,0,.17,.1,{outline:false});fr.scale.set(1.1,.45,.7);
+  if(o.hairS==='long'){const b=part(head,box(.46,.5,.16),hc,0,-.2,-.16,{os:1.06});}
+  if(o.hairS==='bun'){part(head,sph(.12,10,8),hc,0,.22,-.2);}
+  if(o.hairS==='curly'){for(const [x,y,z] of[[.18,.12,0],[-.18,.12,0],[.1,.24,-.1],[-.1,.24,-.1],[0,.27,.05],[0,.1,-.22],[.2,-.02,-.1],[-.2,-.02,-.1]])part(head,sph(.11,8,6),hc,x,y,z,{os:1.08});}
+ }
+ if(o.acc==='glasses'){for(const x of[-.09,.09]){const r=part(head,new THREE.TorusGeometry(.055,.012,6,14),'#2b2233',x,.02,.225,{outline:false});}part(head,box(.06,.012,.012),'#2b2233',0,.03,.228,{outline:false});}
+ if(o.acc==='hearing'){part(head,sph(.055,8,6),'#f2b544',.245,0,-.03,{os:1.15});}
+ if(o.acc==='cap'){const c=part(head,sph(.26,14,10),o.capC||'#e8684a',0,.08,0,{os:1.05});c.scale.set(1,.7,1);part(head,box(.3,.03,.22),o.capC||'#e8684a',0,.1,.26);}
+ if(o.acc==='beard'){const b=part(head,sph(.19,10,8),hc,0,-.12,.08,{os:1.06});b.scale.set(1,.7,.8);}
+ const mkArm=x=>{const A=new THREE.Group();A.position.set(x,1.32,0);body.add(A);part(A,cyl(.068,.06,.56,8),o.shirt,0,-.28,0);part(A,sph(.075,8,6),o.skin,0,-.6,0);return A;};
+ P.armL=mkArm(-.3);P.armR=mkArm(.3);
+ if(o.wheel){const ch=new THREE.Group();root.add(ch);P.chair=ch;blk(ch,.56,.08,.52,'#3d3a48',0,.5,0);blk(ch,.56,.55,.06,'#3d3a48',0,.8,-.26);
+  P.wheels=[];for(const x of[-.34,.34]){const w=part(ch,new THREE.TorusGeometry(.32,.035,8,22),'#2b2233',x,.34,-.04,{outline:false});w.rotation.y=Math.PI/2;P.wheels.push(w);part(ch,cyl(.03,.03,.02,10),'#9aa3ad',x,.34,-.04,{outline:false}).rotation.z=Math.PI/2;}
+  for(const x of[-.2,.2])part(ch,sph(.06,8,6),'#2b2233',x,.06,.26,{outline:false});
+  blk(ch,.4,.04,.15,'#3d3a48',0,.12,.36);}
+ if(o.prop==='book'){P.book=blk(P.armR,.22,.28,.06,'#6c63b5',0,-.62,.08);}
+ if(o.prop==='can'){const c=new THREE.Group();c.position.set(0,-.62,.1);P.armR.add(c);part(c,cyl(.12,.14,.24,10),'#2f8f88',0,0,0);part(c,cyl(.02,.03,.3,6),'#2f8f88',0,.05,.2).rotation.x=1.1;P.armR.rotation.x=-.5;}
+ if(o.prop==='skate'){P.skate=blk(root,.25,.05,.8,'#e8684a',0,.08,0);root.position.y=.12;}
+ if(o.prop==='sketch'){P.book=blk(P.armR,.3,.22,.04,'#fff',0,-.6,.1);P.armR.rotation.x=-1;P.armL.rotation.x=-1;}
+ const gl=mkGlow();g.add(gl);P.glow=gl;gl.scale.setScalar(1/(1/s));
+ g.traverse(m=>{m.userData.P=P;});
+ if(o.wheel||o.seated)setSeat(P,true);
+ W.add(g);PEOPLE.push(P);PICK.push(g);return P;}
+function setSeat(P,on){P.seated=on;P.body.position.y=on?-.28:0;const a=on?-1.45:0;P.legL.rotation.x=a;P.legR.rotation.x=a;}
+function setGlow(P,on){if(P)P.glow.visible=on;}
+function face(P,x,z){P.g.rotation.y=Math.atan2(x-P.g.position.x,z-P.g.position.z);}
+function inEsc(x,z){return z<16.6&&x<21;}
+function moveTo(P,x,z,cb){if(P.seated&&!P.wheel)setSeat(P,false);const p=P.g.position;
+ if(inEsc(p.x,p.z)!==inEsc(x,z)){const ins=inEsc(p.x,p.z);const gates=[[[1,15.4],[1,17.8]],[[19.5,6],[22.5,6]]].map(g=>ins?g:[g[1],g[0]]);
+  let best=null,bd=1e9;for(const g of gates){const d=Math.hypot(g[0][0]-p.x,g[0][1]-p.z)+Math.hypot(g[1][0]-g[0][0],g[1][1]-g[0][1])+Math.hypot(x-g[1][0],z-g[1][1]);if(d<bd){bd=d;best=g;}}
+  P.path={x:best[0][0],z:best[0][1],cb:()=>{P.path={x:best[1][0],z:best[1][1],cb:()=>{P.path={x,z,cb};}};}};return;}
+ P.path={x,z,cb};}
+function play(P,type,dur){P.anim={type,a:0,d:dur||({wave:1.4,sneeze:1.1,jump:.7,spin:.9,laugh:1.2,nod:.9,stretch:1.4,drop:1.3,cheer:1.6,shrug:1,talk:1.2,cross:9e9}[type]||1),r0:P.g.rotation.y};
+ if(type==='drop'){const b=blk(W,.22,.06,.3,pick(['#6c63b5','#e8684a','#2f8f88']),0,0,0);const wp=new V3();P.armR.getWorldPosition(wp);b.position.copy(wp);b.position.y-=.5*P.root.scale.y;falling.push({m:b,v:2,life:4});}}
+const falling=[];
+function ease(k){return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;}
+function updP(P,dt){P.t+=dt;const b=P.body;
+ if(P.path){const p=P.g.position,dx=P.path.x-p.x,dz=P.path.z-p.z,d=Math.hypot(dx,dz);
+  if(d<.08){const cb=P.path.cb;P.path=null;P.legL.rotation.x=P.legR.rotation.x=P.seated?-1.45:0;P.armL.rotation.x=P.armR.rotation.x=0;cb&&cb();}
+  else{const st=Math.min(d,P.speed*dt);p.x+=dx/d*st;p.z+=dz/d*st;const tr=Math.atan2(dx,dz);let dr=tr-P.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.g.rotation.y+=dr*Math.min(1,dt*10);
+   if(P.wheel){P.wheels.forEach(w=>w.rotation.x+=st*3);P.armL.rotation.x=P.armR.rotation.x=-.4+Math.sin(P.t*8)*.4;}
+   else{const sw=Math.sin(P.t*11)*.55;P.legL.rotation.x=sw;P.legR.rotation.x=-sw;P.armL.rotation.x=-sw*.7;P.armR.rotation.x=sw*.7;b.position.y=Math.abs(Math.cos(P.t*11))*.05;}
+   if(P.skate){P.root.position.y=.12;}}}
+ else if(!P.anim){b.position.y=(P.seated?-.28:0)+Math.sin(P.t*2.1)*.012;P.head.rotation.y=Math.sin(P.t*.6+P.pitch)*.28;P.head.rotation.x=0;
+  if(!P.o.prop||P.o.prop==='book'){P.armL.rotation.z=-.06-Math.sin(P.t*2.1)*.03;P.armR.rotation.z=.06+Math.sin(P.t*2.1)*.03;}}
+ if(P._orb&&!inDlg&&!walkLock&&!P.path){P.orbit=P._orb;P._orb=null;}
+ if(P.orbit&&!P.path){P.orbit.a+=dt*P.orbit.s;P.g.position.x=P.orbit.x+Math.cos(P.orbit.a)*P.orbit.r;P.g.position.z=P.orbit.z+Math.sin(P.orbit.a)*P.orbit.r;P.g.rotation.y=-P.orbit.a+(P.orbit.s>0?0:Math.PI);}
+ const A=P.anim;if(A){A.a+=dt;const k=Math.min(1,A.a/A.d),io=Math.sin(k*Math.PI);
+  switch(A.type){
+   case'wave':P.armR.rotation.z=io*2.6;P.armR.rotation.x=0;P.armR.rotation.y=Math.sin(A.a*16)*.35*io;break;
+   case'sneeze':P.head.rotation.x=k<.45?-.45*k/.45:.35*Math.sin((k-.45)/.55*Math.PI);b.rotation.x=k<.45?-.1*k/.45:.12*Math.sin((k-.45)/.55*Math.PI);break;
+   case'jump':P.root.position.y=(P.skate?.12:0)+4*k*(1-k)*.7;P.armL.rotation.z=-io*2.2;P.armR.rotation.z=io*2.2;break;
+   case'cheer':P.root.position.y=Math.abs(Math.sin(k*Math.PI*3))*.45;P.armL.rotation.z=-io*2.8;P.armR.rotation.z=io*2.8;break;
+   case'spin':P.g.rotation.y=A.r0+ease(k)*Math.PI*2;break;
+   case'laugh':b.rotation.z=Math.sin(A.a*28)*.06*io;P.head.rotation.x=-.25*io;break;
+   case'nod':P.head.rotation.x=Math.sin(A.a*12)*.22*io;break;
+   case'talk':P.head.rotation.x=Math.sin(A.a*9)*.08;P.armR.rotation.x=-io*.5;P.armR.rotation.z=io*.3;break;
+   case'stretch':P.armL.rotation.z=-io*2.9;P.armR.rotation.z=io*2.9;b.rotation.x=-.08*io;break;
+   case'shrug':P.armL.rotation.z=-io*.5;P.armR.rotation.z=io*.5;b.position.y=(P.seated?-.28:0)+io*.06;P.head.rotation.z=io*.15;break;
+   case'drop':P.armR.rotation.x=-io*.9;P.head.rotation.x=io*.35;break;
+   case'cross':P.armL.rotation.x=-1.25;P.armR.rotation.x=-1.25;P.armL.rotation.z=.75;P.armR.rotation.z=-.75;P.head.rotation.y=.4;break;}
+  if(k>=1){P.anim=null;b.rotation.set(0,0,0);P.head.rotation.set(0,0,0);P.root.position.y=P.skate?.12:0;P.armL.rotation.set(P.o.prop==='sketch'?-1:0,0,0);P.armR.rotation.set(P.o.prop==='sketch'?-1:P.o.prop==='can'?-.5:0,0,0);}}
+ if(P.glow.visible){const s=P.glow.userData;s.s.material.opacity=.55+Math.sin(P.t*3)*.25;s.st.position.y=2.35+Math.sin(P.t*3)*.08;}}
+
+/* ---------- dog ---------- */
+const dog={g:new THREE.Group(),t:0,tgt:null,wait:0,hasSeed:true};
+{const g=dog.g;g.position.set(3,0,6);W.add(g);const c='#c8874a';
+ const bd=part(g,sph(.3,12,10),c,0,.45,0);bd.scale.set(.8,.75,1.4);
+ part(g,sph(.2,12,10),c,0,.72,.42);part(g,sph(.08,8,6),'#2b2233',0,.7,.62,{outline:false});
+ for(const x of[-.13,.13]){const e=part(g,sph(.08,8,6),'#7a5236',x,.86,.36);e.scale.set(.6,1.2,.5);}
+ for(const x of[-.12,.12])for(const z of[-.25,.25])part(g,cyl(.05,.05,.3,6),c,x,.15,z);
+ dog.tail=part(g,cyl(.03,.02,.3,6),c,0,.6,-.42);dog.tail.rotation.x=-.7;
+ dog.seed=new THREE.Group();dog.seed.position.set(0,.6,.66);g.add(dog.seed);
+ g.traverse(m=>m.userData.dog=true);PICK.push(g);}
+function updDog(dt){dog.t+=dt;dog.tail.rotation.z=Math.sin(dog.t*14)*.5;if(state.phase==='noite'||state.phase==='declarar'){dog.g.position.set(JAR.x+3,0,JAR.z+3.6);dog.g.rotation.y=-2;return;}
+ if(dog.wait>0){dog.wait-=dt;return;}
+ if(!dog.tgt)dog.tgt={x:-4+rnd()*14,z:-1+rnd()*13};
+ const p=dog.g.position,dx=dog.tgt.x-p.x,dz=dog.tgt.z-p.z,d=Math.hypot(dx,dz);
+ if(d<.1){dog.tgt=null;dog.wait=1+rnd()*3;return;}
+ const st=Math.min(d,2.2*dt);p.x+=dx/d*st;p.z+=dz/d*st;dog.g.rotation.y=Math.atan2(dx,dz);p.y=Math.abs(Math.sin(dog.t*12))*.05;}
+
+/* ---------- seeds ---------- */
+const SEEDS=[];
+function mkSeed(par,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);
+ const s=part(g,sph(.11,10,8),'#a0703c',0,0,0,{os:1.15});s.scale.set(.8,1.1,.8);
+ const l=part(g,sph(.07,8,6),'#6cbf5a',.05,.14,0,{os:1.2});l.scale.set(1.4,.5,.8);
+ const hit=new THREE.Mesh(sph(.45,8,6),new THREE.MeshBasicMaterial({visible:false}));g.add(hit);
+ const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.5}));gl.scale.set(.7,.7,1);g.add(gl);
+ const S={g,base:y,t:rnd()*6,taken:false};g.traverse(m=>m.userData.seed=S);par.add(g);SEEDS.push(S);PICK.push(g);return S;}
+mkSeed(W,4.5,.25,15.05);              // atrás do vaso
+mkSeed(bike,.65,1.05,0);              // cesto da bicicleta
+mkSeed(W,JAR.x+1.4,.2,JAR.z-2.6);     // debaixo do banco de azulejo
+mkSeed(W,-.2,.2,-3.3);                // raízes da árvore
+mkSeed(W,-15.3,.95,1.85);             // tabuleiro
+mkSeed(W,-4,.2,-14.6);                // degraus
+mkSeed(W,15.3,.2,-12.6);              // canto do campo
+mkSeed(dog.seed,0,0,0);               // na boca do cão
+
+/* ---------- camera ---------- */
+const C={tgt:new V3(0,1,4),az:.35,pol:1.02,dist:30,g:{tgt:new V3(0,1,4),az:.35,pol:1.02,dist:30},cine:0,spin:0};
+function camGoal(t,dist,az,pol){if(t)C.g.tgt.copy(t);if(dist)C.g.dist=dist;if(az!=null)C.g.az=az;if(pol!=null)C.g.pol=pol;}
+function updCam(dt){if(C.cine)C.g.az+=dt*C.cine;if(C.spin)C.g.az+=dt*C.spin;
+ const k=1-Math.pow(.02,dt);C.tgt.lerp(C.g.tgt,k);C.az+=(C.g.az-C.az)*k;C.pol+=(C.g.pol-C.pol)*k;C.dist+=(C.g.dist-C.dist)*k;
+ cam.position.set(C.tgt.x+Math.sin(C.az)*Math.sin(C.pol)*C.dist,C.tgt.y+Math.cos(C.pol)*C.dist,C.tgt.z+Math.cos(C.az)*Math.sin(C.pol)*C.dist);cam.lookAt(C.tgt);
+ escola.visible=!(cam.position.z<-15.8&&C.tgt.z>-16)||cam.position.y>11;bairro.visible=!(cam.position.z>27&&C.tgt.z<27);carrinha.visible=bairro.visible||cam.position.z<26;}
+const ptrs=new Map();let drag=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{ac();cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false,t:performance.now()};
+ else if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist:C.g.dist};drag=null;}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);C.g.dist=Math.max(5,Math.min(60,pinch.dist*pinch.d/d));return;}
+ if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+ if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>7)drag.moved=true;
+ if(drag.moved&&!C.lock){C.g.az-=dx*.0065;C.g.pol=Math.max(.32,Math.min(1.38,C.g.pol-dy*.005));}});
+function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+ if(drag&&!drag.moved&&performance.now()-drag.t<600)tap(e.clientX,e.clientY);drag=null;}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();C.g.dist=Math.max(5,Math.min(60,C.g.dist*(1+Math.sign(e.deltaY)*.1)));},{passive:false});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+ if(e.key==='ArrowLeft')C.g.az-=.15;if(e.key==='ArrowRight')C.g.az+=.15;if(e.key==='ArrowUp')C.g.dist=Math.max(5,C.g.dist-2);if(e.key==='ArrowDown')C.g.dist=Math.min(60,C.g.dist+2);
+ if((e.key==='Enter'||e.key===' ')&&$('dlg').style.display==='block'&&$('dNx').style.display!=='none'){e.preventDefault();$('dGo').click();}});
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+function tap(x,y){if(busy())return;mv.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(mv,cam);
+ const hits=ray.intersectObjects(PICK,true);for(const h of hits){const u=h.object.userData;
+  if(u.seed&&!u.seed.taken&&h.object.visible!==false||u.seed&&!u.seed.taken){if(u.seed.g.parent===dog.seed){tapDog();return;}takeSeed(u.seed);return;}
+  if(u.dog){tapDog();return;}
+  if(u.clue){tapClue(u.clue);return;}
+  if(u.P&&u.P.g.visible){tapPerson(u.P);return;}}
+}
+
+/* ---------- audio ---------- */
+let AC=null,muted=false;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}return AC;}
+function tone(f,d=.12,type='triangle',v=.1,when=0,slide=0){const a=ac();if(!a||muted)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03);}
+let NB=null;function noise(d=.2,v=.12,f=2000,when=0,q=1){const a=ac();if(!a||muted)return;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;}
+ const t=a.currentTime+when,s=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b).connect(g).connect(a.destination);s.start(t,rnd()*.5);s.stop(t+d+.05);}
+const SFX={
+ tap:p=>{tone(p,.09,'triangle',.09);tone(p*1.5,.1,'triangle',.07,.07);},
+ wave:p=>{tone(p,.08,'sine',.08);tone(p*1.26,.08,'sine',.08,.08);tone(p*1.5,.12,'sine',.08,.16);},
+ sneeze:p=>{tone(p*1.4,.18,'sine',.06,0,1.6);noise(.3,.22,3200,.2,.8);},
+ drop:p=>{tone(p,.07,'triangle',.07);tone(140,.18,'sine',.22,.42,.5);noise(.08,.1,600,.42);},
+ jump:p=>{tone(p*.8,.22,'square',.04,0,2.2);},
+ spin:p=>{for(let i=0;i<5;i++)tone(p*(1+i*.15),.07,'triangle',.06,i*.06);},
+ laugh:p=>{for(let i=0;i<4;i++)tone(p*1.2,.07,'triangle',.08,i*.11,.85);},
+ nod:p=>{tone(p,.07,'sine',.08);tone(p,.07,'sine',.08,.12);},
+ stretch:p=>{tone(p*.7,.5,'sine',.06,0,1.4);},
+ whistle:()=>{tone(2300,.35,'sine',.06);tone(2300,.15,'sine',.06,.4);},
+ bark:()=>{tone(420,.09,'square',.06,0,.6);tone(400,.09,'square',.06,.16,.6);},
+ seed:()=>{[660,880,1100,1320].forEach((f,i)=>tone(f,.14,'sine',.09,i*.07));},
+ ok:()=>{tone(523,.12,'triangle',.1);tone(659,.12,'triangle',.1,.1);tone(784,.2,'triangle',.1,.2);},
+ no:()=>{tone(330,.15,'triangle',.08);tone(262,.22,'triangle',.08,.13);},
+ page:()=>{noise(.18,.08,4000,0,.6);},
+ clap:()=>{for(let i=0;i<46;i++)noise(.05,.12+rnd()*.1,1500+rnd()*1500,rnd()*2.2,2);},
+ calm:()=>{tone(392,.3,'sine',.07);tone(494,.3,'sine',.07,.12);},
+ night:()=>{[392,330,262,196].forEach((f,i)=>tone(f,.5,'sine',.06,i*.25));}};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔈':'🔊';};
+
+/* ---------- bubbles ---------- */
+const BUBS=[];
+function say(obj,html,ms=2600,yOff=2.35){const el=document.createElement('div');el.className='bub';el.innerHTML=html;$('bubbles').appendChild(el);
+ for(const b of BUBS)if(b.obj===obj){b.until=0;}BUBS.push({el,obj,yOff,until:performance.now()+ms});}
+const tv=new V3();
+function updBubs(){const now=performance.now();for(let i=BUBS.length-1;i>=0;i--){const b=BUBS[i];if(now>b.until){b.el.remove();BUBS.splice(i,1);continue;}
+ b.obj.getWorldPosition(tv);tv.y+=b.yOff;tv.project(cam);b.el.style.display=tv.z>1?'none':'block';b.el.style.left=(tv.x*.5+.5)*innerWidth+'px';b.el.style.top=(-tv.y*.5+.5)*innerHeight+'px';}}
+
+/* ---------- dados gerais ---------- */
+const DUPLAS={
+ tomas:{nome:'Tomás',cor:'#4f86b8',desc:'13 anos. Delegado de turma, faz o programa da rádio da escola e joga basquetebol adaptado. Anda em cadeira de rodas.',
+  intro:'Sou o delegado. Se há problema na turma, é comigo. Ou era, até chegares tu com esse caderno.',
+  bonus:{id:'pb',k:'facto',t:'Na lista de grupos que o Tomás entregou à professora, o nome da Nadia não está em nenhum.'},
+  nadia:'Ela joga xadrez melhor do que o professor. Já perdi três vezes.',dilema:'Eu ia resolver isto sozinho… mas se calhar não consigo.',noite:'O treino acabou mais cedo. Vim de propósito.',declarar:'Delegado ou não, isto é de todos.',
+  c:{2:['Na rádio dizemos sempre: antes de pôr no ar, confirma. Nas mensagens devia ser igual.','Isto devia passar na rádio. Leio outra vez amanhã.'],
+     3:['Hoje o assunto sou eu. Não gosto muito disso. Mas alguém tem de começar.','Obrigado por não teres falado por mim. Falaste comigo.'],
+     4:['Perdi a votação. Estava na rádio. Outra vez fora da sala na hora errada.','Uma pessoa, um voto. Até para quem chega atrasado.'],
+     5:['Quatro cláusulas. Agora vem a parte difícil: pô-las de acordo umas com as outras.','Delegado ou não, assino por baixo.']}},
+ leonor:{nome:'Leonor',cor:'#c86bb5',desc:'14 anos. Usa aparelho auditivo, desenha banda desenhada e edita o jornal da escola.',
+  intro:'Faço o jornal. Tu fazes as perguntas, eu faço os desenhos. Combinado?',
+  bonus:{id:'pb',k:'facto',t:'A Leonor leu nos lábios da Beatriz, ao almoço: «Ela nem percebe o que a gente diz.»'},
+  nadia:'Ela desenha pontes. Eu desenho pessoas. Dava uma boa banda desenhada.',dilema:'Está toda a gente a olhar para ti. Respira.',noite:'Trouxe o caderno de esboços. Isto vai dar capa.',declarar:'Vou desenhar este momento.',
+  c:{2:['Hoje não me apetece muito ser repórter. Mas vou contigo. Fala de frente para mim, está bem?','Esta vou desenhá-la grande.'],
+     3:['Vou fazer uma banda desenhada sobre os degraus do bairro. Ajudas-me a contá-los?','Já tenho a capa do próximo jornal.'],
+     4:['Votar de braço no ar é como desenhar com toda a gente a espreitar por cima do ombro.','Desenhei uma urna com asas. Não perguntes.'],
+     5:['Hoje o problema sou eu e o meu jornal. Ajuda-me a pensar.','Vou pôr isto na primeira página.']}},
+ rafael:{nome:'Rafael',cor:'#e8684a',desc:'13 anos. Skater, piadista, o mais popular da turma. À noite cuida dos irmãos mais novos.',
+  intro:'Repórter? Fixe. Conheço toda a gente. Pergunta o que quiseres.',
+  bonus:{id:'pb',k:'facto',t:'O Rafael também já disse à Nadia que o grupo estava cheio. Ninguém lhe perguntou nada. Nem ele.'},
+  nadia:'Nunca falei com ela a sério. Não sei bem porquê.',dilema:'Se fizeres alguma coisa, eu faço contigo.',noite:'Daqui a pouco tenho de ir buscar os meus irmãos, mas ainda dá.',declarar:'Ok… isto é mais importante do que parece.',
+  c:{2:['Hoje… se calhar não sou a melhor dupla. Fui eu que pus a fotografia no grupo.','Nunca pensei que uma piada pesasse tanto.'],
+     3:['O Tomás é o melhor a defender no basquete. Não é justo ficar à porta da rádio.','Assinei a petição duas vezes. Não conta? Pronto.'],
+     4:['Fui eu que contei os votos. Já estou a ver que vou ouvir das boas.','Para a próxima, conta quem não está a concorrer. Justo.'],
+     5:['Se o meu nome sair no jornal, os meus irmãos leem. Ajudas-me?','Nunca pensei gostar tanto de regras.']}},
+ fatima:{nome:'Dona Fátima',cor:'#2f8f88',desc:'58 anos. Assistente operacional da escola há 30 anos. Conhece toda a gente e todos os cantos.',
+  intro:'Trinta anos nesta escola. Vejo tudo, mas raramente alguém me pergunta.',
+  bonus:{id:'p1',k:'facto',t:'Há três dias que a Nadia come sozinha, sempre na ponta da mesa.'},
+  nadia:'Come pouco e devagar. Quem come sozinho come sempre devagar.',dilema:'«Não é da minha conta», dizia eu. Afinal é.',noite:'Saí do turno e vim. Não perdia isto.',declarar:'Eu sou testemunha. Que fique escrito.',
+  c:{2:['Os telemóveis vibram mais do que a campainha. Hoje há coisa.','Que fique escrito. Eu sou testemunha.'],
+     3:['Trinta anos a ver o Tomás e outros a dar a volta ao quarteirão. Chega.','Assino com letra bonita.'],
+     4:['Vi a votação da porta. Muita gente olhou para o lado antes de levantar o braço.','Em segredo, mas à frente de todos. É assim.'],
+     5:['Hoje vou dizer em voz alta o que vejo todos os dias. Tenho medo, mas vou.','Cuidar também é uma regra. A mais antiga.']}},
+ antonio:{nome:'Sr. António',cor:'#6b5a4a',desc:'71 anos. Vizinho, antigo tipógrafo. Rega o jardim do bairro e guarda a velha prensa da associação de moradores.',
+  intro:'Fui tipógrafo cinquenta anos. As palavras impressas ficam. Vamos ver que palavras escreves tu.',
+  bonus:{id:'pb',k:'facto',t:'O Sr. António vê a Nadia todas as tardes no jardim. Na mercearia fala em inglês, e quase ninguém lhe responde.'},
+  nadia:'Lembra-me os meus pais quando vieram de Trás-os-Montes para Lisboa. Ninguém os percebia.',dilema:'Em 1974 também houve quem tivesse de escolher. Escolhe com calma.',noite:'A minha hora preferida. O jardim fica só para quem fica.',declarar:'Isto vai para a prensa. Letra a letra.',
+  c:{2:['No meu tempo, um boato demorava uma semana a dar a volta ao bairro. Agora demora um segundo.','Letra a letra, para a prensa.'],
+     3:['Este bairro foi feito por quem tinha pernas boas. Está na hora de o refazer para todos.','Isto vai para a prensa. E para a Junta.'],
+     4:['Trouxe uma coisa da associação: a urna de 1975. Ainda funciona.','Em 1975 chorei ao votar. Hoje quase.'],
+     5:['Uma constituição também começou assim: gente numa sala a discordar.','A prensa está pronta. Só falta a última página.']}}};
+const ARTS={1:'Todas as pessoas nascem livres e iguais em dignidade e em direitos. Devem tratar-se umas às outras com espírito de fraternidade.',
+ 2:'Todos temos os mesmos direitos, seja qual for a nossa cor, sexo, língua, religião, opinião, origem ou riqueza. Ninguém pode ser posto de parte por isso.',
+ 12:'Ninguém pode ver a sua vida privada, a sua família, a sua casa ou a sua correspondência invadidas, nem a sua honra atacada. A lei protege-nos disso.',
+ 13:'Toda a gente tem o direito de circular livremente e de escolher onde vive.',
+ 19:'Toda a gente tem direito à liberdade de opinião e de expressão: pensar, dizer, procurar e partilhar ideias.',
+ 20:'Toda a gente tem o direito de se reunir e de se associar pacificamente. Ninguém pode ser obrigado a pertencer a um grupo.',
+ 21:'Toda a gente tem o direito de participar nas decisões, de votar e de ser eleita. O voto é igual para todos e secreto.',
+ 26:'Toda a gente tem direito à educação. A escola deve ajudar cada pessoa a crescer, a respeitar os outros e a viver em paz com todos.',
+ 27:'Toda a gente tem o direito de participar na vida cultural da comunidade: a arte, a ciência, a rádio, a biblioteca.',
+ 29:'Temos deveres para com a comunidade. Os nossos direitos só têm os limites necessários para respeitar os direitos dos outros.',
+ 30:'Nada nesta Declaração pode ser usado para destruir os direitos que ela protege.'};
+const CROMOS=[
+ {ch:1,nm:'Hansa Mehta',art:'Art. 1',cor:'#c86bb5',ini:'HM',tx:'Delegada da Índia na comissão que escreveu a Declaração. Insistiu para que o Artigo 1 dissesse «todos os seres humanos» e não «todos os homens».'},
+ {ch:1,nm:'Aristides de Sousa Mendes',art:'Art. 14',cor:'#4f86b8',ini:'AS',tx:'Cônsul português em Bordéus em 1940. Passou vistos a milhares de refugiados, contra as ordens do governo. «Prefiro estar com Deus contra os homens do que com os homens contra Deus.» (atribuída)'},
+ {ch:2,nm:'Anne Frank',art:'Art. 12',cor:'#e8684a',ini:'AF',tx:'Escreveu um diário escondida dos nazis, em Amesterdão. «Que maravilha que ninguém precise de esperar um único momento para começar a melhorar o mundo.»'},
+ {ch:3,nm:'Judith Heumann',art:'Art. 2 e 27',cor:'#2f8f88',ini:'JH',tx:'Ativista dos direitos das pessoas com deficiência. «A deficiência só se torna uma tragédia quando a sociedade não nos dá o que precisamos para viver.»'},
+ {ch:3,nm:'Nelson Mandela',art:'Art. 2',cor:'#7cc16b',ini:'NM',tx:'Esteve 27 anos preso por lutar contra o apartheid e foi Presidente da África do Sul. «Negar às pessoas os seus direitos humanos é pôr em causa a sua própria humanidade.» (1990)'},
+ {ch:4,nm:'Sophia de Mello Breyner Andresen',art:'Art. 21',cor:'#6c63b5',ini:'SB',tx:'Poeta portuguesa. Escreveu sobre o 25 de Abril: «Esta é a madrugada que eu esperava / O dia inicial inteiro e limpo».'},
+ {ch:4,nm:'Carolina Beatriz Ângelo',art:'Art. 21',cor:'#f2b544',ini:'CA',tx:'Médica. Foi a primeira mulher a votar em Portugal, em 1911, aproveitando uma brecha na lei.'},
+ {ch:5,nm:'Martin Luther King Jr.',art:'Art. 29',cor:'#3d3a48',ini:'MK',tx:'Lutou contra a segregação nos Estados Unidos. «A injustiça em qualquer lugar é uma ameaça à justiça em todo o lado.» (1963)'},
+ {ch:5,nm:'Malala Yousafzai',art:'Art. 26',cor:'#e58fb0',ini:'MY',tx:'Defende o direito das raparigas à escola. «Uma criança, um professor, um livro e uma caneta podem mudar o mundo.» (ONU, 2013)'},
+ {ch:6,nm:'Eleanor Roosevelt',art:'Art. 1 e 30',cor:'#a8743f',ini:'ER',tx:'Presidiu à comissão que escreveu a Declaração Universal, aprovada a 10 de dezembro de 1948. «Onde começam os direitos humanos? Em pequenos lugares, perto de casa.» (1958)'}];
+const BADWORDS=['estupid','estúpid','burr','idiota','parv','merd','fod','caralh','puta','cabr','otári','otari','atrasad','imbecil','cala-te','porc','gord'];
+const LACO_NOMES={nadia:'Nadia',beatriz:'Beatriz',goncalo:'Gonçalo',leonor:'Leonor',rafael:'Rafael',tomas:'Tomás',fatima:'Dona Fátima',antonio:'Sr. António',tiago:'Tiago',ilidio:'Sr. Ilídio',mira:'Mira',dupla:''};
+
+const state={ch:1,phase:'start',seeds:0,pistas:[],cartas:[],lacos:{},flags:{},hints:0,enigma:false,gest:[],cromos:[],dupla:null,nome:'',calma:0,clauses:{},speakers:{},clause:'',speaker:'',done:[]};
+const CH={};let G=null,ART=null,DUP=null;
+const D=()=>DUPLAS[state.dupla];
+const CHN=()=>CHAPS[state.ch];
+
+/* ---------- guardar ---------- */
+const SAVE='pertoDeCasa.v1';
+function save(){try{localStorage.setItem(SAVE,JSON.stringify({nome:state.nome,avatar,dupla:state.dupla,ch:state.ch,flags:state.flags,lacos:state.lacos,cartas:state.cartas,cromos:state.cromos,clauses:state.clauses,speakers:state.speakers,seeds:state.seeds,gest:state.gest,done:state.done}));}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(SAVE)||'null');}catch(e){return null;}}
+
+/* ---------- elenco ---------- */
+function sk(i){return SKIN[i];}
+function mkCast(){
+ const Dp=state.dupla;const nm=(id,o)=>{if(id===Dp)return;CH[id]=person(Object.assign({id},o));};
+ nm('nadia',{name:'Nadia',role:'7.º 1 · chegou há poucas semanas',color:'#f2b544',kid:1,skin:sk(0),hair:'#c4502f',hairS:'long',shirt:'#f2b544',pants:'#4f6d9a',pitch:520});
+ nm('beatriz',{name:'Beatriz',role:'7.º 1',color:'#e58fb0',kid:1,skin:sk(2),hair:'#2b1d16',hairS:'bun',shirt:'#e58fb0',pants:'#3d3a48',pitch:600});
+ nm('goncalo',{name:'Gonçalo',role:'7.º 1',color:'#7cc16b',kid:1,skin:sk(1),hair:'#5a3a22',hairS:'short',shirt:'#7cc16b',pants:'#2f3e5c',acc:'glasses',pitch:380});
+ nm('helena',{name:'Prof.ª Helena',role:'Diretora de turma · Cidadania e Desenvolvimento',color:'#6c63b5',skin:sk(3),hair:'#1a1a1a',hairS:'curly',shirt:'#6c63b5',pants:'#3d3a48',acc:'glasses',prop:'book',pitch:340});
+ nm('fatima',{name:'Dona Fátima',role:'Assistente operacional',color:'#2f8f88',skin:sk(1),hair:'#9a9a9a',hairS:'bun',shirt:'#2f8f88',pants:'#3d3a48',pitch:300});
+ nm('tomas',{name:'Tomás',role:'Delegado de turma · rádio da escola',color:'#4f86b8',kid:1,wheel:1,skin:sk(4),hair:'#1a1a1a',hairS:'short',shirt:'#4f86b8',pants:'#3d3a48',pitch:420});
+ nm('leonor',{name:'Leonor',role:'Editora do jornal',color:'#c86bb5',kid:1,skin:sk(1),hair:'#e0bf73',hairS:'long',shirt:'#c86bb5',pants:'#4f6d9a',acc:'hearing',prop:'sketch',pitch:560});
+ nm('rafael',{name:'Rafael',role:'7.º 1 · skater',color:'#e8684a',kid:1,skin:sk(2),hair:'#2b1d16',hairS:'curly',shirt:'#e8684a',pants:'#2f3e5c',acc:'cap',capC:'#2f8f88',prop:'skate',pitch:460});
+ nm('antonio',{name:'Sr. António',role:'Vizinho · antigo tipógrafo',color:'#6b5a4a',skin:sk(0),hair:'#e8e4dc',hairS:'short',acc:'beard',shirt:'#b9a27a',pants:'#6b5a4a',prop:'can',pitch:250,speed:3});
+ nm('mira',{name:'Mira',role:'Irmã da Nadia · 6 anos',color:'#7cc16b',kid:1,h:.75,skin:sk(0),hair:'#c4502f',hairS:'bun',shirt:'#7cc16b',pants:'#e58fb0',pitch:780});
+ nm('joaquim',{name:'Sr. Joaquim',role:'Cozinheiro',color:'#f4ede0',skin:sk(3),hair:'#1a1a1a',hairS:'bald',shirt:'#f4ede0',pants:'#3d3a48',acc:'beard',react:'laugh',line:'Hoje há arroz de pato. Amanhã, sopa da avó!',pitch:220});
+ nm('tiago',{name:'Tiago',role:'7.º 2',color:'#4f86b8',kid:1,skin:sk(3),hair:'#2b1d16',hairS:'short',shirt:'#3d3a48',pants:'#4f6d9a',pitch:440});
+ nm('ilidio',{name:'Sr. Ilídio',role:'Dono da mercearia',color:'#e5b36a',skin:sk(1),hair:'#5a3a22',hairS:'short',acc:'beard',shirt:'#e5b36a',pants:'#3d3a48',pitch:260});
+ nm('dinis',{name:'Dinis',role:'7.º 1 · filho do Sr. Ilídio',color:'#f2b544',kid:1,skin:sk(1),hair:'#5a3a22',hairS:'short',shirt:'#f2b544',pants:'#2f3e5c',pitch:470});
+ nm('rosa',{name:'D. Rosa',role:'Vizinha da Rua da Mercearia',color:'#c86bb5',skin:sk(2),hair:'#d8d8d8',hairS:'bun',shirt:'#c86bb5',pants:'#6b5a4a',acc:'glasses',pitch:330});
+ nm('paulo',{name:'Eng.º Paulo',role:'Técnico da Junta de Freguesia',color:'#4f6d9a',skin:sk(4),hair:'#1a1a1a',hairS:'bald',shirt:'#4f6d9a',pants:'#3d3a48',acc:'glasses',pitch:290});
+ nm('kiko',{name:'Kiko',role:'Irmão do Rafael · 7 anos',color:'#e8684a',kid:1,h:.72,skin:sk(2),hair:'#2b1d16',hairS:'curly',shirt:'#f2b544',pants:'#3d3a48',pitch:820});
+ nm('lua',{name:'Lua',role:'Irmã do Rafael · 5 anos',color:'#e58fb0',kid:1,h:.65,skin:sk(2),hair:'#2b1d16',hairS:'bun',shirt:'#e58fb0',pants:'#6c63b5',pitch:900});
+ const F=[
+  ['Rui','8.º 1',2,8,'wave','Viste o jogo ontem? Foi de loucos!'],['Sofia','7.º 2',-11.8,3.02,'drop','Estou a estudar para Ciências… ups, o livro!',1,Math.PI],
+  ['Joana','6.º 3',-3,4,'sneeze','Atchim! Desculpa, é da constipação.'],['Martim','8.º 2',9,-7,'jump','Viste o meu remate?'],
+  ['Afonso','8.º 2',11,-10,'laugh','O cão roubou outra vez a bola!'],['Dona Celeste','avó do Martim',2,14.5,'wave','Vim buscar o meu neto. Está sempre atrasado!',0,0,{adult:1,hair:'#d8d8d8'}],
+  ['Kiara','7.º 2',7,5.5,'spin','Estou a ensaiar a dança para a Noite dos Direitos!'],['Duarte','9.º 1',-6,5.6,'stretch','Mais uma aula destas e adormeço…',1,Math.PI/2],
+  ['Lara','9.º 1',-10.6,3.02,'nod','O wi-fi aqui não pega nada.',1,Math.PI],['Bruno','6.º 3',12,-6,'jump','Passa a bola! Passa!'],
+  ['Matilde','8.º 1',-1,6.5,'laugh','Sabias que a Dona Fátima sabe o nome de toda a gente?'],['Prof. Vasco','Educação Física',8.5,-3.6,'whistle','Atenção ao campo, malta!',0,Math.PI,{adult:1}],
+  ['Rita','5.º 2',1.5,9.5,'wave','Gosto do teu boné… ou do que tiveres na cabeça!'],['Hugo','9.º 2',-8,-6,'sneeze','Atchim! Quem abriu a janela?'],
+  ['Inês Mbaló','Treinadora · enfermeira',4.5,17.3,'wave','Treino às seis no campo do bairro! Quem vem?',0,Math.PI,{adult:1}],
+  ['Sr. Ernesto','Estafeta',-12,17.6,'nod','Tenho uma entrega para a secretaria. Onde é?',0,Math.PI/2,{adult:1,acc:'cap'}],
+  ['Yara','6.º 1',6.6,-13.6,'spin','Estou à espera que o elevador seja arranjado. Há um mês!'],['Leandro','5.º 1',-9,11,'drop','O meu cromo raro! Onde caiu?'],
+  ['Carla','mãe do Rui',-3.5,17.3,'wave','Bom fim de tarde!',0,Math.PI,{adult:1}],['Mateus','8.º 3',13,-11,'stretch','Aquecimento! Um, dois…'],
+  ['Bia','5.º 3',-2.2,-2.6,'nod','Este banco é o melhor da escola.',1,Math.PI],['Sr. Alberto','Vizinho',-6,26,'wave','Boa tarde! Já viu as luzes de Natal?',0,Math.PI,{adult:1}],
+  ['Teresa','Vizinha',16,26.2,'sneeze','Atchim! Este frio de dezembro…',0,Math.PI,{adult:1,acc:'headscarf'}]];
+ const giftSeed={'Dona Celeste':1,'Matilde':1,'Sr. Alberto':1};
+ CH.fig=[];
+ for(const f of F){const [nm2,rl,x,z,re,ln,se,ry,ex]=f;const ad=ex&&ex.adult;const P=person({name:nm2,role:rl,kid:!ad,h:ad?1:.92+rnd()*.12,skin:pick(SKIN),hair:(ex&&ex.hair)||pick(HAIRC),hairS:pick(['short','long','bun','curly','short']),acc:(ex&&ex.acc)||(rnd()<.2?pick(['glasses','cap','headscarf','glasses']):null),scarfC:pick(SHIRT),capC:pick(SHIRT),shirt:pick(SHIRT),pants:pick(PANTS),x,z,ry:ry!=null?ry:rnd()*6.28,seated:se,react:re,line:ln});
+  P.gift=!!giftSeed[nm2];P.fig=true;P.home={x,z,ry:ry!=null?ry:P.g.rotation.y,seated:!!se};CH.fig.push(P);}
+ // desenho da ponte (cap. 1)
+ const d=new THREE.Group();d.position.set(-1.9,.56,-2.15);d.rotation.y=.3;W.add(d);
+ const pg=ctex(128,96,(g,w,h)=>{g.fillStyle='#fffdf5';g.fillRect(0,0,w,h);g.strokeStyle='#2b2233';g.lineWidth=3;g.beginPath();g.moveTo(10,70);g.quadraticCurveTo(64,10,118,70);g.stroke();for(let i=0;i<7;i++){g.beginPath();const x=20+i*15;g.moveTo(x,70);g.lineTo(x,70-Math.sin((x-10)/108*Math.PI)*42);g.stroke();}g.beginPath();g.moveTo(4,72);g.lineTo(124,72);g.stroke();g.font='bold 11px sans-serif';g.fillStyle='#e8684a';g.fillText('Kharkiv → Lisboa',30,90);});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.55,.4),new THREE.MeshBasicMaterial({map:pg,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;d.add(m);
+ const hit=new THREE.Mesh(sph(.5,8,6),new THREE.MeshBasicMaterial({visible:false}));d.add(hit);
+ const gl=mkGlow();gl.position.y=-.9;gl.userData.st.position.y=1.4;d.add(gl);
+ CH.desenho={g:d,glow:gl,t:0};d.traverse(o=>o.userData.clue=CH.desenho);PICK.push(d);
+}
+const NAMED=()=>Object.keys(CH).filter(k=>k!=='fig'&&k!=='desenho'&&CH[k]!==DUP);
+// coloca personagens: map id -> [x,z,ry,{seated,orbit}]
+function place(map,walk){
+ for(const id of NAMED()){const P=CH[id],v=map[id];P.anim=null;P.orbit=null;P._orb=null;
+  if(!v){if(walk&&P.g.visible){if(P.seated&&!P.wheel)setSeat(P,false);moveTo(P,1+rnd()*1.4,19.5,()=>{P.g.visible=false;});}else{P.g.visible=false;P.path=null;}continue;}
+  const [x,z,ry,o={}]=v;
+  const fin=()=>{P.g.rotation.y=ry||0;if(o.seated&&!P.wheel)setSeat(P,true);if(o.orbit)P.orbit=Object.assign({},o.orbit);};
+  if(walk&&P.g.visible){if(P.seated&&!P.wheel)setSeat(P,false);moveTo(P,x,z,fin);}
+  else{if(!P.g.visible&&walk){P.g.visible=true;P.g.position.set(1.5,0,20);if(!P.wheel)setSeat(P,false);moveTo(P,x,z,fin);continue;}
+   P.g.visible=true;P.path=null;if(!P.wheel)setSeat(P,false);P.g.position.set(x,0,z);fin();}}}
+function figs(mode){CH.fig.forEach((P,i)=>{P.anim=null;
+ if(mode==='day'){P.path=null;P.g.visible=true;setSeat(P,false);P.g.position.set(P.home.x,0,P.home.z);P.g.rotation.y=P.home.ry;if(P.home.seated)setSeat(P,true);}
+ else if(mode==='leave'){if(i%3===0)return;if(P.seated)setSeat(P,false);moveTo(P,.8+rnd()*1.5,19.5,()=>{P.g.visible=false;});}
+ else if(mode==='hide'){P.g.visible=i%3===0;P.path=null;}
+ else if(mode==='crowd'){P.path=null;P.g.visible=true;setSeat(P,false);const a=i*2.399,r=2+Math.sqrt(i)*1.25;P.g.position.set(2+Math.cos(a)*r*1.4,0,4.5+Math.abs(Math.sin(a))*r);face(P,2,-4.5);}});}
+function buildGuardian(){const o=Object.assign({id:'eu',name:state.nome||'Guardião',role:'Repórter do jornal · tu',kid:1,pants:'#3d3a48',x:1,z:8,ry:Math.PI*.85,pitch:500},avatar);
+ o.wheel=avatar.acc==='wheel';if(o.wheel)o.acc=null;
+ let pos=null,ry=null;if(G){pos=G.g.position.clone();ry=G.g.rotation.y;W.remove(G.g);PEOPLE.splice(PEOPLE.indexOf(G),1);PICK.splice(PICK.indexOf(G.g),1);}
+ G=person(o);G.color=o.shirt;if(pos){G.g.position.copy(pos);G.g.rotation.y=ry;}}
+function buildDupla(){const Dp=state.dupla;const base={kid:1,x:2.4,z:8.6,ry:Math.PI};
+ const o={tomas:{name:'Tomás',wheel:1,skin:sk(4),hair:'#1a1a1a',hairS:'short',shirt:'#4f86b8',pants:'#3d3a48',pitch:420},
+  leonor:{name:'Leonor',skin:sk(1),hair:'#e0bf73',hairS:'long',shirt:'#c86bb5',pants:'#4f6d9a',acc:'hearing',pitch:560},
+  rafael:{name:'Rafael',skin:sk(2),hair:'#2b1d16',hairS:'curly',shirt:'#e8684a',pants:'#2f3e5c',acc:'cap',capC:'#2f8f88',pitch:460},
+  fatima:{name:'Dona Fátima',kid:0,skin:sk(1),hair:'#9a9a9a',hairS:'bun',shirt:'#2f8f88',pants:'#3d3a48',pitch:300,speed:3.8},
+  antonio:{name:'Sr. António',kid:0,skin:sk(0),hair:'#e8e4dc',hairS:'short',acc:'beard',shirt:'#b9a27a',pants:'#6b5a4a',pitch:250,speed:3.8}}[Dp];
+ DUP=person(Object.assign(base,o,{id:'dupla',role:'A tua dupla',color:DUPLAS[Dp].cor}));}
+function buildArt(){const g=new THREE.Group();scene.add(g);const pm=new THREE.MeshToonMaterial({color:0xfffdf5,gradientMap:grad,side:THREE.DoubleSide});
+ const a=new THREE.Mesh(new THREE.PlaneGeometry(.32,.42),pm);a.position.x=-.08;a.rotation.y=.5;const b=new THREE.Mesh(new THREE.PlaneGeometry(.32,.42),pm);b.position.x=.08;b.rotation.y=-.5;
+ a.add(new THREE.LineSegments(new THREE.EdgesGeometry(a.geometry),new THREE.LineBasicMaterial({color:0x2b2233})));b.add(new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry),new THREE.LineBasicMaterial({color:0x2b2233})));
+ g.add(a,b);for(const x of[-.06,.06]){const e=new THREE.Mesh(sph(.025,8,6),mat('#2b2233'));e.position.set(x,.06,.09);g.add(e);}
+ const t=ctex(64,64,(c)=>{c.fillStyle='#2b2233';c.font='bold 34px Georgia';c.textAlign='center';c.fillText('1',32,44);});const n=new THREE.Mesh(new THREE.PlaneGeometry(.14,.14),new THREE.MeshBasicMaterial({map:t,transparent:true}));n.position.set(0,-.08,.1);g.add(n);
+ g.userData.stripes=[];ART={g,t:0};}
+const STRIPE=[0xf2b544,0xe8684a,0x2f8f88,0x6c63b5,0x7cc16b];
+function artStripes(){if(!ART)return;ART.g.userData.stripes.forEach(m=>ART.g.remove(m));ART.g.userData.stripes=[];let i=0;for(let c=1;c<=5;c++)if(state.clauses[c]){const m=new THREE.Mesh(box(.3,.04,.01),new THREE.MeshBasicMaterial({color:STRIPE[c-1]}));m.position.set(0,.17-i*.055,.02);ART.g.add(m);ART.g.userData.stripes.push(m);i++;}}
+function updArt(dt){if(!ART||!G)return;ART.t+=dt;const p=G.g.position;const tx=p.x+Math.cos(ART.t*.7)*.55,tz=p.z+Math.sin(ART.t*.7)*.55;ART.g.position.lerp(new V3(tx,2.05+Math.sin(ART.t*2.4)*.1,tz),Math.min(1,dt*4));ART.g.lookAt(cam.position.x,ART.g.position.y,cam.position.z);}
+
+/* ---------- diálogo ---------- */
+let Q=[],qDone=null,inDlg=false;
+function busy(){return inDlg||['cad','compO','fim','start','phone','debO','urnaO'].some(i=>$(i).style.display==='flex');}
+function who(k){if(k==='art')return{nm:'Artigo 1',rl:'O teu companheiro de bolso',page:1};
+ if(k==='eu')return{nm:state.nome||'Guardião',rl:'Tu',cor:avatar.shirt,P:G};
+ if(k==='dupla'||k===state.dupla)return{nm:D().nome,rl:'A tua dupla',cor:D().cor,P:DUP};
+ if(k==='narr')return{nm:'',rl:'',narr:1};
+ const P=CH[k]||k;return{nm:P.name,rl:P.role,cor:P.color||'#888',P};}
+function talk(seq,done){Q=seq.slice();qDone=done||null;inDlg=true;$('dlg').style.display='block';next();}
+function next(){if(!Q.length){inDlg=false;$('dlg').style.display='none';$('meter').style.display='none';const d=qDone;qDone=null;d&&d();return;}
+ const it=Q.shift();if(!it)return next();
+ if(it.fn){const r=it.fn();if(Array.isArray(r))Q.unshift(...r);return next();}
+ if(it.act){$('dlg').style.display='none';it.act(()=>{$('dlg').style.display='block';next();});return;}
+ const w=who(it.p||'narr');
+ $('dAv').className='av'+(w.page?' page':'');$('dAv').style.background=w.page?'#fff':w.narr?'#2b2233':w.cor;$('dAv').textContent=w.page?'1':w.narr?'…':(w.nm||'?').replace(/^(Prof\.ª|Dona|D\.|Sr\.|Eng\.º)\s*/,'')[0];
+ $('dNm').textContent=w.narr?'':w.nm;$('dRl').textContent=w.rl||'';
+ $('dTx').innerHTML=it.t;
+ if(w.P&&w.P.g.visible){w.P.anim||play(w.P,'talk');const p=w.P.g.position;const gp=G?G.g.position:p;camGoal(new V3((p.x+gp.x)/2,1.3,(p.z+gp.z)/2),it.d||9);}
+ if(it.snd)SFX[it.snd]&&SFX[it.snd](w.P?w.P.pitch:500);else if(w.P)SFX.tap(w.P.pitch);else if(w.page)SFX.page();
+ const op=$('dOp');op.innerHTML='';
+ if(it.ch){$('dNx').style.display='none';
+  it.ch.forEach(c=>{const b=document.createElement('button');b.className='btn';b.innerHTML=(c.tag?`<span class="tag">${c.tag}</span>`:'')+`<span>${c.t}</span>`+(c.faces?`<span class="fc">${c.faces.map(f=>`<span style="background:${f[1]}">${f[0]}</span>`).join('')}</span>`:'');
+   b.onclick=()=>{const r=typeof c.go==='function'?c.go():c.go;if(Array.isArray(r))Q.unshift(...r);next();};op.appendChild(b);});}
+ else{$('dNx').style.display='flex';$('dGo').focus({preventScroll:true});}}
+$('dGo').onclick=()=>next();
+const art=t=>({p:'art',t});
+
+/* ---------- HUD ---------- */
+function setObj(t,s){$('obj').innerHTML=`<span style="color:var(--coral);font-weight:800">Cap. ${state.ch<6?state.ch:'final'}</span> · `+t+(s?`<small>${s}</small>`:'');}
+function updSeeds(){$('seedN').textContent=state.seeds;}
+function addPista(id){if(state.pistas.includes(id))return;state.pistas.push(id);const p=pistaData(id);
+ if(p.carta)addCarta(p.carta.t,p.carta.de||p.de,p.carta.k,p.carta.art,p.carta.key,true);
+ SFX.page();toast('📓 Nova pista no caderno');refreshObj();refreshGlow();
+ if(!state.enigma&&state.pistas.length===3){setTimeout(()=>{if(!inDlg)talk([art('Já tens três pistas! Abre o <b>caderno</b> e tenta resolver o enigma. Se precisares, continua a perguntar.')]);},400);$('cadB').classList.add('pulse');}}
+function pistaData(id){if(id==='pb')return D().bonus;return CHN().pistas[id];}
+function addCarta(t,de,k,artN,key,quiet){key=key||t;if(state.cartas.find(c=>c.key===key))return;state.cartas.push({key,t,de,k,art:artN});if(!quiet)toast('🃏 Nova carta de argumento: «'+t+'»');else setTimeout(()=>toast('🃏 Nova carta: «'+t+'»'),900);}
+function laco(id,n=1){state.lacos[id]=Math.min(2,(state.lacos[id]||0)+n);const nm=id==='dupla'?D().nome:(LACO_NOMES[id]||(CH[id]&&CH[id].name));toast('🧶 Laço com '+nm+': '+['conhecido','colega','amigo'][state.lacos[id]]);}
+function toast(t){const el=document.createElement('div');el.className='bub';el.style.cssText='position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:9;animation:none;font-weight:700';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600);}
+function refreshObj(){const C1=CHN();const o=C1.obj&&C1.obj();if(o)setObj(o[0],o[1]);}
+function refreshGlow(){for(const P of PEOPLE)setGlow(P,false);if(CH.desenho)CH.desenho.glow.visible=false;
+ const ids=CHN().glow?CHN().glow():[];if(PAUSE)ids.push(...givers(PAUSE));for(const id of ids){if(id==='desenho'){if(CH.desenho)CH.desenho.glow.visible=true;}else if(CH[id])setGlow(CH[id],true);}}
+const has=x=>state.pistas.includes(x);
+function needP(map){return Object.keys(map).filter(k=>!has(map[k])&&CH[k]);}
+
+/* ---------- interações ---------- */
+function approach(P,cb,dist=1.5){const t=P.g.position,gp=G.g.position;let dx=gp.x-t.x,dz=gp.z-t.z,d=Math.hypot(dx,dz)||1;
+ if(G.seated&&!G.wheel)setSeat(G,false);
+ if(d<dist+.4){face(G,t.x,t.z);if(!P.seated&&!P.wheel)face(P,gp.x,gp.z);cb();return;}
+ const x=t.x+dx/d*dist,z=t.z+dz/d*dist;camGoal(new V3(x,1,z),C.g.dist>16?14:C.g.dist);
+ moveTo(G,x,z,()=>{face(G,t.x,t.z);if(!P.seated&&!P.wheel&&!P.orbit)face(P,G.g.position.x,G.g.position.z);cb();});
+ const px=-dz/d,pz=dx/d;moveTo(DUP,x+dx/d*.7+px*1.1,z+dz/d*.7+pz*1.1,()=>face(DUP,t.x,t.z));}
+let walkLock=false;
+function tapPerson(P){if(walkLock)return;if(P.orbit&&P!==G&&P!==DUP&&!P.fig&&state.phase!=='declarar'&&state.phase!=='fim'){P._orb=P.orbit;P.orbit=null;}
+ if(P===G){play(G,'wave');SFX.wave(G.pitch);say(G.head,'<b>'+esc(state.nome)+'</b><br>Sou eu!');return;}
+ if(P===DUP&&DUP.glow.visible&&state.phase!=='declarar'&&state.phase!=='fim'){story(state.dupla);return;}
+ if(P===DUP){play(DUP,'nod');SFX.nod(DUP.pitch);const c=D().c[state.ch];say(DUP.head,'<b>'+D().nome+'</b><br>'+esc(c?c[0]:D().intro),3500,.6);return;}
+ if(P.fig||P.id==='joaquim'||P.id==='kiko'||P.id==='lua'){const r=P.react;play(P,r==='whistle'?'nod':r);(SFX[r]||SFX.tap)(P.pitch);P.taps=(P.taps||0)+1;
+  if(P.gift&&P.taps>=3&&!P.gave){P.gave=true;say(P.head,'<b>'+esc(P.name)+'</b><br>Toma, encontrei isto no chão!',2600,.6);state.seeds++;updSeeds();SFX.seed();return;}
+  const kid={kiko:['Porque é que o meu irmão está sempre no telemóvel?','Eu sei andar de skate! Mais ou menos.'],lua:['Tenho frio nas orelhas.','A lua sou eu! Tenho o nome dela.']}[P.id];
+  say(P.head,'<b>'+esc(P.name)+'</b> · '+esc(P.role)+'<br>'+esc(kid?pick(kid):P.taps>=2?altLine():P.line),2800,.6);return;}
+ if(state.phase==='declarar'||state.phase==='fim')return;
+ walkLock=true;approach(P,()=>{walkLock=false;story(P.id);});}
+function altLine(){return pick(['Ainda aqui? Vai lá fazer a tua reportagem!','Já te disse o que sabia!','Hoje está um fim de tarde bonito, não está?','Sabes que dia é 10 de dezembro?','Se encontrares sementes, guarda-as!','Viste as luzes de Natal no pátio?']);}
+function tapDog(){SFX.bark();dog.wait=1.5;say(dog.g,'<b>Farrusco</b><br>Au! Au!',1800,.4);
+ if(dog.hasSeed){dog.hasSeed=false;const S=SEEDS.find(s=>s.g.parent===dog.seed);if(S){const wp=new V3();S.g.getWorldPosition(wp);dog.seed.remove(S.g);W.add(S.g);S.g.position.copy(wp);takeSeed(S);}}}
+function takeSeed(S){if(S.taken)return;S.taken=true;S.fly=0;state.seeds++;updSeeds();SFX.seed();say(S.g,'+1 semente',1200,.4);}
+function respawnSeeds(){for(const S of SEEDS){if(S.g.parent===dog.seed)continue;S.taken=false;S.fly=null;S.g.visible=true;S.g.scale.setScalar(1);if(S.g.parent!==W&&S.g.parent!==bike)continue;S.g.position.y=S.base;}}
+function tapClue(c){if(state.ch!==1)return;if(walkLock||state.phase!=='explorar'||has('p4')){if(has('p4'))say(c.g,'O desenho da ponte da Nadia.',1800,.5);return;}
+ walkLock=true;const t=c.g.position;moveTo(G,t.x+.2,t.z+1.3,()=>{walkLock=false;face(G,t.x,t.z);
+  talk([{p:'narr',t:'<i>Em cima do banco está uma folha esquecida: o desenho de uma ponte, feito com régua e muito cuidado. Assinado «Nadia». Ao canto: «Kharkiv → Lisboa».</i>'},
+   {p:'dupla',t:D().nadia},{fn:()=>{addPista('p4');}}]);});
+ moveTo(DUP,t.x+1.3,t.z+1.5);}
+const DEF={nadia:'Olá.',beatriz:'Hum? Diz.',goncalo:'Tudo bem?',helena:'Boa reportagem! Conto contigo.',fatima:'Quem come sozinho come sempre devagar, sabes?',tomas:'Olá, repórter!',leonor:'Fala de frente para mim, que eu leio os lábios. Obrigada!',rafael:'Olha esta manobra! … Ok, quase.',antonio:'Este banco tem uma frase da Eleanor Roosevelt. Já a leste?',mira:'Porque é que a lua anda atrás do carro?',tiago:'Que foi?',ilidio:'Boa tarde! Hoje há laranjas do Algarve.',dinis:'O meu pai está sempre a trabalhar.',rosa:'Ai, os meus joelhos…',paulo:'Boa noite.'};
+function givers(cfg){const C1=CHN(),out=[];if(!C1.pmap)return out;for(const q of missingCards(cfg))for(const k of q.need)for(const id in C1.pmap){const pd=pistaData(C1.pmap[id]);if(pd&&pd.carta&&pd.carta.key===k&&CH[id]&&CH[id].g.visible&&!out.includes(id))out.push(id);}return out;}
+function story(id){const C1=CHN();let r=C1.story(id,state.phase);const pk=C1.pmap&&C1.pmap[id];if((r===undefined||(PAUSE&&givers(PAUSE).includes(id)))&&pk&&!has(pk)&&state.phase!=='explorar'){const r2=C1.story(id,'explorar');if(Array.isArray(r2))r=r2;}if(r===null)return;if(Array.isArray(r))return talk(r);if(id==='rafael'&&CH.rafael&&state.phase!=='noite'){}
+ talk([{p:id,t:DEF[id]||'Olá!'}]);}
+
+/* ---------- caderno e enigma ---------- */
+let tabCur='pistas',engStep=0;
+function openCad(tab){$('cadB').classList.remove('pulse');tabCur=tab||tabCur;$('cad').style.display='flex';SFX.page();renderCad();}
+$('cadB').onclick=()=>{if(!inDlg)openCad();};$('cadX').onclick=()=>{$('cad').style.display='none';};
+function renderCad(){const T=[['pistas','Pistas e enigma'],['artigos','Artigos'],['cartas','Cartas de argumento'],['carta','Carta da Turma'],['lacos','Laços'],['cromos','Álbum de defensores']];
+ $('cadT').innerHTML=T.map(([k,l])=>`<button data-k="${k}" class="${k===tabCur?'on':''}">${l}</button>`).join('');
+ $('cadT').querySelectorAll('button').forEach(b=>b.onclick=()=>{tabCur=b.dataset.k;renderCad();});
+ const c=$('cadC'),C1=CHN();let h='';
+ if(tabCur==='pistas'){if(!C1.eng){h+=`<div class="it">Neste capítulo não há enigma: é a hora de juntar tudo.</div>`;}
+  else{h+=`<p style="margin:0 0 6px">Enigma do capítulo ${state.ch}: <b>${esc(C1.pergunta)}</b></p>`;
+  if(!state.pistas.length)h+=`<div class="it lock">Ainda não tens pistas. Toca nas pessoas com brilho.</div>`;
+  for(const id of state.pistas){const p=pistaData(id);h+=`<div class="it"><div class="k">${p.k}${id==='pb'?' · pista da tua dupla':''}${p.de?' · '+esc(p.de):''}</div>${esc(p.t)}</div>`;}
+  if(state.enigma)h+=`<div class="it" style="background:#e3f4e5"><div class="k">Enigma resolvido</div>${esc(C1.resposta)}</div>`;
+  else if(state.pistas.length>=3)h+=`<h3>Resolver o enigma</h3><div id="eng"></div>`;
+  else h+=`<div class="it lock">Junta pelo menos 3 pistas para resolver o enigma (${state.pistas.length}/3).</div>`;}}
+ if(tabCur==='artigos'){const seen=new Set();for(let c=1;c<=Math.min(6,state.ch);c++){const ok=c<state.ch||state.enigma||!CHAPS[c].eng;for(const n of CHAPS[c].arts){if(seen.has(n))continue;seen.add(n);h+=`<div class="it ${ok?'':'lock'}"><div class="k">Artigo ${n}</div>${ok?esc(ARTS[n]):'Acende-se quando resolveres o enigma.'}</div>`;}}}
+ if(tabCur==='cartas'){h+=`<p style="margin:0">As cartas servem nos debates. Um <b>direito</b> sozinho raramente chega: precisa de um <b>facto</b> ou de um <b>sentimento</b> ao lado.</p>`;if(!state.cartas.length)h+=`<div class="it lock">Ouve as pessoas até ao fim e algumas frases tornam-se cartas.</div>`;for(const k of state.cartas)h+=`<div class="it"><div class="k">${k.k}${k.art?' · '+k.art:''}</div>«${esc(k.t)}» <b>— ${esc(k.de)}</b></div>`;}
+ if(tabCur==='carta'){h+=cartaHTML(false);}
+ if(tabCur==='lacos'){h+=`<p style="margin:0 0 6px">Os laços crescem quando ouves até ao fim, não quando concordas com tudo.</p>`;
+  const L=(nm,cor,v)=>`<div class="laco"><b style="width:130px">${esc(nm)}</b><div class="fio"><i style="width:${(v+1)/3*100}%;background:${cor}"></i></div><span style="width:80px">${['conhecido','colega','amigo'][v]}</span></div>`;
+  h+=L(D().nome,D().cor,state.lacos.dupla||1);for(const id of Object.keys(state.lacos))if(id!=='dupla')h+=L(LACO_NOMES[id]||id,CH[id]?CH[id].color:'#2f8f88',state.lacos[id]);}
+ if(tabCur==='cromos'){h+=CROMOS.map(cromoHTML).join('');}
+ c.innerHTML=h;if($('eng'))renderEng();}
+function cromoHTML(cr){const got=state.cromos.includes(cr.nm);return `<div class="cromo" style="${got?'':'opacity:.35'}"><div class="pic" style="background:${cr.cor}">${got?cr.ini:'?'}</div><div class="bd"><b>${got?esc(cr.nm):'???'}</b>${got?`<span style="color:var(--teal);font-weight:800">${cr.art}</span><br>${esc(cr.tx)}`:'Capítulo '+(cr.ch<6?cr.ch:'final')}</div></div>`;}
+function cartaHTML(id){let h=`<div ${id?'id="carta"':'class="it" style="font-family:Georgia,serif"'}><h3 style="text-align:center;margin:0">Carta da Turma do 7.º 1</h3><div style="text-align:center;font-size:14px;color:#6d6273">Escola Básica do Alto da Fonte · Noite dos Direitos, 10 de dezembro de 2026</div>`;
+ for(let c=1;c<=5;c++){const t=state.clauses[c];h+=t?`<div class="cl" style="font-size:18px;line-height:1.45;margin:12px 0"><b>Cláusula ${c}.</b> ${esc(t)}<div style="font-size:13px;color:#6d6273">Lida por ${esc(spkName(state.speakers[c]))} · artigos ${CHAPS[c].arts.join(', ')}</div></div>`:`<div style="color:#9a8fa0;margin:10px 0">Cláusula ${c}: por escrever no capítulo ${c}.</div>`;}
+ h+=`<div class="ass" style="text-align:right;font-size:14px;color:#6d6273">Guardião: <b>${esc(state.nome)}</b></div></div>`;return h;}
+function spkName(s){if(!s||s==='eu')return state.nome;if(s==='dupla')return D().nome;return LACO_NOMES[s]||s;}
+function renderEng(){const E=CHN().eng,e=$('eng');let h='';E.forEach((q,i)=>{if(i>engStep)return;h+=`<div class="q"><p>${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button data-i="${i}" data-j="${j}" class="${i<engStep&&j===q.a?'ok':''}">${esc(o)}</button>`).join('')}</div><div id="h${i}"></div></div>`;});e.innerHTML=h;
+ e.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=+b.dataset.j;if(i<engStep)return;
+  if(j===E[i].a){SFX.ok();b.classList.add('ok');engStep++;if(engStep>=E.length){setTimeout(solved,500);}else setTimeout(renderEng,350);}
+  else{SFX.no();b.classList.add('no');$('h'+i).innerHTML=`<div class="it" style="border-style:dashed"><b>Artigo 1:</b> Sem problema, tenta outra vez. ${esc(E[i].h)}</div>`;}});}
+function solved(){state.enigma=true;$('cad').style.display='none';SFX.ok();talk(CHN().solved());}
+
+/* ---------- Artigo 1: pistas pagas ---------- */
+function askArt(){if(busy()||state.phase==='start')return;
+ const C1=CHN();if(state.phase!=='explorar'||state.enigma||!C1.hints)return talk([art(C1.tip&&C1.tip()||'Estou aqui no teu bolso. Pouco amarrotado, obrigado.')]);
+ if(state.hints>=3)return talk([art('Já te dei as minhas três pistas para este enigma. Agora confio em ti!')]);
+ talk([{p:'art',t:`Queres uma pista? Custa <b>1 semente</b>. (Pistas usadas: ${state.hints}/3)`,ch:[
+  {t:'Sim, dá-me uma pista',go:()=>{if(state.seeds<1)return[art('Não tens sementes! Procura-as nos cenários: atrás de vasos, em cestos, debaixo de bancos… até na boca do cão.')];state.seeds--;updSeeds();const h=C1.hints()[state.hints++];return[art(h)];}},
+  {t:'Não, obrigado',go:[art('Boa! Eu fico aqui, a ver.')]}]}]);}
+$('art1B').onclick=askArt;$('seedC').onclick=()=>{toast('Tens '+state.seeds+' sementes. Servem para pagar pistas ao Artigo 1 e, no fim, para plantar no Jardim Eleanor.');};
+$('lenteB').onclick=()=>{if(busy())return;lente();};
+function lente(){LENTE.visible=true;const p=G.g.position;camGoal(new V3(p.x,.7,p.z),9,null,1.38);SFX.calm();toast('👁 Lente do Tomás: os obstáculos ficam a laranja');
+ setTimeout(()=>{LENTE.visible=false;camGoal(null,24,null,1.0);if(state.ch===3&&state.phase==='explorar'&&!has('r3'))talk([{p:CH.tomas?'tomas':'dupla',t:'Viste? Da escola à mercearia há cinco obstáculos: os degraus da escola, o elevador, a paragem sem rebaixo, a carrinha no passeio e o degrau da associação.'},{fn:()=>addPista('r3')}]);},6500);}
+
+/* ---------- mediação (genérica) ---------- */
+function meter(v){state.calma=v;$('meter').style.display='flex';$('meter').querySelectorAll('i').forEach((e,i)=>e.className=i<v?'on':'');}
+// steps: [{pre:[seq], opts:[{tag,t,ok,reply:[seq]}]}]
+function mediar(steps,i,fim){if(i>=steps.length)return fim();const s=steps[i];
+ const ask=()=>[{p:'eu',t:s.q||'',ch:s.opts.map(o=>({tag:o.tag,t:o.t,go:()=>{if(o.ok){meter(i+1);SFX.calm();return[...(o.reply||[]),{fn:()=>mediar(steps,i+1,fim)}];}return[...(o.reply||[]),...ask()];}}))}];
+ return[{fn:()=>meter(i)},...(s.pre||[]),...ask()];}
+
+/* ---------- debate (genérico) ---------- */
+let DEB=null;
+let PAUSE=null;
+function autoGive(cfg){if(!cfg)return;const C1=CHN();if(!C1.pmap)return;for(const q of missingCards(cfg))for(const k of q.need)for(const id in C1.pmap){const pid=C1.pmap[id],pd=pistaData(pid);
+ if(pd&&pd.carta&&pd.carta.key===k&&!has(pid)&&!(CH[id]&&CH[id].g.visible)){addPista(pid);toast('📓 '+D().nome+' lembrou-se de uma coisa: nova carta no caderno');return;}}}
+function debate(cfg,done){if(PAUSE&&PAUSE.title===cfg.title)cfg=PAUSE;PAUSE=null;DEB={cfg,sel:null,done,msg:cfg.intro||''};$('debO').style.display='flex';renderDeb();}
+function renderDeb(){const c=$('debC'),cfg=DEB.cfg;
+ let h=`<h2>⚖️ ${esc(cfg.title)}</h2><p style="margin:2px 0 0;font-size:14px">Toca numa <b>nuvem</b> (uma preocupação) e depois numa <b>carta</b> que lhe responda. Ninguém ganha a ninguém: o debate acaba quando todas as preocupações foram ouvidas.</p><div class="dp">`;
+ cfg.people.forEach((pp,pi)=>{const w=who(pp.id);h+=`<div class="pp"><div class="nmx"><div class="av" style="background:${w.cor}">${esc((w.nm||'?').replace(/^(Prof\.ª|Dona|D\.|Sr\.|Eng\.º)\s*/,'')[0])}</div>${esc(w.nm)}</div>`;
+  pp.c.forEach((q,qi)=>{const sel=DEB.sel&&DEB.sel[0]===pi&&DEB.sel[1]===qi;h+=`<button class="nuv ${q.done?'done':''} ${sel?'sel':''}" data-p="${pi}" data-q="${qi}">💭 ${esc(q.t)}</button>`;});h+=`</div>`;});
+ h+=`</div><div id="debMsg">${DEB.msg}</div><h3 style="margin:6px 0">As tuas cartas</h3><div class="hand">`;
+ h+=state.cartas.map((k,i)=>`<button data-c="${i}"><span class="k">${k.k}${k.art?' · '+k.art:''}</span>«${esc(k.t)}» — ${esc(k.de)}</button>`).join('')||'<i>Ainda não tens cartas.</i>';
+ h+=`</div><div class="row"><button class="btn" id="debP">⏸ Pausa: procurar mais argumentos</button></div>`;c.innerHTML=h;
+ c.querySelectorAll('.nuv').forEach(b=>b.onclick=()=>{const pi=+b.dataset.p,qi=+b.dataset.q;if(cfg.people[pi].c[qi].done)return;DEB.sel=[pi,qi];SFX.tap(600);DEB.msg='Escolhe agora uma carta para responder a esta preocupação.';renderDeb();});
+ c.querySelectorAll('.hand button').forEach(b=>b.onclick=()=>{if(!DEB.sel){DEB.msg='Primeiro toca numa nuvem.';renderDeb();return;}
+  const k=state.cartas[+b.dataset.c],pp=cfg.people[DEB.sel[0]],q=pp.c[DEB.sel[1]],w=who(pp.id);
+  if(q.need.includes(k.key)){q.done=true;DEB.sel=null;SFX.ok();if(w.P)play(w.P,'nod');DEB.msg=`<b>${esc(w.nm)}:</b> ${q.ok}`;state.debOk=(state.debOk||0)+1;}
+  else if(k.k==='direito'){SFX.no();DEB.msg=`<b>${esc(w.nm)}:</b> Concordo com isso. Mas não responde ao que eu disse. <br><b>Artigo 1:</b> <i>Um direito sozinho não chega: procura um facto ou um sentimento que fale desta preocupação.</i>`;}
+  else{SFX.no();DEB.msg=`<b>${esc(w.nm)}:</b> Isso não responde ao que eu disse: «${esc(q.t)}»`;}
+  renderDeb();
+  if(cfg.people.every(p=>p.c.every(q=>q.done)))setTimeout(()=>{$('debO').style.display='none';const d=DEB.done;DEB=null;d(true);},1400);});
+ $('debP').onclick=()=>{$('debO').style.display='none';const d=DEB.done;PAUSE=DEB.cfg;DEB=null;d(false);setTimeout(()=>{autoGive(PAUSE);refreshGlow();},50);};}
+function missingCards(cfg){const miss=[];cfg.people.forEach(p=>p.c.forEach(q=>{if(!q.done&&!q.need.some(n=>state.cartas.find(c=>c.key===n)))miss.push(q);}));return miss;}
+
+/* ---------- telemóvel (cap. 2) ---------- */
+function phone(msgs,opts){$('phone').style.display='flex';const c=$('phoneC');c.innerHTML=`<div class="ph-h"><div class="av" style="background:#e8684a;width:36px;height:36px">7.º1</div><div><b>7.º 1 🔥</b><br><small>27 participantes</small></div></div><div class="ph-m" id="phM"></div><div class="op" id="phO"></div>`;
+ let i=0;const add=()=>{if(i>=msgs.length){$('phO').innerHTML='';opts.forEach(o=>{const b=document.createElement('button');b.className='btn';b.innerHTML=o.t;b.onclick=()=>{$('phone').style.display='none';o.go();};$('phO').appendChild(b);});return;}
+  const m=msgs[i++];const d=document.createElement('div');d.className='m'+(m.me?' me':'');d.innerHTML=(m.me?'':`<i>${esc(m.de)}</i>`)+esc(m.t)+(m.foto?`<div class="ft">🔒 Fotografia escondida pelo jogo.<br>Mostrava a Leonor a dormir, de cabeça na mesa.</div>`:'');$('phM').appendChild(d);tone(880,.05,'sine',.05);setTimeout(add,650);};add();}
+
+/* ---------- voto secreto (cap. 4) ---------- */
+function urnaVote(done){$('urnaO').style.display='flex';const c=$('urnaC');const O=['Oceanário de Lisboa','Serra da Estrela','Évora romana','Museu da Ciência de Coimbra'];
+ c.innerHTML=`<h2>🗳️ Voto secreto</h2><p>Atrás do biombo, ninguém vê o teu boletim. Para onde queres que seja a visita de estudo?</p><div class="caps">${O.map((o,i)=>`<button class="btn" data-i="${i}">${o}</button>`).join('')}</div>`;
+ c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const mine=+b.dataset.i;SFX.page();
+  const V=[0,0,0,0];const base={0:5,1:5,2:3,3:2};for(const k in base)V[k]+=base[k];
+  const named={beatriz:1,goncalo:0,rafael:1,leonor:state.flags.c2==='A'?2:0,nadia:0,tomas:3,dinis:1};if(state.dupla)delete named[state.dupla];
+  for(const k in named)V[named[k]]++;V[mine]++;if(state.flags.c1==='A')V[0]++;
+  let shown=V.map(()=>0);const tot=V.reduce((a,b)=>a+b,0);
+  c.innerHTML=`<h2>🗳️ Contagem à frente de todos</h2><p>A Nadia e o Tomás contam os votos, porque não fizeram campanha por nenhum destino. ${tot} votos na urna, a turma inteira, incluindo quem faltou à primeira votação.</p><div id="tl">${O.map((o,i)=>`<div class="tal"><b>${o}</b><div class="bar"><i id="tb${i}" style="width:0"></i></div><span id="tn${i}" style="width:30px">0</span></div>`).join('')}</div><div class="row"><button class="btn pri" id="uOk" disabled>Continuar ▸</button></div>`;
+  let step=0;const order=[];V.forEach((n,i)=>{for(let j=0;j<n;j++)order.push(i);});order.sort(()=>rnd()-.5);
+  const tick=()=>{if(step>=order.length){$('uOk').disabled=false;return;}const i=order[step++];shown[i]++;$('tb'+i).style.width=(shown[i]/tot*100*2.2)+'%';$('tn'+i).textContent=shown[i];SFX.page();setTimeout(tick,140);};tick();
+  const win=V.indexOf(Math.max(...V));state.flags.visita=O[win];state.flags.meuVoto=O[mine];
+  setTimeout(()=>{$('uOk').onclick=()=>{$('urnaO').style.display='none';done(O[win],V[win]);};},50);});}
+
+/* ---------- dia e noite ---------- */
+let nightK=0,nightGoal=0;
+function setNight(v,instant){nightGoal=v;if(instant){nightK=v===1?.999:.001;}}
+function updNight(dt){if(nightK===nightGoal)return;nightK+=Math.sign(nightGoal-nightK)*Math.min(Math.abs(nightGoal-nightK),dt/3.5);const k=nightK;
+ skyNight.material.opacity=k;skyDay.material.opacity=1-k*.9;stars.material.opacity=k;
+ sun.color.setRGB(1-(1-.62)*k,.71,.42+(1-.42)*k);sun.intensity=1.05-.85*k;
+ hemi.color.setRGB(1-.7*k,.89-.54*k,.72-.12*k);hemi.groundColor.setRGB(.54-.38*k,.44-.31*k,.56-.34*k);hemi.intensity=.55-.2*k;
+ scene.fog.color.setRGB(.95-.83*k,.79-.66*k,.63-.38*k);
+ lamps.forEach(L=>{L.l.intensity=1.1*k;L.b.material.color.setRGB(.54+.46*k,.52+.34*k,.46*(1-k)+.5*k);});
+ bulbs.forEach(b=>{b.material.color.copy(b.userData.c).multiplyScalar(.45+.75*k);});
+ winMat.emissive.setRGB(.9*k,.72*k,.4*k);}
+$('noiteB').onclick=()=>{if(busy())return;$('noiteB').style.display='none';goNight();};
+function goNight(){const C1=CHN();state.phase='noite';setNight(1);SFX.night();CH.mira&&(CH.mira.g.visible=CH.mira.g.visible);
+ place(typeof C1.night==='function'?C1.night():C1.night,true);figs('leave');
+ const [gx,gz]=C1.nightMe;moveTo(G,gx,gz,()=>face(G,C1.nightCam[0],C1.nightCam[1]));moveTo(DUP,gx-1.2,gz+.6,()=>face(DUP,C1.nightCam[0],C1.nightCam[1]));
+ camGoal(new V3(C1.nightCam[0],1,C1.nightCam[1]),20,null,1.05);refreshObj();refreshGlow();
+ if(C1.onNight)setTimeout(C1.onNight,1500);}
+function prenoite(){state.phase='prenoite';refreshObj();refreshGlow();$('noiteB').style.display='block';camGoal(null,24);}
+
+/* ---------- declaração (genérica) ---------- */
+let DEC=null;
+function declarar(cfg){state.phase='declarar';refreshObj();refreshGlow();DEC=cfg;
+ const ring=cfg.ring.filter(k=>CH[k]&&CH[k]!==DUP&&CH[k].g.visible).map(k=>CH[k]);ring.push(G,DUP);const [cx,cz]=cfg.center;
+ ring.forEach((P,i)=>{const a=i/ring.length*Math.PI*2,x=cx+Math.cos(a)*cfg.r,z=cz+Math.sin(a)*cfg.r;if(P.seated&&!P.wheel)setSeat(P,false);P.orbit=null;moveTo(P,x,z,()=>face(P,cx,cz));});
+ camGoal(new V3(cx,1.2,cz),13,null,.95);C.cine=.1;
+ setTimeout(()=>talk([...cfg.pre,{p:'eu',t:'Quem vai ler a cláusula?',ch:cfg.speakers.map(s=>({t:s.t,faces:s.f,go:()=>{const r=s.go();return r||[];}}))},{fn:()=>{C.cine=0;openComp();}}]),1800);}
+let comp={quem:0,oque:0,como:0,livre:false,lv:''};
+function openComp(){comp={quem:0,oque:0,como:0,livre:false,lv:''};$('compO').style.display='flex';renderComp();}
+function clauseTxt(){const P=DEC.pieces;if(comp.livre)return($('livre')&&$('livre').value.trim())||comp.lv||'';return P.quem[comp.quem]+' '+P.oque[comp.oque]+'. '+P.como[comp.como];}
+function renderComp(){const c=$('compC'),P=DEC.pieces;const blk2=(k,l)=>`<div class="q"><p>${l}</p><div class="opts">${P[k].map((o,i)=>`<button data-k="${k}" data-i="${i}" class="${comp[k]===i?'ok':''}">${esc(o)}</button>`).join('')}</div></div>`;
+ c.innerHTML=`<h2>✍️ Escrever a cláusula ${state.ch} da Carta</h2><p style="margin:4px 0 10px">Junta três peças, ou escreve com as tuas palavras. As tuas cartas podem ajudar: ${state.cartas.slice(-4).map(k=>`<i>«${esc(k.t)}»</i>`).join(' · ')||'—'}</p>
+ <div class="tabs"><button id="mP" class="${comp.livre?'':'on'}">Com peças</button><button id="mL" class="${comp.livre?'on':''}">Com as minhas palavras</button></div>
+ ${comp.livre?`<textarea id="livre" rows="3" maxlength="200" placeholder="Na nossa turma, …">${esc(comp.lv||'')}</textarea><div id="lvErr" style="color:var(--coral);font-weight:700;margin-top:6px"></div>`:`<div class="comp">${blk2('quem','1. Quem')}${blk2('oque','2. O quê')}${blk2('como','3. Como (o nosso compromisso)')}</div>`}
+ <p class="fl">A cláusula fica assim:</p><div id="prev">${esc(clauseTxt())}</div>
+ <div class="row"><button class="btn pri" id="okC">Ler em voz alta ▸</button></div>`;
+ c.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{comp[b.dataset.k]=+b.dataset.i;SFX.tap(500);renderComp();});
+ $('mP').onclick=()=>{comp.livre=false;renderComp();};$('mL').onclick=()=>{comp.livre=true;renderComp();setTimeout(()=>$('livre').focus(),50);};
+ if($('livre'))$('livre').oninput=e=>{comp.lv=e.target.value;$('prev').textContent=e.target.value;};
+ $('okC').onclick=()=>{const t=clauseTxt();if(comp.livre){const low=t.toLowerCase();
+   if(t.length<12){$('lvErr').textContent='Escreve uma frase um pouco maior.';return;}
+   if(BADWORDS.some(w=>low.includes(w))){$('lvErr').textContent='Uma Carta não leva insultos. Tenta dizer o mesmo de outra maneira.';return;}
+   if(/@|\d{5,}|https?:/.test(low)){$('lvErr').textContent='Não escrevas contactos nem dados pessoais na Carta.';return;}}
+  state.clause=t;state.clauses[state.ch]=t;state.speakers[state.ch]=state.speaker;$('compO').style.display='none';readClause();};}
+function spkObj(s){return s==='eu'?G:s==='dupla'?DUP:CH[s]||G;}
+function readClause(){const spk=spkObj(state.speaker),[cx,cz]=DEC.center;
+ moveTo(spk,cx,cz,()=>{face(spk,cam.position.x,cam.position.z);camGoal(new V3(cx,1.6,cz),7.5);C.cine=.08;
+  play(spk,'talk',6);say(spk.head,`<b>Cláusula ${state.ch}</b><br>`+esc(state.clause),7000,.6);
+  setTimeout(()=>{SFX.clap();artStripes();
+   for(const cr of CROMOS)if(cr.ch===state.ch&&!state.cromos.includes(cr.nm))state.cromos.push(cr.nm);
+   for(const P of PEOPLE){if(P===spk||!P.g.visible)continue;const d=Math.hypot(P.g.position.x-cx,P.g.position.z-cz);if(d<7)play(P,DEC.cheerAll||rnd()<.6?'cheer':'wave');}
+   setTimeout(()=>{C.cine=0;const crs=CROMOS.filter(c=>c.ch===state.ch).map(c=>'<b>'+c.nm+'</b>').join(' e ');
+    talk([...DEC.post(),{p:'dupla',t:D().c[state.ch]?D().c[state.ch][1]:D().declarar},art(`<i>(ganhou mais um traço de cor)</i> Uma cláusula, um traço. Ganhaste ${crs?'para o álbum: '+crs:'um lugar na história'}.`)],endChapter);},5200);},4200);});}
+
+/* ---------- fim de capítulo ---------- */
+function endChapter(){state.phase='fim';if(!state.done.includes(state.ch))state.done.push(state.ch);save();$('hud').style.display='none';
+ const C1=CHN(),hl=C1.jornal();const nxt=state.ch<5?CHAPS[state.ch+1]:CHAPS[6];
+ $('fimC').innerHTML=`<h2>Fim do capítulo ${state.ch} · ${esc(C1.titulo)}</h2>
+ <div class="jornal"><div class="mast">O ALTO DA FONTE · jornal da escola</div><div class="hl">${esc(hl[0])}</div><p style="margin:6px 0 0">${esc(hl[1])}</p><p style="margin:6px 0 0;font-size:13px;color:#6d6273">Reportagem: ${esc(state.nome)} · Ilustração: Leonor</p></div>
+ ${cartaHTML(true)}
+ <h3>Cromos ganhos neste capítulo</h3>${CROMOS.filter(c=>c.ch===state.ch).map(cromoHTML).join('')}
+ <div class="row"><button class="btn pri" id="nxB">${state.ch<5?'Capítulo '+(state.ch+1)+' · '+esc(nxt.titulo)+' ▸':'Epílogo · A Noite dos Direitos ▸'}</button><button class="btn" id="cpB">📋 Copiar a Carta</button><button class="btn" id="vrB">Ficar no bairro</button></div>`;
+ $('fim').style.display='flex';SFX.ok();
+ $('nxB').onclick=()=>{$('fim').style.display='none';startChapter(state.ch+1);};
+ $('cpB').onclick=copyCarta;$('vrB').onclick=()=>{$('fim').style.display='none';C.spin=.06;$('hud').style.display='flex';setObj('Capítulo terminado.','Abre o caderno ou continua quando quiseres.');showNextBtn();};}
+function showNextBtn(){const b=$('noiteB');b.textContent='▸ Continuar para o capítulo seguinte';b.style.display='block';b.onclick=()=>{b.style.display='none';b.textContent='🌙 Esperar pela noite';b.onclick=()=>{if(busy())return;b.style.display='none';goNight();};C.spin=0;startChapter(state.ch+1);};}
+function copyCarta(ev){let t='Carta da Turma do 7.º 1\nEscola Básica do Alto da Fonte · Noite dos Direitos, 10 de dezembro de 2026\n\n';for(let c=1;c<=5;c++)if(state.clauses[c])t+='Cláusula '+c+'. '+state.clauses[c]+'\n(lida por '+spkName(state.speakers[c])+')\n\n';t+='Guardião: '+state.nome;
+ const b=ev&&ev.target;try{navigator.clipboard.writeText(t).then(()=>{if(b)b.textContent='✓ Copiada';},()=>{if(b)b.textContent='Não foi possível copiar';});}catch(e){}}
+
+/* ---------- arranque de capítulo ---------- */
+function startChapter(n){if(n>6)return;state.ch=n;state.pistas=[];state.enigma=false;state.hints=0;engStep=0;state.debOk=0;state.phase='intro';
+ $('hud').style.display='flex';$('noiteB').style.display='none';$('lenteB').style.display=(n===3)?'flex':'none';
+ const C1=CHAPS[n];setNight(n===6?1:0,true);LENTE.visible=false;
+ CH.desenho.g.visible=n===1;mochila.visible=n===1;palco.visible=n===6;urna.visible=n===4||n===5;rampa.visible=!!state.flags.peticao&&n>=4;
+ elevSign.material.map=state.flags.peticao&&n>=4?elevTexOk:elevSign.userData.bad;elevSign.material.needsUpdate=true;
+ respawnSeeds();if(n===6)figs('crowd');else figs('day');place(typeof C1.day==='function'?C1.day():C1.day,false);
+ const [gx,gz]=C1.me||[1,8];G.path=DUP.path=null;if(G.seated&&!G.wheel)setSeat(G,false);if(DUP.seated&&!DUP.wheel)setSeat(DUP,false);G.g.position.set(gx,0,gz);DUP.g.position.set(gx+1.4,0,gz+.6);G.g.rotation.y=DUP.g.rotation.y=Math.PI;
+ artStripes();updSeeds();save();
+ camGoal(new V3(C1.cam[0],1,C1.cam[1]),C1.camD||28,null,1.0);
+ setTimeout(()=>{talk([{p:'narr',t:`<b style="font-size:22px">Capítulo ${n<6?n:'final'} · ${esc(C1.titulo)}</b><br><i>${esc(C1.quando)}</i>`},...C1.intro()],()=>{state.phase=C1.firstPhase||'explorar';refreshObj();refreshGlow();if(C1.afterIntro)C1.afterIntro();});},700);}
+
+/* ---------- posições ---------- */
+const SEAT=(x,z)=>[x+.62,z,-Math.PI/2,{seated:1}];             // carteira da sala
+const CHAIR=(x,z)=>[x+.05,z,Math.PI/2,{seated:1}];              // cadeira da associação
+const ARV=[-1.5,-2.3,Math.PI,{seated:1}];                       // banco da árvore
+const JBANCO=[13.5,2.75,0,{seated:1}];                          // banco de azulejo
+const RAFORB={orbit:{x:4.5,z:4.5,r:3.4,a:0,s:.55}};
+const BASE={helena:[-2.2,-13.6,.2],tomas:[5.2,-14.6,0],antonio:[11.5,8.9,Math.PI],joaquim:[-16.6,-4.5,0],rafael:[6,2,0,RAFORB],fatima:[3,-14.2,0]};
+const M=(...o)=>Object.assign({},...o);
+const ASSN={ilidio:[33.6,-4.4,-Math.PI/2],rosa:[33.6,-1,-Math.PI/2],paulo:[35.3,-2.5,-Math.PI/2],tomas:[31.6,-5.6,Math.PI/2],helena:[29.4,-7.3,Math.PI/2],antonio:[35.6,-5.3,-Math.PI/2],
+ nadia:CHAIR(28.6,-3),mira:CHAIR(28.6,-1.5),beatriz:CHAIR(30.2,-4.5),goncalo:CHAIR(30.2,-3),leonor:CHAIR(30.2,-6),rafael:CHAIR(28.6,-4.5),fatima:CHAIR(28.6,-6),dinis:CHAIR(30.2,0),tiago:CHAIR(28.6,0)};
+const RINGA=['nadia','mira','beatriz','goncalo','helena','fatima','tomas','leonor','rafael','antonio','dinis','tiago','ilidio','rosa','paulo','kiko','lua'];
+const spk=(id,label,need)=>({t:label,f:[[label.replace(/^(A |O |Dona |Sr\. |Prof\.ª )/,'')[0],CH[id]?CH[id].color:'#888']],go:()=>{if(need&&!need()){state.speaker='eu';return[{p:id,t:'Eu… ainda não. Fala tu, por favor.'},art('Os laços contam. Às vezes alguém só fala quando se sente acompanhado.')];}state.speaker=id;return[{p:id,t:'<i>(respira fundo)</i> Eu leio. Ajudas-me a escrever?'}];}});
+const spkDupla=()=>({t:D().nome+', a tua dupla',f:[[D().nome[0],D().cor]],go:()=>{state.speaker='dupla';return[{p:'dupla',t:'Eu leio. Mas escrevemos juntos.'}];}});
+const spkEu=()=>({t:'Eu, o Guardião',f:[['Eu',avatar.shirt]],go:()=>{state.speaker='eu';return[];}});
+const speakersFor=(id,label,need)=>[...(CH[id]?[spk(id,label,need)]:[]),spkDupla(),spkEu()];
+
+/* ---------- capítulos ---------- */
+const CHAPS={};
+/* ===== CAPÍTULO 1 ===== */
+CHAPS[1]={titulo:'A cadeira vazia',quando:'Segunda-feira, 7 de dezembro · fim de tarde',arts:[1,2,26],cam:[-6,0],me:[1,8],
+ day:M(BASE,{nadia:[-15.3,1.38,0,{seated:1}],beatriz:[-10.4,-2.12,0,{seated:1}],goncalo:[-11.3,-2.12,0,{seated:1}],fatima:[-13.2,-4.5,0],leonor:[-4,-15.1,0,{seated:1}],tiago:[-12.6,-.48,Math.PI,{seated:1}]}),
+ night:{nadia:[JAR.x+.2,JAR.z-2.4,0],mira:[JAR.x+1.2,JAR.z-2.3,0],beatriz:[JAR.x-3,JAR.z-1.2,1],goncalo:[JAR.x-3.4,JAR.z+.2,1.2],helena:[JAR.x-1,JAR.z+2.6,3],fatima:[JAR.x+2.6,JAR.z+2.2,-2.4],tomas:[JAR.x+3.6,JAR.z+.3,-1.6],leonor:[JAR.x-2.2,JAR.z+2,2.4],rafael:[JAR.x+3,JAR.z-1.2,-1],antonio:[JAR.x+1,JAR.z+3.2,3]},
+ nightMe:[JAR.x-1.5,JAR.z+4.5],nightCam:[JAR.x,JAR.z],
+ pergunta:'o que se passa com a Nadia?',resposta:'A Nadia está a ser posta de parte por ser nova e falar outra língua. Isso vai contra o Artigo 2.',
+ pistas:{p1:{k:'facto',t:'Há três dias que a Nadia come sozinha, sempre na ponta da mesa.',de:'Dona Fátima',carta:{key:'c1a',t:'Há três dias que a Nadia come sozinha.',k:'facto'}},
+  p2:{k:'facto',t:'A professora pediu grupos de quatro. O grupo da Beatriz só tem três, mas ela diz que «está cheio».',de:'Gonçalo'},
+  p3:{k:'facto',t:'A Nadia chegou de Kharkiv há três semanas. Teve a melhor nota da turma no teste de Matemática.',de:'Prof.ª Helena',carta:{key:'c1b',t:'Ela teve a melhor nota de Matemática.',k:'facto'}},
+  p4:{k:'objeto',t:'Um desenho de uma ponte, assinado «Nadia». Ao canto: «Kharkiv → Lisboa».',de:'Banco da árvore'},
+  p5:{k:'facto',t:'A Beatriz guarda a cadeira «para o Dinis». O Dinis faltou hoje.',de:'Beatriz'}},
+ eng:[{q:'1. Quem está a ser posto de parte?',o:['O Dinis','A Nadia','O Gonçalo'],a:1,h:'Quem come sozinho na ponta da mesa?'},
+  {q:'2. Porquê?',o:['Porque o grupo está mesmo cheio','Porque teve má nota','Porque é nova e fala outra língua'],a:2,h:'O grupo só tem três, e a Nadia teve a melhor nota. O que disse a Beatriz baixinho?'},
+  {q:'3. Que direito está em causa?',o:['Art. 2: ninguém pode ser posto de parte pela língua ou pela origem','Art. 17: direito à propriedade','Art. 24: direito ao descanso e às férias'],a:0,h:'Procura o artigo que fala de língua e de origem.'}],
+ hints:()=>['Vai ao refeitório. Quem está a comer sozinho?',CH.fatima?'A Dona Fátima, atrás do balcão, vê tudo o que se passa ao almoço. E o Gonçalo parece incomodado.':'O Gonçalo, à mesa com a Beatriz, parece incomodado. E a professora Helena está à porta da escola.','Pergunta ao Gonçalo de quantas pessoas são os grupos. E repara no banco debaixo da árvore grande.'],
+ tip:()=>({climax:'Vai ao refeitório e fala com a Beatriz. Estou contigo.',prenoite:'Quando estiveres pronto, carrega em «Esperar pela noite».',noite:'A Nadia está no Jardim Eleanor, junto ao banco de azulejo.'})[state.phase],
+ obj:()=>({explorar:state.enigma?null:['Descobre porque é que a Nadia está sozinha.',state.pistas.length>=3?'Tens pistas suficientes: abre o caderno e resolve o enigma.':`Toca em quem tem brilho. Pistas: ${state.pistas.length}/3`],
+  climax:['Volta ao refeitório e fala com a Beatriz.','A Nadia vai procurar lugar com o tabuleiro.'],prenoite:['Quando quiseres, espera pela noite.','As pessoas vão mudar de sítio. Repara onde vão.'],
+  noite:['Encontra a Nadia no Jardim Eleanor.','Olha à volta: quem mudou de sítio?'],declarar:['Tomem posição: a primeira cláusula da Carta.']})[state.phase],
+ pmap:{fatima:'p1',goncalo:'p2',helena:'p3',beatriz:'p5'},
+ glow:()=>{const p=state.phase;if(p==='explorar'&&!state.enigma){const g=needP({fatima:'p1',goncalo:'p2',helena:'p3',beatriz:'p5'});if(!has('p4'))g.push('desenho');return g;}if(p==='climax')return['beatriz'];if(p==='noite')return['nadia'];return[];},
+ intro:()=>[art('<i>(salta do teu bolso, a desdobrar-se)</i> Olá! Sou o Artigo 1. Uma página pequena, mas com uma frase grande: «Todos os seres humanos nascem livres e iguais em dignidade e em direitos.»'),
+  art('Arrasta para rodar à volta da escola. Toca em qualquer pessoa: toda a gente reage. Quem tem algo a dizer tem um <b>brilho suave</b>.'),
+  {p:'dupla',t:D().intro},{p:'dupla',t:'Já reparaste na menina nova, a Nadia? Está sempre sozinha. Vamos descobrir porquê?'},
+  {fn:()=>addPista(D().bonus.id)},
+  art('A tua dupla deu-te logo uma pista: está no teu <b>caderno</b>. Se te perderes, eu dou-te até 3 pistas por enigma, mas cada uma custa uma <b>semente</b>. Há sementes escondidas por todo o lado.')],
+ solved:()=>[art('<i>(desdobra-se todo, a brilhar)</i> Resolveste! A Nadia está a ser posta de parte por ser nova e falar outra língua. O <b>Artigo 2</b> diz que ninguém pode ser posto de parte por isso.'),
+  art('Acenderam-se três artigos no teu caderno: o 1, o 2 e o 26. Mas saber não chega…'),{p:'dupla',t:D().dilema},
+  art('O almoço está a acabar. A Nadia vai procurar lugar com o tabuleiro. Vai ao refeitório e fala com a Beatriz.'),{fn:()=>{state.phase='climax';refreshObj();refreshGlow();camGoal(new V3(-12,1,0),16);}}],
+ story:(id,ph)=>{
+  if(id==='nadia'){if(ph==='noite')return c1Noite();return[{p:'nadia',t:'<i>(levanta os olhos do livro de xadrez)</i> Sorry… desculpa. Estou bem.'},{p:'dupla',t:D().nadia},art('<i>(baixinho, do bolso)</i> Às vezes «estou bem» quer dizer outra coisa.')];}
+  if(id==='mira')return[{p:'mira',t:pick(['Porque é que a lua anda atrás do carro?','Se eu falar ucraniano com o cão, ele percebe?','Tu também és novo aqui? Eu sou nova em tudo!'])},{p:'nadia',t:'Mira! <i>(ri-se)</i> Desculpa, ela pergunta tudo.'}];
+  if(id==='fatima'&&ph==='explorar'&&!has('p1'))return[{p:'fatima',t:'Olá! És o novo repórter? Eu sou a Dona Fátima. Há trinta anos que sirvo os almoços aqui.'},{p:'eu',t:'',ch:[{t:'«Reparou em alguma coisa diferente esta semana?»',go:[{p:'fatima',t:'<i>(baixa a voz)</i> Aquela menina nova, a Nadia. Há três dias que come sozinha, sempre na ponta da mesa. Come pouco e devagar.'},{fn:()=>addPista('p1')}]},{t:'«O que é o almoço de hoje?»',go:[{p:'fatima',t:'Arroz de pato! Mas não vieste cá por isso, pois não? <i>(olha para a ponta da mesa)</i> A menina nova, a Nadia… há três dias que come sozinha.'},{fn:()=>addPista('p1')}]}]}];
+  if(id==='goncalo'&&ph==='explorar'&&!has('p2'))return[{p:'goncalo',t:'Hum… olá. Estás a fazer uma reportagem? Sobre quê?'},{p:'eu',t:'',ch:[{t:'«Os grupos do trabalho de Cidadania já estão feitos?»',go:[{p:'goncalo',t:'A professora pediu grupos de quatro. O nosso só tem três… mas a Beatriz disse à Nadia que estava cheio.'},{fn:()=>addPista('p2')},{p:'eu',t:'',ch:[{t:'«E porque é que não disseste nada?»',go:[{p:'goncalo',t:'<i>(encolhe os ombros)</i> Sei lá. Não quis chatear a Beatriz.'},{fn:()=>{play(CH.goncalo,'shrug');laco('goncalo');}}]},{t:'«Obrigado por me contares.»',go:[{p:'goncalo',t:'Não digas que fui eu, está bem?'}]}]}]},{t:'«Sobre a Noite dos Direitos.»',go:[{p:'goncalo',t:'Fixe. Olha, se quiseres falar de direitos… <i>(olha para a Nadia)</i> A professora pediu grupos de quatro. O nosso tem três. E a Beatriz disse à Nadia que estava cheio.'},{fn:()=>addPista('p2')}]}]}];
+  if(id==='helena'&&ph==='explorar'&&!has('p3'))return[{p:'helena',t:'Olá! És o novo repórter do jornal? Ótimo. Na quinta é a Noite dos Direitos, e o 7.º 1 vai escrever uma Carta da Turma.'},{p:'eu',t:'',ch:[{t:'«O que é uma Carta da Turma?»',go:[{p:'helena',t:'São as regras que a turma escolhe para se tratar bem. Escritas por vocês, não por mim. Como a Declaração Universal, mas em pequeno.'}]},{t:'«Conhece bem a Nadia?»',go:[]}]},{p:'helena',t:'Já agora… a Nadia chegou de Kharkiv há três semanas. Teve a melhor nota da turma no teste de Matemática. Mas nos trabalhos de grupo fica sempre de fora. Não percebo porquê.'},{fn:()=>addPista('p3')}];
+  if(id==='beatriz'){if(ph==='explorar'&&!has('p5'))return[{p:'beatriz',t:'Esta cadeira? Está ocupada. É para o Dinis.'},{p:'goncalo',t:'O Dinis hoje nem veio.'},{p:'beatriz',t:'<i>(baixinho)</i> Ela nem percebe o que a gente diz. Ia ser estranho.'},art('<i>(a espreitar do bolso)</i> Estranho… para quem?'),{fn:()=>addPista('p5')}];
+   if(ph==='climax')return c1Dilema();return[{p:'beatriz',t:ph==='noite'?'Vim. A Nadia vai estar cá?':'Já te disse, a cadeira é para o Dinis.'}];}
+  if(id==='tomas')return[{p:'tomas',t:'O elevador avariou outra vez. A rádio é no 1.º andar, e eu fico cá em baixo.'},{p:'tomas',t:'Isso vai ter de mudar. Mas hoje o assunto é outro, não é? Vi-te a falar sobre a Nadia.'}];
+  if(id==='antonio')return[{p:'antonio',t:'Este banco tem uma frase da Eleanor Roosevelt. Já a leste? «Em pequenos lugares, perto de casa.»'},{p:'antonio',t:'Ela ajudou a escrever a Declaração Universal dos Direitos Humanos, em 1948. E dizia que os direitos começam no bairro, na escola, no sítio onde trabalhamos.'}];
+  return undefined;},
+ jornal:()=>({A:['Nadia dá a primeira lição de xadrez no refeitório','Começou com um «sabes jogar?» à hora de almoço. Amanhã há torneio, e a mesa do 7.º 1 já tem lugar para mais um.'],
+  B:['A cadeira da mochila já não está ocupada','Houve quem não gostasse da maneira. Mas a Nadia almoçou acompanhada pela primeira vez em três dias.'],
+  C:['Beatriz e Nadia trocam explicações: inglês por português','Tudo começou com uma pergunta simples: «porque achas que ia ser estranho?»'],
+  D:['Uma cadeira vazia faz pensar o 7.º 1','Ninguém se mexeu ao almoço. À noite, no jardim, a conversa foi outra.']})[state.flags.c1||'D']};
+function c1Dilema(){C.cine=.12;const n=CH.nadia,b=CH.beatriz;
+ return[{act:cb=>{setSeat(n,false);n.g.position.set(-15.3,0,3.4);setGlow(b,false);moveTo(n,-9.3,-.2,()=>{face(n,-9.6,-1.3);play(b,'cross');setTimeout(cb,500);});camGoal(new V3(-10.5,1,-.8),9);}},
+  {p:'nadia',t:'<i>(com o tabuleiro na mão, aponta para a cadeira)</i> Posso…?'},{p:'beatriz',t:'<i>(puxa a mochila para a cadeira)</i> Está ocupada.'},
+  {p:'narr',t:'<i>O refeitório fica em silêncio. Toda a gente está a olhar. O que fazes?</i>'},
+  {p:'eu',t:'Escolhe. Ao lado de cada opção vês quem vai sentir a tua escolha.',ch:[
+   {t:'Sentar-me ao lado da Nadia, noutra mesa',faces:[['N','#f2b544']],go:()=>{state.flags.c1='A';return[{act:cb=>{moveTo(n,-15.3,3.4,()=>{n.g.position.set(-15.3,0,3.02);n.g.rotation.y=Math.PI;setSeat(n,true);});moveTo(G,-14.4,3.2,()=>{G.g.position.set(-14.4,0,3.02);G.g.rotation.y=Math.PI;if(!G.wheel)setSeat(G,true);setTimeout(cb,300);});moveTo(DUP,-13,4.4);}},
+     {p:'nadia',t:'<i>(surpreendida, fecha o livro)</i> …Sabes jogar xadrez?'},{p:'eu',t:'',ch:[{t:'«Mal. Ensinas-me?»',go:[{p:'nadia',t:'<i>(ri-se pela primeira vez)</i> Ok. Primeira lição: o cavalo anda em L.'}]},{t:'«Não, mas gosto do teu desenho da ponte.»',go:[{p:'nadia',t:'É a ponte da minha cidade. Um dia quero desenhar pontes a sério.'}]}]},{fn:()=>laco('nadia')}];}},
+   {t:'Tirar a mochila da cadeira e chamar a Nadia',faces:[['N','#f2b544'],['B','#e58fb0']],go:()=>{state.flags.c1='B';return[{act:cb=>{moveTo(G,-9.6,-.4,()=>{mochila.position.set(-8.9,.15,-.6);SFX.drop(300);setTimeout(cb,300);});}},
+     {p:'beatriz',t:'Ei! Isso é meu!'},{p:'nadia',t:'<i>(senta-se devagar, sem olhar para ninguém)</i> …Thank you. Obrigada.'},{fn:()=>{n.g.position.set(-9.6,0,-1.3);n.g.rotation.y=-Math.PI/2;setSeat(n,true);laco('nadia');}}];}},
+   {t:'Perguntar à Beatriz porque acha estranho',faces:[['B','#e58fb0']],go:()=>{state.flags.c1='C';return[{p:'eu',t:'«Beatriz, porque é que achas que ia ser estranho?»'},{p:'beatriz',t:'<i>(cora)</i> Eu… eu também não sei falar com ela. Pronto.'},{fn:()=>{addCarta('Eu também não sei falar com ela.','Beatriz','sentimento',null,'c1c');laco('beatriz');}},{p:'nadia',t:'<i>(ouviu tudo)</i> Eu também não sei falar contigo. Podemos não saber juntas?'}];}},
+   {t:'Não fazer nada',faces:[],go:()=>{state.flags.c1='D';const f=CH.fatima?'fatima':'joaquim';return[{act:cb=>{moveTo(n,-15.3,3.4,()=>{n.g.position.set(-15.3,0,1.38);n.g.rotation.y=0;setSeat(n,true);cb();});}},
+     {p:f,t:'<i>(a limpar a mesa ao lado, olha para ti e não diz nada)</i>'},{p:'dupla',t:'…'},art('Não há castigo. Mas a cadeira continua vazia. Ainda vais a tempo de reparar, hoje à noite.')];}}]},
+  {fn:()=>{C.cine=0;}},
+  {p:'goncalo',t:'A Beatriz está esquisita. Ficou ali fora, no pátio. Falas com ela?'},
+  {act:cb=>{setSeat(b,false);if(G.seated&&!G.wheel)setSeat(G,false);b.anim=null;moveTo(b,-4.6,3,()=>{face(b,-3,3);play(b,'cross');});moveTo(G,-3.2,3.4,()=>{face(G,-4.6,3);cb();});moveTo(DUP,-3,4.8);camGoal(new V3(-3.9,1.2,3.2),8);}},
+  art('<b>Mediação.</b> Ninguém ganha aqui. O objetivo é que a Beatriz se sinta ouvida. Primeiro ouvir, depois propor.'),
+  ...mediar([
+   {pre:[{fn:()=>play(b,'cross')},{p:'beatriz',t:state.flags.c1==='B'?'Tiraste-me a mochila à frente de toda a gente! Agora acham todos que eu sou má.':'Agora toda a gente acha que eu sou má. Eu só não sabia o que fazer!'}],
+    opts:[{tag:'Espelhar',t:'«Estás a dizer que te sentiste julgada, sem saber o que fazer.»',ok:1,reply:[{fn:()=>{b.anim=null;}},{p:'beatriz',t:'<i>(descruza os braços)</i> …É isso.'}]},
+     {tag:'Discordar',t:'«Mas foste mesmo injusta com ela.»',reply:[{p:'beatriz',t:'<i>(vira a cara)</i> Pronto. Já sabia.',snd:'no'},art('Quando alguém se defende, é porque ainda não se sentiu ouvido. Experimenta repetir por outras palavras o que ela sente.')]},
+     {tag:'Propor',t:'«Pede-lhe desculpa e pronto.»',reply:[{p:'beatriz',t:'Não me digas o que fazer!',snd:'no'},art('Primeiro ouvir, depois propor. Tenta outra vez.')]}]},
+   {pre:[{p:'beatriz',t:'Ela fala inglês tão bem, e eu fico com vergonha do meu. E se ela se rir de mim?'},{fn:()=>addCarta('Eu também não sei falar com ela.','Beatriz','sentimento',null,'c1c')}],
+    opts:[{tag:'Espelhar',t:'«Tens medo de fazer figura triste à frente dela.»',ok:1,reply:[{p:'beatriz',t:'<i>(suspira)</i> …Sim. Tenho.'}]},
+     {tag:'Desvalorizar',t:'«Isso é uma parvoíce.»',reply:[{p:'beatriz',t:'Para ti é fácil dizer.',snd:'no'},art('Os medos dos outros não são parvos para eles. Mostra que percebeste.')]},
+     {tag:'Propor',t:'«Então convida-a e pronto.»',reply:[{p:'beatriz',t:'Disseste isso como se fosse fácil.',snd:'no'},art('Quase lá! Mostra primeiro que percebeste o medo dela.')]}]},
+   {pre:[{p:'beatriz',t:'Mas agora o grupo já está feito. O que é que eu faço?'}],
+    opts:[{tag:'Propor',t:'«E se a convidares para o grupo? Ela ajuda-te no inglês e tu ajudas no português.»',ok:1,reply:[{fn:()=>{SFX.ok();play(b,'nod');}},{p:'beatriz',t:'<i>(sorri)</i> …Troca de explicações. Isso até é giro. Amanhã falo com ela.'}]},
+     {tag:'Espelhar',t:'«Estás a perguntar o que podes fazer agora.»',reply:[{p:'beatriz',t:'<i>(ri-se)</i> Sim, foi o que eu disse!'},art('Já a ouviste bem. Agora sim, podes propor um passo pequeno.')]}]}],
+   0,()=>{laco('beatriz');if(!state.gest.includes('espelhar'))state.gest.push('espelhar');talk([art('Aprendeste o primeiro gesto de mediação: <b>espelhar</b>. Repetir por outras palavras o que a pessoa sente, antes de propor.'),{p:'dupla',t:'Bem jogado. Até logo à noite?'}],prenoite);})];}
+function c1Noite(){return[{p:'nadia',t:'Hi… olá. Esta é a Mira, a minha irmã. Ela não para quieta.'},{p:'mira',t:'Tu és o repórter? Porque é que o céu fica escuro?'},
+ {p:'eu',t:'',ch:[{t:'Ouvir a Nadia até ao fim',go:()=>[{p:'nadia',t:'Em Kharkiv eu tinha um clube de xadrez e uma ponte favorita. Aqui ainda não tenho nada favorito.'},{p:'nadia',t:'Ninguém escolheu onde nasceu, sabes? Eu só queria que isso não fosse um problema.'},{fn:()=>{addCarta('Ninguém escolheu onde nasceu.','Nadia','direito','Art. 2','c1d');laco('nadia');}}]},
+  {t:'Responder primeiro à Mira',go:()=>[{p:'eu',t:'«Porque a Terra roda, e agora estamos virados para o outro lado.»'},{p:'mira',t:'<i>(de olhos muito abertos)</i> A Terra RODA?!'},{fn:()=>play(CH.mira,'spin')},{p:'nadia',t:'<i>(ri-se)</i> Obrigada. Ninguém responde às perguntas dela. Nem às minhas.'},{p:'nadia',t:'Ninguém escolheu onde nasceu, sabes? Eu só queria que isso não fosse um problema.'},{fn:()=>{addCarta('Ninguém escolheu onde nasceu.','Nadia','direito','Art. 2','c1d');laco('nadia');laco('mira');}}]},
+  {t:'«Vamos fazer uma Carta da Turma! Queres ajudar?»',go:()=>[{p:'nadia',t:'Uma carta? Para quem?'},art('<i>(baixinho)</i> Às vezes vale a pena ouvir primeiro e propor depois.'),{p:'nadia',t:'…Ninguém escolheu onde nasceu. Se a carta disser isso, eu ajudo.'},{fn:()=>addCarta('Ninguém escolheu onde nasceu.','Nadia','direito','Art. 2','c1d')}]}]},
+ {p:'dupla',t:D().noite},art('Está toda a gente no Jardim Eleanor. É a hora de dar um passo em frente.'),
+ {fn:()=>declarar({center:[JAR.x,JAR.z+.4],r:3.2,ring:RINGA,pre:[{p:'helena',t:'Pessoal! A Carta da Turma precisa de uma primeira cláusula. Quem dá um passo em frente?'}],
+  speakers:speakersFor('nadia','A Nadia, com as palavras dela',()=>(state.lacos.nadia||0)>=1),
+  pieces:{quem:['Na nossa turma, ninguém','Na nossa escola, ninguém','Neste bairro, ninguém'],oque:['fica de fora de um grupo pela língua que fala ou pelo sítio de onde vem','come sozinho porque é novo','é posto de parte por ser diferente'],como:['Quando chega alguém novo, mostramos-lhe a escola na primeira semana.','Guardamos sempre um lugar à mesa para quem chega.','Fazemos grupos que juntam quem chegou há pouco e quem já cá está.']},
+  post:()=>state.speaker==='nadia'?[{p:'nadia',t:'<i>(a tremer um bocadinho)</i> Disse tudo. Em português!'}]:state.speaker==='eu'?[{act:cb=>{say(CH.nadia.head,'<i>(sorri, mas fica calada)</i>',2600,.6);setTimeout(cb,1200);}},art('Falaste bem. Para a próxima… e se fosse a Nadia a dizer as palavras dela?')]:[]})}];}
+
+/* ===== CAPÍTULO 2 ===== */
+CHAPS[2]={titulo:'O que se diz no grupo',quando:'Terça-feira, 8 de dezembro · fim de tarde',arts:[12,19],cam:[-10,-8],me:[-6,-6],
+ day:M(BASE,{leonor:SEAT(-17,-11),beatriz:SEAT(-19.5,-13),goncalo:SEAT(-19.5,-9),tiago:[-8.5,-10.5,-1.2],nadia:ARV,fatima:[3,-14.2,0],ilidio:[21.2,24.5,Math.PI],dinis:[27.2,25.4,Math.PI]}),
+ night:{rafael:[12,19.05,0,{seated:1}],kiko:[11.1,19.3,0],lua:[12.9,19.2,0],leonor:[10.2,18.3,1.2],nadia:[14.4,17.9,-.6],mira:[15,18.4,-1],beatriz:[9.4,17.4,.8],goncalo:[13.6,17.3,-.3],helena:[11.2,17.2,0],fatima:[15.4,19.2,-1.4],tomas:[8.6,18.8,1.2],antonio:[16,17.9,-1.2],tiago:[8,17.8,1]},
+ nightMe:[11,16.95],nightCam:[11.6,18.5],
+ pergunta:'quem tirou a fotografia da Leonor, e quem a espalhou?',resposta:'Foi o Tiago que tirou a fotografia na sala, à hora de almoço, e o Rafael que a pôs no grupo. Estão em jogo o Artigo 12 (privacidade) e o Artigo 19 (liberdade de expressão).',
+ pistas:{q1:{k:'sentimento',t:'A fotografia foi tirada ontem na sala, à hora de almoço, quando a Leonor descansava depois de passar a noite a acabar o jornal.',de:'Leonor',carta:{key:'c2a',t:'Senti-me exposta à frente da turma toda.',k:'sentimento',de:'Leonor'}},
+  q2:{k:'rotina',t:'Ontem à hora de almoço, o Rafael estava na paragem do autocarro com os irmãos. Não estava na sala.',de:'Dona Fátima'},
+  q3:{k:'facto',t:'Ao almoço, na sala, só ficaram a Leonor e o Tiago, do 7.º 2. O Tiago estava junto à janela com o telemóvel.',de:'Gonçalo'},
+  q4:{k:'facto',t:'O Rafael diz que só reencaminhou: recebeu a fotografia de alguém do 7.º 2.',de:'Rafael',carta:{key:'c2b',t:'Eu só reencaminhei. Era uma piada.',k:'facto',de:'Rafael'}},
+  q5:{k:'facto',t:'O Tiago tirou a fotografia e mandou-a só ao Rafael. Não pensou que fosse parar ao grupo.',de:'Tiago'},
+  q6:{k:'direito',t:'O regulamento da escola não deixa fotografar ninguém sem autorização. A Declaração também protege a vida privada.',de:'Prof.ª Helena',carta:{key:'c2c',t:'Ninguém pode ver a sua vida privada exposta.',k:'direito',art:'Art. 12',de:'Prof.ª Helena'}}},
+ eng:[{q:'1. Quem tirou a fotografia?',o:['O Rafael','O Tiago','A própria Leonor'],a:1,h:'Onde estava o Rafael à hora de almoço? Quem ficou na sala?'},
+  {q:'2. Quem a pôs no grupo da turma?',o:['O Tiago','O Gonçalo','O Rafael'],a:2,h:'Quem diz que «só reencaminhou»?'},
+  {q:'3. Que direitos estão em jogo?',o:['Art. 12, a vida privada, e Art. 19, a liberdade de expressão','Art. 4, a escravatura','Art. 9, a prisão sem motivo'],a:0,h:'Uma fotografia sem autorização é sobre a vida privada. E uma piada é sobre dizer o que se pensa.'}],
+ hints:()=>['Pergunta à Leonor quando foi tirada a fotografia. Ela está na sala do 7.º 1.',CH.fatima?'A Dona Fátima, à porta da escola, sabe onde estava cada um à hora de almoço.':'O Gonçalo, na sala, sabe quem ficou lá ao almoço.','O Tiago, do 7.º 2, anda perto da sala. Fala com ele.'],
+ tip:()=>({climax:'Abre o grupo da turma: toca no Rafael, no pátio.',prenoite:'Quando estiveres pronto, espera pela noite. O Rafael costuma estar na paragem.',noite:'Vai à paragem do autocarro, do outro lado do portão.'})[state.phase],
+ obj:()=>({explorar:state.enigma?null:['Descobre quem tirou a fotografia da Leonor, e quem a espalhou.',state.pistas.length>=3?'Abre o caderno e resolve o enigma.':`Pistas: ${state.pistas.length}/3 · a Leonor está na sala do 7.º 1`],
+  climax:['O grupo da turma não para. Vai ter com o Rafael ao pátio.'],prenoite:['Quando quiseres, espera pela noite.','Repara: o Rafael vai para a paragem com os irmãos.'],
+  noite:['Vai à paragem do autocarro.','A Leonor também vai para lá.'],declarar:['Tomem posição: a segunda cláusula.']})[state.phase],
+ pmap:{leonor:'q1',fatima:'q2',goncalo:'q3',rafael:'q4',tiago:'q5',helena:'q6'},
+ glow:()=>{const p=state.phase;if(p==='explorar'&&!state.enigma)return needP({leonor:'q1',fatima:'q2',goncalo:'q3',rafael:'q4',tiago:'q5',helena:'q6'});if(p==='climax')return['rafael'];if(p==='noite')return['leonor'];return[];},
+ intro:()=>[art('Terça-feira. Os telemóveis do 7.º 1 não param de vibrar.'),{p:'dupla',t:D().c[2][0]},
+  {act:cb=>phone([{de:'Rafael',t:'📷',foto:1},{de:'Rafael',t:'A Leonor a dormir na aula 😂😂😂'},{de:'Duarte',t:'AHAHAH'},{de:'Kiara',t:'😂'},{de:'Beatriz',t:'coitada…'},{de:'Tiago',t:'manda para o grupo do 7.º 2 😂'}],[{t:'Fechar o telemóvel e investigar',go:cb}])},
+  art('A Leonor saiu do grupo. Antes de decidir o que fazer, descobre o que aconteceu. A Leonor está na sala do 7.º 1.')],
+ solved:()=>[art('Resolveste! O Tiago tirou a fotografia sem autorização, e o Rafael espalhou-a. O <b>Artigo 12</b> protege a vida privada. O <b>Artigo 19</b> protege a liberdade de expressão… mas uma piada que expõe alguém não é só uma opinião.'),
+  art('Entretanto, o grupo da turma continua a vibrar. Vai ter com o Rafael ao pátio.'),{fn:()=>{state.phase='climax';refreshObj();refreshGlow();}}],
+ story:(id,ph)=>{
+  if(id==='leonor'){if(ph==='explorar'&&!has('q1'))return[{p:'leonor',t:'<i>(fala devagar, a olhar para ti)</i> Já viste, não já? Toda a gente viu.'},{p:'eu',t:'',ch:[{t:'«Queres contar-me o que aconteceu?»',go:[{p:'leonor',t:'Ontem à hora de almoço fiquei na sala. Tinha passado a noite a acabar o jornal e adormeci. Alguém me fotografou.'},{p:'leonor',t:'Senti-me exposta à frente da turma toda. E eu nem ouvi ninguém entrar… tinha tirado o aparelho.'},{fn:()=>{addPista('q1');laco('leonor');}}]},{t:'«Era só uma piada, não?»',go:[{p:'leonor',t:'<i>(olha para baixo)</i> Para quem?'},art('Às vezes a pergunta certa é outra.'),{p:'leonor',t:'Foi ontem, à hora de almoço, aqui na sala. Senti-me exposta à frente da turma toda.'},{fn:()=>addPista('q1')}]}]}];
+   if(ph==='noite')return c2Noite();return[{p:'leonor',t:'Fala de frente para mim, está bem? Obrigada.'}];}
+  if(id==='fatima'&&ph==='explorar'&&!has('q2'))return[{p:'fatima',t:'A fotografia da Leonor? Já chegou aos meus ouvidos, que eu não tenho telemóvel desses.'},{p:'fatima',t:'Uma coisa sei: ontem à hora de almoço o Rafael estava na paragem com os irmãos pequenos. Fui eu que lhe abri o portão.'},{fn:()=>addPista('q2')}];
+  if(id==='goncalo'&&ph==='explorar'&&!has('q3'))return[{p:'goncalo',t:'Eu também me ri… <i>(tira os óculos)</i> E não devia.'},{p:'goncalo',t:'Ao almoço só ficaram na sala a Leonor e o Tiago, do 7.º 2. O Tiago estava à janela com o telemóvel.'},{fn:()=>{addPista('q3');addCarta('Eu também me ri, e não devia.','Gonçalo','sentimento',null,'c2d');}}];
+  if(id==='rafael'){if(ph==='explorar'&&!has('q4'))return[{p:'rafael',t:'<i>(trava o skate)</i> Ei, repórter. Já sei do que vens falar.'},{p:'rafael',t:'Eu só reencaminhei! Recebi a foto de alguém do 7.º 2 e mandei para o grupo. Era uma piada, pá.'},{fn:()=>addPista('q4')}];
+   if(ph==='climax')return c2Grupo();}
+  if(id==='tiago'&&ph==='explorar'&&!has('q5'))return[{p:'tiago',t:'<i>(guarda o telemóvel depressa)</i> Que foi?'},{p:'eu',t:'',ch:[{t:'«Foste tu que tiraste a fotografia da Leonor?»',go:[{p:'tiago',t:'…Fui. Mas mandei só ao Rafael! Não pensei que ele a pusesse no grupo da turma toda.'}]},{t:'«Estavas na sala ao almoço?»',go:[{p:'tiago',t:'Estava. Pronto, tirei a foto. Mandei só ao Rafael. Não pensei que fosse parar ao grupo.'}]}]},{fn:()=>addPista('q5')}];
+  if(id==='helena'&&ph==='explorar'&&!has('q6'))return[{p:'helena',t:'Já soube. Estou muito triste com isto.'},{p:'helena',t:'O regulamento da escola não deixa fotografar ninguém sem autorização. E a Declaração Universal, no Artigo 12, protege a vida privada de cada pessoa.'},{fn:()=>addPista('q6')}];
+  if(id==='ilidio')return[{p:'ilidio',t:'Boa tarde! O meu Dinis anda na turma do 7.º 1. Diz que hoje anda tudo agarrado aos telemóveis.'}];
+  return undefined;},
+ jornal:()=>({A:['Fotografia da Leonor chega a três escolas','Ninguém sabe ao certo quem a viu. A Leonor diz que a pior parte é não saber. O Rafael apagou-a no fim, mas já tinha dado a volta ao bairro.'],
+  B:['O grupo do 7.º 1 ficou calado. Demasiado calado','Ninguém reencaminhou mais, mas ninguém disse nada. À noite, na paragem, a conversa foi outra.'],
+  C:['«Isto não tem piada»: quatro palavras que mudaram o grupo do 7.º 1','Depois da primeira mensagem, o Gonçalo e a Nadia disseram o mesmo. A fotografia foi apagada em dez minutos.'],
+  D:['Antes de escrever, perguntar','O repórter do jornal perguntou à Leonor o que ela queria, antes de escrever no grupo. A fotografia foi apagada nessa tarde.']})[state.flags.c2||'B']};
+function c2Grupo(){return[{p:'rafael',t:'Olha o grupo… não para.'},
+ {act:cb=>phone([{de:'Kiara',t:'alguém tem a foto? apaguei sem querer 😂'},{de:'Duarte',t:'eu reenvio'},{de:'Beatriz',t:'parem com isto'},{de:'Tiago',t:'era só uma piada malta'},{de:'Lara',t:'a Leonor saiu do grupo…'}],[
+  {t:'Reencaminhar para outro grupo',go:()=>{state.flags.c2='A';cb();}},{t:'Ignorar e fechar o telemóvel',go:()=>{state.flags.c2='B';cb();}},
+  {t:'Escrever no grupo: «Isto não tem piada. Apaguem, por favor.»',go:()=>{state.flags.c2='C';cb();}},{t:'Falar primeiro com a Leonor, em privado',go:()=>{state.flags.c2='D';cb();}}])},
+ {fn:()=>({A:[art('A fotografia chegou a mais trinta pessoas. Não há castigo, mas há consequências: a Leonor vai lembrar-se. Ainda podes reparar esta noite.')],
+  B:[art('Fechaste o telemóvel. Não espalhaste… mas também ninguém travou nada. Às vezes, calar também é escolher.')],
+  C:[{p:'narr',t:'<i>No grupo: «Isto não tem piada. Apaguem, por favor.» Silêncio. Depois, o Gonçalo: «Concordo. Apaguei.» A Nadia: «Me too. Também apaguei.»</i>'},{fn:()=>{laco('leonor');laco('goncalo');}}],
+  D:[{p:'narr',t:'<i>Escreves à Leonor: «Queres que eu diga alguma coisa no grupo?» Ela responde: «Quero que apaguem. Obrigada por perguntares.»</i>'},{p:'narr',t:'<i>Escreves no grupo, com as palavras dela. A fotografia começa a desaparecer.</i>'},{fn:()=>{laco('leonor',2);}}]})[state.flags.c2]},
+ {p:'rafael',t:'<i>(guarda o telemóvel)</i> Tenho de ir buscar os meus irmãos à paragem. Falamos depois.'},{fn:()=>{prenoite();}}];}
+function c2Noite(){const L=CH.leonor,R=CH.rafael;return[
+ {p:'narr',t:'<i>Chove miudinho. O Rafael está na paragem com o Kiko e a Lua. A Leonor chega de capuz posto. A câmara roda devagar à volta deles.</i>'},
+ {p:'leonor',t:'Foste tu que puseste a fotografia no grupo.'},{p:'rafael',t:'Eu só reencaminhei. Não fui eu que a tirei. Era uma piada.'},{p:'leonor',t:'Para quem?'},
+ art('<b>Mediação.</b> Hoje há duas pessoas zangadas. Ouve as duas, e experimenta um gesto novo: <b>perguntar</b>.'),
+ ...mediar([
+  {opts:[{tag:'Espelhar a Leonor',t:'«Estás a dizer que te sentiste exposta à frente da turma toda.»',ok:1,reply:[{p:'leonor',t:'<i>(tira o capuz)</i> …Sim.'}]},
+   {tag:'Tomar partido',t:'«Rafael, foste mesmo mau.»',reply:[{p:'rafael',t:'Ah, agora sou o vilão. Fixe.',snd:'no'},art('Se tomares partido, um dos dois fecha-se. Ouve os dois.')]},
+   {tag:'Propor',t:'«Pede desculpa e pronto.»',reply:[{p:'rafael',t:'Não me digas o que fazer.',snd:'no'},art('Primeiro ouvir, depois propor.')]}]},
+  {pre:[{p:'rafael',t:'Toda a gente estava a rir! Não fui só eu.'}],
+   opts:[{tag:'Espelhar o Rafael',t:'«Estás a dizer que não pensaste que ia magoar.»',ok:1,reply:[{p:'rafael',t:'<i>(encolhe os ombros, mas para de se defender)</i> …Não pensei.'}]},
+    {tag:'Discordar',t:'«Isso não é desculpa.»',reply:[{p:'rafael',t:'Então para que é que perguntas?',snd:'no'},art('Ele também precisa de se sentir ouvido. Repete por outras palavras o que ele disse.')]}]},
+  {pre:[art('Agora o gesto novo: uma pergunta <b>aberta</b>, que não se responde com sim ou não.')],
+   opts:[{tag:'Perguntar',t:'«Leonor, o que é que precisavas que acontecesse?»',ok:1,reply:[{p:'leonor',t:'Que apagasses. E que dissesses no grupo que não tinha piada.'}]},
+    {tag:'Pergunta fechada',t:'«Estás chateada?»',reply:[{p:'leonor',t:'Claro que estou.',snd:'no'},art('Essa pergunta só tem duas respostas. Experimenta começar por «o que…» ou «como…».')]},
+    {tag:'Espelhar outra vez',t:'«Estás a dizer que…»',reply:[art('Já os ouviste aos dois. Agora pergunta o que a Leonor precisa.')]}]}],0,()=>{
+   if(!state.gest.includes('perguntar'))state.gest.push('perguntar');
+   talk([{act:cb=>{face(R,CH.kiko.g.position.x,CH.kiko.g.position.z);play(R,'nod');setTimeout(cb,900);}},{p:'narr',t:'<i>O Rafael olha para os irmãos, que estão a ouvir tudo. Tira o telemóvel do bolso.</i>'},
+    {p:'rafael',t:'Apaguei. E escrevi no grupo: «Desculpa, Leonor. Não tinha piada nenhuma.»'},{fn:()=>{laco('rafael');laco('leonor');}},
+    {p:'kiko',t:'O mano pediu desculpa! Eu vi!'},
+    {p:'eu',t:'',ch:[{t:'Falar com o Rafael em privado, depois',go:()=>{state.flags.rafPriv=1;return[{p:'eu',t:'<i>(baixinho)</i> «Foi preciso coragem. Obrigado.»'},{p:'rafael',t:'<i>(surpreendido)</i> …Ninguém me tinha dito isso. Valeu.'},{fn:()=>laco('rafael')}];}},{t:'Deixá-los conversar',go:[]}]},
+    art('Aprendeste o segundo gesto: <b>perguntar</b>. Agora junta toda a gente. A segunda cláusula está a nascer aqui, na paragem.'),
+    {fn:()=>declarar({center:[11.6,18.2],r:3,ring:RINGA,pre:[{p:'helena',t:'Ouvi falar disto tudo. Querem pôr uma cláusula na Carta?'}],
+     speakers:speakersFor('leonor','A Leonor',()=>(state.lacos.leonor||0)>=1),
+     pieces:{quem:['Na nossa turma, ninguém','Ninguém nesta escola','Nenhum de nós'],oque:['partilha a imagem de outra pessoa sem autorização','tira fotografias a quem não quer','espalha boatos sobre a vida de ninguém'],como:['Podemos dizer o que pensamos, mas antes de partilhar perguntamos.','Se recebermos uma imagem destas, não reencaminhamos e avisamos a pessoa.','Quando um boato começa, alguém diz «isto não tem piada».']},
+     post:()=>state.speaker==='leonor'?[{p:'leonor',t:'Vou desenhar isto na última página do jornal. E o Rafael vai estar no desenho. A pedir desculpa.'}]:[]})}]);})];}
+
+/* ===== CAPÍTULO 3 ===== */
+CHAPS[3]={titulo:'Os degraus',quando:'Quarta-feira, 9 de dezembro · fim de tarde',arts:[2,13,26,27],cam:[8,-4],camD:34,me:[3,-11],
+ day:()=>M(BASE,{leonor:[-4,-15.1,0,{seated:1}],beatriz:[2,6,1.6],goncalo:[3.2,6.4,-1.6],nadia:state.flags.c1==='D'?JBANCO:ARV,dinis:[27.2,25.4,Math.PI],ilidio:[21,24.4,Math.PI],rosa:[18.5,26,Math.PI],tiago:[-8.5,-10.5,-1.2]}),
+ night:ASSN,nightMe:[31.8,-.8],nightCam:[31,-3],
+ pergunta:'porque é que o Tomás não chega à rádio, nem à mercearia?',resposta:'O problema não é a cadeira de rodas: são os degraus, o elevador avariado e a carrinha no passeio. Estão em jogo os artigos 2, 13, 26 e 27.',
+ pistas:{r1:{k:'sentimento',t:'O elevador está avariado há um mês. O programa da rádio é no 1.º andar. O Tomás fez o programa por telefone, do pátio.',de:'Tomás',carta:{key:'c3a',t:'Quero ir sozinho aonde os outros vão.',k:'sentimento',de:'Tomás'}},
+  r2:{k:'facto',t:'A Dona Fátima já pediu três vezes o arranjo do elevador, mas de boca. Nunca ninguém escreveu nada.',de:'Dona Fátima',carta:{key:'c3b',t:'Ninguém fez queixa por escrito.',k:'facto'}},
+  r3:{k:'lente',t:'Com a lente do Tomás: da escola à mercearia há cinco obstáculos.',de:'Lente do Tomás',carta:{key:'c3c',t:'Há cinco obstáculos entre a escola e a mercearia.',k:'facto',de:'Tomás'}},
+  r4:{k:'facto',t:'A carrinha só descarrega 20 minutos de manhã. O resto do dia fica parada no passeio porque não há outro sítio.',de:'Dinis',carta:{key:'c3d',t:'A carrinha só descarrega 20 minutos.',k:'facto',de:'Dinis'}},
+  r5:{k:'facto',t:'A Junta tem um fundo para pequenas obras no bairro. Quase ninguém o pede.',de:'Sr. António',carta:{key:'c3e',t:'A Junta tem um fundo para pequenas obras.',k:'facto',de:'Sr. António'}},
+  r6:{k:'direito',t:'Se um aluno não consegue chegar à sala, à rádio ou à biblioteca, não tem as mesmas oportunidades.',de:'Prof.ª Helena',carta:{key:'c3f',t:'A escola tem de ser para todos.',k:'direito',art:'Art. 26',de:'Prof.ª Helena'}}},
+ eng:[{q:'1. Quem fica de fora?',o:['Só o Tomás','O Tomás e quem anda de muletas, com carrinho de bebé ou devagar','Ninguém'],a:1,h:'Pensa na D. Rosa e nos joelhos dela. E nos carrinhos de bebé.'},
+  {q:'2. Qual é o problema?',o:['A cadeira de rodas','O Tomás','Os degraus, o elevador avariado e a carrinha no passeio'],a:2,h:'Usa a lente do Tomás: o que é que está a laranja?'},
+  {q:'3. Que direitos estão em causa?',o:['Art. 13, 26 e 27: circular, aprender e participar na vida cultural','Art. 16: casamento','Art. 5: tortura'],a:0,h:'A rádio é cultura, a sala é educação, o passeio é circular.'}],
+ hints:()=>['Fala com o Tomás à porta do elevador. Depois usa o botão da lente.','O Dinis, filho do Sr. Ilídio, está à porta da mercearia, do outro lado da rua.','O Sr. António, no jardim, conhece bem a Junta de Freguesia.'],
+ tip:()=>({prenoite:'Esta noite há reunião na Associação de Moradores. Espera pela noite.',noite:'Vai à Associação de Moradores, a leste da escola.',climax:'Fala com o Eng.º Paulo para começar o debate.'})[state.phase],
+ obj:()=>({explorar:state.enigma?null:['Descobre o que impede o Tomás de chegar aonde os outros chegam.',state.pistas.length>=3?'Abre o caderno e resolve o enigma.':`Pistas: ${state.pistas.length}/3 · experimenta a 👁 Lente do Tomás`],
+  prenoite:['Esta noite há reunião na Associação de Moradores.','Recolhe cartas: vais precisar delas no debate.'],noite:['Vai à Associação de Moradores e fala com o Eng.º Paulo.','O debate começa quando falares com ele.'],
+  climax:['Debate na Associação: responde às preocupações de todos.'],declarar:['Tomem posição: a terceira cláusula.']})[state.phase],
+ pmap:{tomas:'r1',fatima:'r2',dinis:'r4',antonio:'r5',helena:'r6'},
+ glow:()=>{const p=state.phase;if(p==='explorar'&&!state.enigma)return needP({tomas:'r1',fatima:'r2',dinis:'r4',antonio:'r5',helena:'r6'});if(p==='prenoite')return c3Faltam();if(p==='noite')return['paulo'];return[];},
+ intro:()=>[art('Quarta-feira. Hoje o programa da rádio da escola é feito… do pátio.'),{p:'dupla',t:D().c[3][0]},
+  ...(state.flags.c1==='D'&&CH.nadia?[{p:CH.fatima?'fatima':'dupla',t:'Já reparaste? A Nadia hoje não foi ao clube de xadrez. Está sozinha no Jardim Eleanor.'}]:[]),
+  art('Experimenta o botão <b>👁 Lente</b>: vês o bairro à altura de quem anda de cadeira de rodas.')],
+ afterIntro:()=>{},
+ solved:()=>[art('Resolveste! O problema não é a cadeira do Tomás: são os degraus, o elevador e a carrinha. Quando o mundo muda, ninguém fica à porta.'),
+  art('Esta noite há reunião na <b>Associação de Moradores</b>. Vai lá estar o Sr. Ilídio, a D. Rosa e o Eng.º Paulo, da Junta. Prepara as tuas cartas.'),{fn:()=>prenoite()}],
+ story:(id,ph)=>{
+  if(id==='tomas'){if(ph==='explorar'&&!has('r1'))return[{p:'tomas',t:'<i>(a olhar para o elevador)</i> Um mês. Um mês avariado.'},{p:'tomas',t:'O programa da rádio é no 1.º andar. Esta semana fi-lo por telefone, aqui do pátio. A minha voz chega lá acima. Eu não.'},{p:'tomas',t:'Só quero ir sozinho aonde os outros vão.'},{fn:()=>{addPista('r1');laco('tomas');$('lenteB').classList.add('pulse');}}];
+   if(ph==='noite'||ph==='climax')return[{p:'tomas',t:'Cheguei aqui pela estrada, porque o passeio tem a carrinha. Vamos a isto.'}];}
+  if(id==='fatima'&&ph==='explorar'&&!has('r2'))return[{p:'fatima',t:'O elevador? Já pedi três vezes ao senhor da manutenção. De boca. Ele diz sempre «para a semana».'},{p:'fatima',t:'Por escrito? Nunca ninguém escreveu nada. Nem eu.'},{fn:()=>addPista('r2')}];
+  if(id==='dinis'&&ph==='explorar'&&!has('r4'))return[{p:'dinis',t:'Olá! Sou o Dinis, do 7.º 1. Às vezes ajudo o meu pai na mercearia.'},{p:'dinis',t:'A carrinha? O meu pai só descarrega uns 20 minutos de manhã. O resto do dia fica ali no passeio porque não há outro sítio para a pôr.'},{fn:()=>addPista('r4')}];
+  if(id==='antonio'&&ph==='explorar'&&!has('r5'))return[{p:'antonio',t:'A Junta de Freguesia? Tem um fundo para pequenas obras no bairro. Rampas, bancos, candeeiros.'},{p:'antonio',t:'Quase ninguém o pede. É preciso escrever. As pessoas têm vergonha de escrever à Junta. Eu fui tipógrafo: não tenho.'},{fn:()=>addPista('r5')}];
+  if(id==='helena'&&ph==='explorar'&&!has('r6'))return[{p:'helena',t:'Se um aluno não consegue chegar à sala, à rádio ou à biblioteca, não tem as mesmas oportunidades que os outros.'},{p:'helena',t:'A escola tem de ser para todos. Está no Artigo 26.'},{fn:()=>addPista('r6')}];
+  if(id==='ilidio'&&ph!=='climax'&&ph!=='noite')return[{p:'ilidio',t:'Boa tarde! A carrinha? Onde é que quer que eu a ponha? Trabalho desde as seis da manhã.'}];
+  if(id==='rosa'&&ph!=='climax'&&ph!=='noite')return[{p:'rosa',t:'Ai, os meus joelhos. Para subir à associação, aquele degrau parece uma montanha.'},{p:'rosa',t:'Uma rampa? Isso custa dinheiro. A quem?'}];
+  if(id==='nadia'&&state.flags.c1==='D'&&!state.flags.c3rep)return[{p:'nadia',t:'<i>(sozinha no banco de azulejo)</i> Oh. Olá.'},{p:'eu',t:'',ch:[{t:'«Na segunda não fiz nada no refeitório. Desculpa.»',go:[{p:'nadia',t:'<i>(pausa)</i> Obrigada por dizeres. Ninguém diz.'},{p:'nadia',t:'Amanhã volto ao clube de xadrez. Se fores comigo.'},{fn:()=>{state.flags.c3rep=1;laco('nadia');}},art('Reparar também é um gesto. Às vezes, o mais importante.')]},{t:'«Queres vir ao debate da associação logo à noite?»',go:[{p:'nadia',t:'…Talvez.'}]}]}];
+  if(id==='paulo'&&ph==='noite')return c3Debate();
+  return undefined;},
+ jornal:()=>state.flags.peticao?['Petição do 7.º 1 chega à Junta: rampa nova e elevador arranjado','Quarenta e duas assinaturas, uma carrinha que muda de sítio e um programa de rádio que, na sexta, já se fez no 1.º andar.']:['Debate na associação acaba sem acordo… para já','As preocupações ficaram escritas. O Tomás promete voltar à próxima reunião.']};
+function c3Faltam(){const need={dinis:'r4',fatima:'r2',antonio:'r5'};return Object.keys(need).filter(k=>CH[k]&&!state.cartas.find(c=>c.key===({r4:'c3d',r2:'c3b',r5:'c3e'})[need[k]]));}
+const DEB3=()=>({title:'Debate na Associação de Moradores',intro:'<b>Eng.º Paulo:</b> Muito bem, vamos ouvir todos. Quem começa?',people:[
+ {id:'ilidio',c:[{t:'Se não paro à porta, não consigo descarregar.',need:['c3d'],ok:'É verdade, só descarrego 20 minutos. O resto do dia posso pôr a carrinha no largo, ao pé da associação.'}]},
+ {id:'rosa',c:[{t:'Uma rampa vai custar dinheiro a quem?',need:['c3e'],ok:'Um fundo da Junta? Para isso? Então ninguém paga do bolso. E eu também subo melhor.'}]},
+ {id:'paulo',c:[{t:'Ninguém fez queixa formal.',need:['c3b','c3c'],ok:'Pois… sem papel, para a Junta não existe. Se a turma fizer uma petição, levo-a amanhã.'}]}]});
+function c3Debate(){return[{p:'paulo',t:'Boa noite. Disseram-me que o 7.º 1 tinha um assunto para a Junta.'},{p:'tomas',t:'<i>(baixinho, para ti)</i> Fala tu primeiro. Eu entro a seguir.'},
+ {fn:()=>{state.phase='climax';refreshObj();refreshGlow();const cfg=DEB3();c3cfg=cfg;return[{act:cb=>debate(cfg,ok=>{if(ok){cb();}else{state.phase='noite';refreshObj();talk([art('Pausa! Procura quem te pode dar as cartas que faltam. Quem tem brilho pode ajudar. Depois volta a falar com o Eng.º Paulo.')],()=>{refreshGlowPause(cfg);});}})},
+  {p:'tomas',t:'<i>(pela primeira vez sem fazer piada)</i> Eu também quero ir comprar pão sozinho.'},
+  {p:'eu',t:'Que proposta fazes?',ch:[{tag:'Propor',t:'«A carrinha descarrega 20 minutos e estaciona no largo. A turma escreve uma petição à Junta: rampa nova e elevador arranjado.»',go:()=>{state.flags.peticao=1;if(!state.gest.includes('propor'))state.gest.push('propor');return[{p:'paulo',t:'Com isso posso trabalhar. Quem assina?'},{act:cb=>{for(const id of ['tomas','ilidio','rosa','nadia','beatriz','goncalo','leonor','rafael','antonio','fatima','dinis']){const P=CH[id];if(P&&P.g.visible)play(P,'cheer');}SFX.clap();setTimeout(cb,1800);}},{p:'narr',t:'<i>Quarenta e duas assinaturas. A do Tomás é a primeira.</i>'},{fn:()=>laco('tomas')},art('Aprendeste o terceiro gesto: <b>propor</b>. Um passo pequeno que todos aceitam.')];}},
+   {tag:'Exigir',t:'«A Junta tem de resolver isto já, e o Sr. Ilídio tira a carrinha.»',go:()=>[{p:'ilidio',t:'E eu? Ninguém pensa em mim?',snd:'no'},art('Uma proposta é boa quando responde às preocupações de todos. Tenta de novo.'),{fn:()=>[{p:'eu',t:'Que proposta fazes?',ch:[{tag:'Propor',t:'«A carrinha descarrega 20 minutos e estaciona no largo. A turma escreve uma petição à Junta: rampa nova e elevador arranjado.»',go:()=>{state.flags.peticao=1;state.gest.includes('propor')||state.gest.push('propor');return[{p:'paulo',t:'Com isso posso trabalhar. Quem assina?'},{fn:()=>{SFX.clap();laco('tomas');}},{p:'narr',t:'<i>Quarenta e duas assinaturas. A do Tomás é a primeira.</i>'}];}}]}]}]}]},
+  {fn:()=>declarar({center:[31,-3],r:3.2,ring:RINGA,pre:[{p:'antonio',t:'A prensa está aqui mesmo. Querem pôr isto na Carta?'}],
+   speakers:speakersFor('tomas','O Tomás',()=>(state.lacos.tomas||0)>=1),
+   pieces:{quem:['Todos os espaços da escola','Todos os sítios do bairro','A rádio, a biblioteca e a sala'],oque:['são de todos, e ninguém fica à porta','têm de dar para quem anda de cadeira, de muletas ou com carrinho','não podem ter degraus sem alternativa'],como:['Quando alguma coisa falha, avisamos por escrito até ser arranjada.','Fazemos as reuniões em sítios onde todos chegam.','Antes de escolher um sítio, perguntamos se dá para todos.']},
+   post:()=>state.speaker==='tomas'?[{p:'tomas',t:'Disse-o eu. Com a minha voz, e cá em baixo, ao pé de vocês.'}]:[]})}];}}];}
+let c3cfg=null;
+function refreshGlowPause(cfg){refreshGlow();}
+
+/* ===== CAPÍTULO 4 ===== */
+CHAPS[4]={titulo:'Braço no ar',quando:'Quinta-feira de manhã, 10 de dezembro · a seguir à votação',arts:[20,21],cam:[-14,-10],camD:22,me:[-11,-8],
+ day:()=>M(BASE,{helena:[-21,-11,Math.PI/2],beatriz:SEAT(-19.5,-13),goncalo:SEAT(-19.5,-9),leonor:state.flags.c2==='A'?[-4,-15.1,0,{seated:1}]:SEAT(-17,-11),dinis:SEAT(-14.5,-11),rafael:[9,-8,0],nadia:ARV,tomas:state.flags.peticao?[6,-12.5,Math.PI]:[5.2,-14.6,0],tiago:[-8.5,-10.5,-1.2]}),
+ night:M(ASSN,{antonio:[34.3,-1.4,-Math.PI/2]}),nightMe:[31.8,-.8],nightCam:[31,-3],
+ pergunta:'a votação da visita de estudo foi justa?',resposta:'Não foi: votou-se de braço no ar, com pressão, à pressa, sem três colegas, e quem contou também votou. O Artigo 21 diz que o voto é igual para todos e secreto, e o Artigo 20 garante o direito de nos juntarmos para defender uma ideia.',
+ pistas:{v1:{k:'sentimento',t:'O Gonçalo votou na Serra da Estrela porque a Beatriz estava a olhar. Queria o Oceanário.',de:'Gonçalo',carta:{key:'c4a',t:'Votei no que os outros queriam.',k:'sentimento',de:'Gonçalo'}},
+  v2:{k:'facto',t:'A Nadia estava na aula de Português Língua Não Materna. Ninguém lhe disse que havia votação. O Tomás também faltou.',de:'Nadia',carta:{key:'c4b',t:'Três pessoas não votaram.',k:'facto',de:'Nadia'}},
+  v3:{k:'facto',t:'Foi o Rafael que contou os braços. Ele queria a Serra.',de:'Rafael',carta:{key:'c4c',t:'Quem contou também votou.',k:'facto',de:'Rafael'}},
+  v4:{k:'facto',t:'Votou-se nos últimos dois minutos da aula, com o toque a tocar.',de:'Leonor',carta:{key:'c4d',t:'Votou-se à pressa.',k:'facto',de:'Leonor'}},
+  v5:{k:'direito',t:'Em 1975, nas primeiras eleições livres, o Sr. António votou pela primeira vez: em segredo, numa cabine.',de:'Sr. António',carta:{key:'c4e',t:'O voto é igual para todos e secreto.',k:'direito',art:'Art. 21',de:'Sr. António'}},
+  v6:{k:'rotina',t:'O Tomás estava na rádio, no 1.º andar, à hora da votação.',de:'Tomás'}},
+ eng:[{q:'1. O que tornou a votação injusta?',o:['A Serra da Estrela é longe','Braço no ar com pressão, à pressa, sem três colegas, e quem contou também votou','O Oceanário é caro'],a:1,h:'Junta as pistas: quem faltou, quem contou, quem votou a olhar para o lado?'},
+  {q:'2. Como deve ser um voto, segundo o Artigo 21?',o:['Igual para todos e secreto','De braço no ar, para ser rápido','Só para os delegados'],a:0,h:'Pergunta ao Sr. António como votou em 1975.'},
+  {q:'3. A turma pode juntar-se para defender uma ideia?',o:['Não, é proibido','Sim: Artigo 20, liberdade de reunião e de associação','Só os adultos'],a:1,h:'Fazer campanha por um destino é juntar-se para defender uma ideia.'}],
+ hints:()=>['O Gonçalo, na sala, parece arrependido do voto.','A Nadia, no banco da árvore, nem sabia que havia votação.','O Sr. António, no jardim, votou pela primeira vez em 1975.'],
+ tip:()=>({climax:'Fala com a Prof.ª Helena, na sala: é ela que decide se há nova votação.',prenoite:'Esta noite vota-se outra vez, na associação. Espera pela noite.',noite:'Vai à associação e fala com o Sr. António, junto à urna.'})[state.phase],
+ obj:()=>({explorar:state.enigma?null:['Descobre se a votação da visita de estudo foi justa.',state.pistas.length>=3?'Abre o caderno e resolve o enigma.':`Pistas: ${state.pistas.length}/3`],
+  climax:['Convence a turma a repetir a votação. Fala com a Prof.ª Helena.'],prenoite:['À noite há votação secreta na Associação de Moradores.'],noite:['Vai à associação e fala com o Sr. António, ao pé da urna.'],declarar:['Tomem posição: a quarta cláusula.']})[state.phase],
+ pmap:{goncalo:'v1',nadia:'v2',rafael:'v3',leonor:'v4',antonio:'v5',tomas:'v6'},
+ glow:()=>{const p=state.phase;if(p==='explorar'&&!state.enigma)return needP({goncalo:'v1',nadia:'v2',rafael:'v3',leonor:'v4',antonio:'v5',tomas:'v6'});if(p==='climax')return['helena'];if(p==='noite')return['antonio'];return[];},
+ intro:()=>[{p:'helena',t:'<i>(na sala, a apagar o quadro)</i> Está decidido: a visita de estudo é à Serra da Estrela! Nove contra oito.'},{p:'narr',t:'<i>Metade da turma aplaude. A outra metade olha para o chão.</i>'},{p:'dupla',t:D().c[4][0]},
+  ...(state.flags.c2==='A'&&CH.leonor?[{p:'leonor',t:'<i>(nos degraus, sem olhar para ti)</i> Não me peças cartazes. Não depois da fotografia.'},art('Consequência de terça. Não é castigo: é a Leonor a proteger-se. Ainda podes ouvi-la.')]:[]),
+  art('Hoje investigamos uma votação. Não é sobre o destino: é sobre <b>como</b> se decidiu.')],
+ solved:()=>[art('Resolveste! A votação não foi justa: não por causa do resultado, mas por causa da maneira.'),art('Vai à sala falar com a Prof.ª Helena. Ela só repete a votação se ouvir as preocupações de todos.'),{fn:()=>{state.phase='climax';refreshObj();refreshGlow();}}],
+ story:(id,ph)=>{
+  if(id==='goncalo'&&ph==='explorar'&&!has('v1'))return[{p:'goncalo',t:'<i>(baixinho)</i> Votei na Serra.'},{p:'eu',t:'',ch:[{t:'«O que é que querias mesmo?»',go:[{p:'goncalo',t:'O Oceanário. Mas a Beatriz estava a olhar para mim, e levantei o braço com os outros.'}]},{t:'«A Serra é fixe, não?»',go:[{p:'goncalo',t:'É. Mas eu queria o Oceanário. Levantei o braço porque a Beatriz estava a olhar.'}]}]},{fn:()=>addPista('v1')}];
+  if(id==='nadia'&&ph==='explorar'&&!has('v2'))return[{p:'nadia',t:'Votação? Que votação?'},{p:'nadia',t:'Eu estava na aula de Português Língua Não Materna. Ninguém me disse nada. E o Tomás estava na rádio. O Dinis chegou depois.'},
+   ...(state.flags.c1==='A'?[{p:'nadia',t:'Se repetirem, eu e a Mira fazemos cartazes. Ela desenha baleias.'}]:[]),{fn:()=>addPista('v2')}];
+  if(id==='rafael'&&ph==='explorar'&&!has('v3'))return[{p:'rafael',t:'Fui eu que contei, sim. Nove contra oito… ou oito contra nove? Foi rápido, pá.'},{p:'rafael',t:'E pronto, eu queria a Serra. Mas contei bem! Acho eu.'},{fn:()=>addPista('v3')}];
+  if(id==='leonor'&&ph==='explorar'&&!has('v4'))return state.flags.c2==='A'&&(state.lacos.leonor||0)<1?[{p:'leonor',t:'Não quero falar contigo hoje.'},{p:'eu',t:'',ch:[{t:'«Desculpa por ter reencaminhado a fotografia. Foi errado.»',go:[{p:'leonor',t:'<i>(longa pausa)</i> …Obrigada por dizeres. Votou-se nos últimos dois minutos da aula, com o toque a tocar.'},{fn:()=>{laco('leonor');addPista('v4');}}]},{t:'Deixá-la em paz',go:[art('Às vezes, respeitar é dar espaço. Mas a reparação ainda está ao teu alcance.')]}]}]
+   :[{p:'leonor',t:'Votou-se nos últimos dois minutos da aula, com o toque a tocar. Ninguém teve tempo de explicar nada.'},{fn:()=>addPista('v4')}];
+  if(id==='antonio'){if(ph==='explorar'&&!has('v5'))return[{p:'antonio',t:'Votar… Em 1975, nas primeiras eleições livres, votei pela primeira vez. Tinha vinte anos.'},{p:'antonio',t:'Em segredo, numa cabine, com um lápis. Foi a primeira vez que ninguém sabia o que eu escolhia. Chorei.'},{fn:()=>addPista('v5')}];
+   if(ph==='noite')return c4Urna();}
+  if(id==='tomas'&&ph==='explorar'&&!has('v6'))return[{p:'tomas',t:state.flags.peticao?'Com o elevador arranjado, finalmente fiz o programa no 1.º andar! Mas perdi a votação. Estava lá em cima.':'Eu estava na rádio, no 1.º andar… a fazer o programa por telefone do pátio, como sempre. Ninguém me chamou.'},{fn:()=>addPista('v6')}];
+  if(id==='helena'&&ph==='climax')return c4Debate();
+  return undefined;},
+ jornal:()=>[`Votação repetida: a visita de estudo vai ser a(o) ${state.flags.visita||'Oceanário de Lisboa'}`,'Desta vez em segredo, com urna e boletins, contada pela Nadia e pelo Tomás. Votou a turma inteira, incluindo quem faltou da primeira vez.']};
+const DEB4=()=>({title:'Repetir a votação?',intro:'<b>Prof.ª Helena:</b> Muito bem. Se querem repetir, convençam a turma. Ouçam as preocupações de cada um.',people:[
+ {id:'beatriz',c:[{t:'Já votámos! Não vamos votar outra vez só porque não gostam do resultado.',need:['c4b'],ok:'Três pessoas nem votaram? …Ok. Isso não é justo, ganhe quem ganhar.'}]},
+ {id:'rafael',c:[{t:'Estás a dizer que eu fiz batota?',need:['c4c'],ok:'Pronto, eu queria a Serra e contei eu. Não é batota, mas não parece bem. Para a próxima conta outra pessoa.'}]},
+ {id:'goncalo',c:[{t:'E se toda a gente souber o que eu voto?',need:['c4e','c4a'],ok:'Em segredo? Então ninguém fica a olhar para mim. Assim voto no que quero.'}]},
+ {id:'helena',c:[{t:'Não há tempo para outra votação.',need:['c4d'],ok:'Tens razão, foi à pressa. Hoje à noite, na associação, há tempo. O Sr. António traz a urna.'}]}]});
+function c4Debate(){return[{p:'helena',t:'Ouvi dizer que querem repetir a votação.'},{act:cb=>debate(DEB4(),ok=>{if(ok)cb();else{talk([art('Pausa! Procura as cartas que faltam e volta a falar com a Prof.ª Helena.')]);}})},
+ {p:'helena',t:'Está decidido: votamos outra vez, hoje à noite, em segredo. E quem faltou também vota.'},{fn:()=>{laco('goncalo');}},{p:'eu',t:'',ch:[{t:'«E podemos fazer campanha?»',go:[{p:'helena',t:'Podem! Juntar-se para defender uma ideia é um direito: Artigo 20. Cartazes, discursos… sem pressionar ninguém.'}]},{t:'«Obrigado, professora.»',go:[]}]},
+ ...(state.flags.c1==='A'&&CH.nadia&&CH.mira?[{p:'narr',t:'<i>A Nadia e a Mira passam a tarde a fazer cartazes. A Mira desenha baleias para o Oceanário.</i>'}]:[]),
+ ...(state.flags.c2!=='A'&&CH.leonor?[{p:'narr',t:'<i>A Leonor faz um cartaz para cada destino, todos do mesmo tamanho. «É justo», diz.</i>'}]:[]),
+ {fn:()=>prenoite()}];}
+function c4Urna(){return[{p:'antonio',t:'Esta urna é da associação. Votei nela em 1975. Agora é a vossa vez.'},{p:'antonio',t:'Um de cada vez, atrás do biombo. Ninguém vê, ninguém pergunta.'},
+ {act:cb=>urnaVote((win,n)=>{state.phase='declarar';cb();})},{fn:()=>{SFX.clap();for(const P of PEOPLE)if(P.g.visible&&Math.hypot(P.g.position.x-31,P.g.position.z+3)<8)play(P,'cheer');}},
+ {p:'helena',t:`Está decidido, desta vez a sério: <b>${state.flags.visita||'Oceanário de Lisboa'}</b>!`},{p:'goncalo',t:'Votei no que quis. Ninguém viu. É estranho… e é bom.'},
+ {fn:()=>declarar({center:[31,-3],r:3.2,ring:RINGA,pre:[{p:'antonio',t:'Antes de irmos embora: falta uma cláusula para a Carta.'}],
+  speakers:speakersFor('goncalo','O Gonçalo',()=>(state.lacos.goncalo||0)>=1),
+  pieces:{quem:['Nas decisões da turma,','Quando a turma vota,','Em todas as eleições da escola,'],oque:['todos têm voto e todos podem ser eleitos','o voto é secreto e ninguém é pressionado','quem conta os votos não pode estar a concorrer'],como:['Votamos em papel, numa urna, e contamos à frente de todos.','Avisamos toda a gente antes, incluindo quem está noutra aula.','Damos tempo para cada lado explicar a sua ideia.']},
+  post:()=>[{p:'antonio',t:'Isto vai para a prensa. Letra a letra.'}]})}];}
+
+/* ===== CAPÍTULO 5 ===== */
+CHAPS[5]={titulo:'A Assembleia',quando:'Quinta-feira, 10 de dezembro · fim de tarde, antes da Noite dos Direitos',arts:[12,19,29],cam:[-8,-6],me:[-6,-6],
+ day:M(BASE,{leonor:SEAT(-17,-11),fatima:[-13.2,-4.5,0],nadia:ARV,beatriz:[2,6,1.6],goncalo:[3.2,6.4,-1.6],tiago:[-8.5,-10.5,-1.2]}),
+ night:M(ASSN,{helena:[35.3,-2.5,-Math.PI/2],paulo:null}),nightMe:[31.8,-.8],nightCam:[31,-3],
+ pergunta:'o que fazer quando dois direitos chocam?',resposta:'A liberdade do jornal (Artigo 19) choca com a vida privada do Rafael (Artigo 12). Não ganha um direito sobre o outro: procura-se uma solução que respeite os dois. O Artigo 29 lembra que temos deveres para com os outros.',
+ pistas:{a1:{k:'direito',t:'A Leonor quer publicar no jornal quem espalhou a fotografia. «Se não disser, parece que não aconteceu.»',de:'Leonor',carta:{key:'c5a',t:'Temos o direito de dizer e publicar o que pensamos.',k:'direito',art:'Art. 19',de:'Leonor'}},
+  a2:{k:'sentimento',t:'O Rafael já pediu desculpa. Se o nome dele sair no jornal, os irmãos vão ler.',de:'Rafael',carta:{key:'c5b',t:'Já pedi desculpa.',k:'sentimento',de:'Rafael'}},
+  a3:{k:'facto',t:'Há alunos que chegam à escola sem lanche, e ninguém fala disso.',de:'Dona Fátima',carta:{key:'c5c',t:'Há quem chegue sem lanche.',k:'facto',de:'Dona Fátima'}},
+  a4:{k:'direito',t:'Artigo 29: temos deveres para com a comunidade, e os nossos direitos têm como limite os direitos dos outros.',de:'Prof.ª Helena',carta:{key:'c5d',t:'Temos deveres para com a comunidade.',k:'direito',art:'Art. 29',de:'Prof.ª Helena'}},
+  a5:{k:'sentimento',t:'A Nadia quer que a Carta sirva para cuidar, não para castigar.',de:'Nadia',carta:{key:'c5e',t:'As regras são para cuidar, não para castigar.',k:'sentimento',de:'Nadia'}}},
+ eng:[{q:'1. O que é que choca?',o:['A visita de estudo e a rampa','A liberdade do jornal (Art. 19) e a vida privada do Rafael (Art. 12)','O xadrez e o skate'],a:1,h:'Fala com a Leonor e com o Rafael.'},
+  {q:'2. Como se resolve um choque de direitos?',o:['Um direito ganha sempre','Votamos e quem perde cala-se','Procuramos uma solução que respeite os dois'],a:2,h:'Lembra-te das mediações: ninguém ganha a ninguém.'},
+  {q:'3. Que artigo fala dos nossos deveres?',o:['Art. 29','Art. 3','Art. 25'],a:0,h:'A Prof.ª Helena falou dele.'}],
+ hints:()=>['A Leonor está na sala do 7.º 1, a paginar o jornal de amanhã.','O Rafael anda de skate no pátio. Pergunta-lhe pelo jornal.','A Dona Fátima, no refeitório, tem uma coisa a dizer há muito tempo.'],
+ tip:()=>({prenoite:'A Assembleia é na associação, ao anoitecer. Espera pela noite.',noite:'Vai à associação e fala com a Prof.ª Helena para abrir a Assembleia.'})[state.phase],
+ obj:()=>({explorar:state.enigma?null:['Antes da Assembleia: descobre o que divide a turma.',state.pistas.length>=3?'Abre o caderno e resolve o enigma.':`Pistas: ${state.pistas.length}/3`],
+  prenoite:['A Assembleia de Turma é ao anoitecer, na associação.'],noite:['Vai à associação e fala com a Prof.ª Helena.'],climax:['Assembleia: responde às objeções e chega a acordo.'],declarar:['A última cláusula.']})[state.phase],
+ pmap:{leonor:'a1',rafael:'a2',fatima:'a3',helena:'a4',nadia:'a5'},
+ glow:()=>{const p=state.phase;if(p==='explorar'&&!state.enigma){const g=needP({leonor:'a1',rafael:'a2',fatima:'a3',helena:'a4',nadia:'a5'});if(!CH.fatima&&!has('a3'))g.push('joaquim');return g;}if(p==='noite')return['helena'];return[];},
+ intro:()=>[art('Último dia. Hoje à noite é a Noite dos Direitos. Antes disso, a Assembleia de Turma tem de aprovar a Carta inteira.'),{p:'dupla',t:D().c[5][0]},
+  {p:'narr',t:'<i>No corredor, a Leonor e o Rafael discutem baixinho por causa do jornal de amanhã.</i>'}],
+ solved:()=>[art('Resolveste! Quando dois direitos chocam, não se escolhe um vencedor: procura-se uma solução que respeite os dois.'),art('A Assembleia é ao anoitecer, na Associação de Moradores. Leva as tuas cartas.'),{fn:()=>prenoite()}],
+ story:(id,ph)=>{
+  if(id==='leonor'&&ph==='explorar'&&!has('a1'))return[{p:'leonor',t:'O jornal de amanhã vai contar a história da fotografia. Com nomes.'},{p:'leonor',t:'Temos o direito de dizer e de publicar o que pensamos. Se eu não disser quem foi, parece que não aconteceu.'},{fn:()=>addPista('a1')}];
+  if(id==='rafael'&&ph==='explorar'&&!has('a2'))return[{p:'rafael',t:'<i>(sem skate, encostado à parede)</i> A Leonor quer pôr o meu nome no jornal.'},{p:'rafael',t:'Já pedi desculpa. Apaguei a foto. Se o meu nome sair, os meus irmãos vão ler. O Kiko já sabe ler, sabias?'},{fn:()=>{addPista('a2');if(state.flags.rafPriv)laco('rafael');}}];
+  if((id==='fatima'||(id==='joaquim'&&!CH.fatima))&&ph==='explorar'&&!has('a3'))return[{p:id,t:'Posso dizer uma coisa? Há trinta anos que me calo.'},{p:id,t:'Há meninos que chegam sem lanche. Todos os dias. Dou-lhes pão às escondidas. Ninguém fala disso. Na Assembleia, vou falar.'},{fn:()=>addPista('a3')}];
+  if(id==='helena'){if(ph==='explorar'&&!has('a4'))return[{p:'helena',t:'Hoje é a última peça. Lembrem-se do Artigo 29: temos deveres para com a comunidade.'},{p:'helena',t:'Os nossos direitos têm um limite: os direitos dos outros. Não é uma prisão, é uma vizinhança.'},{fn:()=>addPista('a4')}];
+   if(ph==='noite')return c5Assembleia();}
+  if(id==='nadia'&&ph==='explorar'&&!has('a5'))return[{p:'nadia',t:'Na minha antiga escola havia regras só de proibir. Ninguém gostava delas.'},{p:'nadia',t:'Na nossa Carta, quero que as regras sejam para cuidar, não para castigar.'},{fn:()=>addPista('a5')}];
+  return undefined;},
+ jornal:()=>['Assembleia do 7.º 1 aprova a Carta por consenso','A história da fotografia saiu no jornal… sem nomes, contada a partir da reparação. E a Dona Fátima falou pela primeira vez numa assembleia.']};
+const DEB5=()=>({title:'Assembleia de Turma',intro:'<b>Prof.ª Helena:</b> Uma cláusula só entra na Carta quando ninguém tem uma objeção forte por responder. Vamos a isso.',people:[
+ {id:'leonor',c:[{t:'Se o jornal não puder dizer nomes, deixa de dizer a verdade.',need:['c5b'],ok:'…Ele já pediu desculpa. Então conto a história a partir da reparação, sem expor ninguém. A notícia é essa.'}]},
+ {id:'rafael',c:[{t:'Se alguém quebrar uma cláusula, fica marcado para sempre?',need:['c5e'],ok:'Para cuidar, não para castigar. Ok. Assim até eu assino.'}]},
+ {id:'beatriz',c:[{t:'Uma Carta só com proibições é chata. Quem cuida de quem?',need:['c5c'],ok:'Sem lanche? Todos os dias? Eu… nunca reparei. Então cuidar também é reparar nisso.'}]},
+ {id:'goncalo',c:[{t:'Isto vale só para nós, ou também para os adultos?',need:['c5d'],ok:'Direitos e deveres para todos. Até para a professora. Gosto.'}]}].filter(p=>!CH.nadia&&!CH.beatriz||CH[p.id])});
+function c5Assembleia(){return[{p:'helena',t:'Bem-vindos à Assembleia de Turma do 7.º 1. Temos quatro cláusulas. E temos objeções.'},
+ ...(CH.fatima?[{p:'fatima',t:'<i>(de pé, com as mãos a tremer)</i> Antes de começarem, quero dizer uma coisa. Há meninos nesta escola que chegam sem lanche.'}]:[]),
+ {act:cb=>debate(DEB5(),ok=>{if(ok)cb();else talk([art('Pausa! Procura as cartas que faltam e volta a falar com a Prof.ª Helena.')]);})},
+ {p:'helena',t:'Quem concorda com as quatro cláusulas, levanta a mão. Não para contar: para ver se alguém ainda tem dúvidas.'},
+ {act:cb=>{for(const P of PEOPLE)if(P.g.visible&&Math.hypot(P.g.position.x-31,P.g.position.z+3)<8)play(P,'stretch');SFX.clap();setTimeout(cb,1600);}},
+ {p:'helena',t:'Ninguém com objeções. Aprovadas por consenso! Falta a última: a que junta todas.'},
+ {fn:()=>declarar({center:[31,-3],r:3.2,ring:RINGA,pre:[art('A quinta cláusula é sobre os deveres de todos: o Artigo 29.')],
+  speakers:[...(CH.rafael&&state.flags.rafPriv?[{t:'O Rafael (pediu para ler)',f:[['R','#e8684a']],go:()=>{state.speaker='rafael';return[{p:'rafael',t:'Posso ser eu? Na terça disseste-me uma coisa que eu não esqueci.'}];}}]:[]),...speakersFor('fatima','A Dona Fátima'),],
+  pieces:{quem:['A liberdade de cada um','Cada direito nosso','Tudo o que cada um de nós pode fazer'],oque:['acaba onde começa a liberdade dos outros','vem com o dever de cuidar dos outros','tem como limite o respeito pelos outros'],como:['Quando dois direitos chocam, procuramos uma solução que respeite os dois.','Reparamos em quem precisa de ajuda, mesmo sem nos pedirem.','Quando erramos, reparamos o mal em vez de castigar.']},
+  post:()=>[{p:'antonio',t:'Cinco cláusulas. A prensa está quente. Vamos imprimir a Carta para a Noite dos Direitos.'}]})}];}
+
+/* ===== EPÍLOGO ===== */
+CHAPS[6]={titulo:'A Noite dos Direitos',quando:'Quinta-feira, 10 de dezembro de 2026 · noite',arts:[1,30],cam:[2,0],camD:20,me:[2,2.8],firstPhase:'declarar',
+ day:{nadia:[0,0,Math.PI],mira:[.6,.4,Math.PI],beatriz:[1.2,0,Math.PI],goncalo:[2.4,0,Math.PI],leonor:[3.6,0,Math.PI],rafael:[4.6,.2,Math.PI],kiko:[5.2,.7,Math.PI],lua:[5.7,.8,Math.PI],tomas:[-1.3,.2,Math.PI],fatima:[-2.3,.4,Math.PI],antonio:[6.6,.3,Math.PI],helena:[-2.6,-2.4,.6],ilidio:[0,1.6,Math.PI],dinis:[1,1.7,Math.PI],rosa:[2,1.8,Math.PI],paulo:[3,1.8,Math.PI],tiago:[4,1.6,Math.PI],joaquim:[5,1.8,Math.PI]},
+ night:{},nightMe:[2,2.8],nightCam:[2,-2],
+ pistas:{},eng:null,arts:[1,30],
+ obj:()=>['A Noite dos Direitos.','Cada cláusula é lida por quem a escreveu.'],glow:()=>[],
+ intro:()=>[art('É hoje. 10 de dezembro. Há 78 anos, em Paris, foi aprovada a Declaração Universal dos Direitos Humanos.'),{p:'helena',t:'Boa noite a todos! Pais, vizinhos, professores… o 7.º 1 tem uma coisa para vos ler.'}],
+ afterIntro:()=>epilogo(),story:()=>undefined,jornal:()=>['','']};
+function epilogo(){const seq=[];for(let c=1;c<=5;c++){if(!state.clauses[c])state.clauses[c]=defaultClause(c);const s=state.speakers[c]||'eu';const P=spkObj(s);
+  seq.push({act:cb=>{const back=[P.g.position.x,P.g.position.z];moveTo(P,2,-4.3,()=>{P.g.position.y=.62;face(P,2,6);camGoal(new V3(2,2,-4),9,0,1.15);say(P.head,`<b>Cláusula ${c}</b><br>${esc(state.clauses[c])}`,5200,.6);play(P,'talk',4.5);
+   setTimeout(()=>{SFX.clap();for(const Q2 of PEOPLE)if(Q2!==P&&Q2.g.visible&&rnd()<.7)play(Q2,'cheer');setTimeout(()=>{P.g.position.y=0;moveTo(P,back[0],back[1],()=>face(P,2,-4.5));cb();},1400);},5000);});}});
+  seq.push({p:s==='eu'?'eu':s,t:`<i>Cláusula ${c}, lida por ${esc(spkName(s))}.</i>`});}
+ talk([...seq,
+  ...(state.flags.peticao&&CH.tomas?[{p:'tomas',t:'Vim pela rampa nova da Rua da Mercearia. Sem dar a volta ao quarteirão. Primeira vez.'}]:[]),
+  ...(state.flags.c1==='A'&&CH.nadia?[{p:'nadia',t:'Na segunda-feira eu comia sozinha. Hoje li uma cláusula ao pé de toda a gente. Em português.'}]:[]),
+  {p:CH.antonio?'antonio':'dupla',t:'<i>(sobe ao palco com uma folha ainda morna da prensa)</i> Aqui está. A Carta da Turma do 7.º 1, impressa letra a letra.'},
+  {fn:()=>{SFX.clap();for(const P of PEOPLE)if(P.g.visible)play(P,'cheer');}},
+  art(`<i>(tem agora cinco traços de cor e brilha como uma lanterna)</i> Olha para mim! Estou completo.`),
+  art(`Tens <b>${state.seeds}</b> ${state.seeds===1?'semente':'sementes'}. Vamos plantá-las no Jardim Eleanor: cada uma dá uma flor com o nome de alguém de quem cuidaste.`),
+  {act:cb=>{plantar();camGoal(new V3(JAR.x-1.5,1,JAR.z+1),9,null,.9);setTimeout(cb,2600);}},
+  art('Eleanor Roosevelt dizia que, se os direitos não tiverem significado em pequenos lugares, perto de casa, não terão significado em lado nenhum. Tu deste-lhes significado aqui.'),
+  {fn:()=>{if(!state.cromos.includes('Eleanor Roosevelt'))state.cromos.push('Eleanor Roosevelt');save();}}],()=>certificado());}
+function defaultClause(c){const d={1:'Na nossa turma, ninguém fica de fora de um grupo pela língua que fala ou pelo sítio de onde vem. Quando chega alguém novo, mostramos-lhe a escola na primeira semana.',2:'Na nossa turma, ninguém partilha a imagem de outra pessoa sem autorização. Podemos dizer o que pensamos, mas antes de partilhar perguntamos.',3:'Todos os espaços da escola são de todos, e ninguém fica à porta. Quando alguma coisa falha, avisamos por escrito até ser arranjada.',4:'Nas decisões da turma, todos têm voto e todos podem ser eleitos. Votamos em papel, numa urna, e contamos à frente de todos.',5:'A liberdade de cada um acaba onde começa a liberdade dos outros. Quando dois direitos chocam, procuramos uma solução que respeite os dois.'};return d[c];}
+function plantar(){while(FLORES.children.length)FLORES.remove(FLORES.children[0]);const nomes=Object.keys(state.lacos).filter(k=>state.lacos[k]>=1).map(k=>k==='dupla'?D().nome:LACO_NOMES[k]||k);
+ const n=Math.max(1,state.seeds);for(let i=0;i<n;i++){const a=i*2.4,r=.3+Math.sqrt(i)*.38;const g=new THREE.Group();g.position.set(JAR.x-1.5+Math.cos(a)*r,0,JAR.z+1+Math.sin(a)*r);FLORES.add(g);
+  part(g,cyl(.03,.03,.5,6),'#5f9e4d',0,.25,0,{outline:false});part(g,sph(.16,10,8),pick(['#e8684a','#f2b544','#c86bb5','#6c63b5','#4f86b8']),0,.55,0,{os:1.12});
+  if(nomes.length&&i<nomes.length*2)setTimeout(()=>say(g,'🌸 '+esc(nomes[i%nomes.length]),2400,.3),i*180);}SFX.seed();}
+function certificado(){$('hud').style.display='none';const L=(nm,v)=>`<div class="laco"><b style="width:130px">${esc(nm)}</b><div class="fio"><i style="width:${(v+1)/3*100}%;background:var(--teal)"></i></div><span style="width:80px">${['conhecido','colega','amigo'][v]}</span></div>`;
+ const F=state.flags;const cons=[F.c1==='A'?'Sentaste-te ao lado da Nadia no primeiro dia.':F.c1==='D'?'No primeiro dia não fizeste nada no refeitório'+(F.c3rep?', mas foste reparar ao jardim.':'.'):'No primeiro dia fizeste alguma coisa pela Nadia.',
+  F.c2==='A'?'Reencaminhaste a fotografia da Leonor'+((state.lacos.leonor||0)>=1?', e mais tarde pediste desculpa.':'.'):F.c2==='D'?'Perguntaste à Leonor o que ela queria antes de escrever no grupo.':F.c2==='C'?'Foste o primeiro a dizer «isto não tem piada».':'Não espalhaste a fotografia.',
+  F.peticao?'A tua petição trouxe uma rampa nova e um elevador arranjado.':'O debate dos degraus ficou por resolver.',
+  'A visita de estudo vai ser: '+(F.visita||'por decidir')+'.'];
+ $('fimC').innerHTML=`<div style="text-align:center;border:4px double var(--ink);border-radius:16px;padding:14px;background:#fffdf5"><div style="font-size:14px;font-weight:800;color:var(--soft)">CERTIFICADO</div><div style="font-size:30px;font-weight:900;line-height:1.1;margin:4px 0">Guardião dos Direitos</div><div style="font-size:15px">atribuído a</div><div style="font-size:34px;font-weight:900;color:var(--coral);font-family:Georgia,serif">${esc(state.nome)}</div><div style="font-size:14px;color:var(--soft)">Escola Básica do Alto da Fonte · Noite dos Direitos, 10 de dezembro de 2026</div></div>
+ ${cartaHTML(true)}
+ <h3>O que as tuas escolhas mudaram</h3><ul style="margin:0;padding-left:20px;line-height:1.5">${cons.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+ <h3>Laços</h3>${L(D().nome,state.lacos.dupla||1)}${Object.keys(state.lacos).filter(k=>k!=='dupla').map(k=>L(LACO_NOMES[k]||k,state.lacos[k])).join('')}
+ <h3>Gestos de mediação</h3><p style="margin:0">${state.gest.length?state.gest.join(' · '):'—'}</p>
+ <h3>Álbum de defensores (${state.cromos.length}/${CROMOS.length})</h3>${CROMOS.map(cromoHTML).join('')}
+ <div class="row"><button class="btn pri" id="cpB">📋 Copiar a Carta</button><button class="btn teal" id="agB">🎲 Jogar outra vez, com outra dupla</button><button class="btn" id="vrB">Voltar à festa</button></div>`;
+ $('fim').style.display='flex';SFX.ok();$('cpB').onclick=copyCarta;$('agB').onclick=()=>{try{localStorage.removeItem(SAVE);}catch(e){}location.reload();};$('vrB').onclick=()=>{$('fim').style.display='none';C.spin=.06;};}
+
+/* ---------- ecrã inicial ---------- */
+const avatar={skin:SKIN[2],hair:HAIRC[0],hairS:'short',shirt:'#2f8f88',acc:null};
+function sw(el,items,cur,fn,lab){$(el).innerHTML='';items.forEach(it=>{const b=document.createElement('button');const v=Array.isArray(it)?it[0]:it;if(lab)b.textContent=Array.isArray(it)?it[1]:it;else b.style.background=v;if(v===cur())b.classList.add('on');
+ b.onclick=()=>{fn(v);[...$(el).children].forEach(x=>x.classList.remove('on'));b.classList.add('on');buildGuardian();SFX.tap(520);};$(el).appendChild(b);});}
+function buildSw(){sw('swSkin',SKIN,()=>avatar.skin,v=>avatar.skin=v);
+ sw('swHairS',[['short','Curto'],['long','Comprido'],['bun','Carrapito'],['curly','Encaracolado'],['bald','Rapado']],()=>avatar.hairS,v=>avatar.hairS=v,1);
+ sw('swHairC',HAIRC,()=>avatar.hair,v=>avatar.hair=v);sw('swShirt',SHIRT,()=>avatar.shirt,v=>avatar.shirt=v);
+ sw('swAcc',[[null,'Nenhum'],['glasses','Óculos'],['hearing','Aparelho auditivo'],['cap','Boné'],['headscarf','Lenço'],['scarf','Cachecol'],['wheel','Cadeira de rodas']],()=>avatar.acc,v=>avatar.acc=v,1);}
+buildSw();
+$('nome').oninput=e=>{state.nome=e.target.value.replace(/[<>]/g,'');};
+let startCh=1;
+function capsMenu(){const sv=load();let h='';
+ if(sv&&sv.nome){h+=`<div class="fl">Progresso guardado neste navegador</div><div class="caps"><button class="btn pri" id="contB">▸ Continuar como ${esc(sv.nome)} · capítulo ${Math.min(6,(sv.done||[]).length+1)<6?Math.min(6,(sv.done||[]).length+1):'final'}</button></div>`;}
+ h+=`<div class="caps" style="margin-top:10px"><button class="btn" id="profB">👩‍🏫 Modo professor</button></div>`;
+ $('capsBox').innerHTML=h;
+ if($('contB'))$('contB').onclick=()=>{Object.assign(avatar,sv.avatar||{});state.nome=sv.nome;state.dupla=sv.dupla;['flags','lacos','cartas','cromos','clauses','speakers','gest','done'].forEach(k=>{if(sv[k])state[k]=sv[k];});state.seeds=sv.seeds||0;startCh=Math.min(6,(sv.done||[]).length+1);$('start').style.display='none';begin();};
+ $('profB').onclick=openProf;$('capsBox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{startCh=+b.dataset.n;for(let c=1;c<startCh&&c<=5;c++){state.clauses[c]=defaultClause(c);state.speakers[c]='eu';state.done.push(c);for(const cr of CROMOS)if(cr.ch===c)state.cromos.push(cr.nm);}
+  if(!state.dupla)state.dupla=pick(Object.keys(DUPLAS));if(!state.nome.trim())state.nome='Guardião';$('start').style.display='none';begin();});}
+capsMenu();
+$('sortB').onclick=()=>{const keys=Object.keys(DUPLAS);let i=0,n=14+Math.floor(Math.random()*6);$('duplaBox').style.display='block';$('goB').disabled=true;
+ const spin=()=>{const k=keys[i%keys.length];$('dupNm').textContent=DUPLAS[k].nome;$('dupNm').style.color=DUPLAS[k].cor;tone(400+i*25,.06,'triangle',.07);i++;
+  if(i<n)setTimeout(spin,60+i*12);else{state.dupla=k;$('dupDs').textContent=DUPLAS[k].desc;$('goB').disabled=false;SFX.ok();$('sortB').textContent='🎲 Sortear outra vez';}};spin();};
+$('goB').onclick=()=>{const nm=state.nome.trim();if(!nm){$('nome').focus();$('nome').style.borderColor='#e8684a';$('nome').placeholder='Escreve primeiro um nome!';return;}
+ const low=nm.toLowerCase();if(BADWORDS.some(w=>low.includes(w))){$('nome').value='';state.nome='';$('nome').placeholder='Escolhe outro nome, por favor';return;}
+ state.nome=nm;startCh=1;$('start').style.display='none';begin();};
+buildGuardian();
+camGoal(new V3(1,1.1,8),5.5,Math.PI*.85+.2,1.25);C.az=C.g.az;C.pol=C.g.pol;C.dist=C.g.dist;
+function startCam(){const off=innerWidth>760?-1.1:0;C.g.tgt.set(1+off*Math.cos(C.g.az),1.1,8-off*Math.sin(C.g.az));}
+startCam();C.tgt.copy(C.g.tgt);$('start').style.display='flex';
+
+function begin(){buildGuardian();buildDupla();state.lacos.dupla=state.lacos.dupla||1;mkCast();CH[state.dupla]=DUP;buildArt();
+ $('hud').style.display='flex';if(startCh===1&&!state.seeds)state.seeds=1;updSeeds();setTimeout(()=>{$('help').style.display='none';},40000);startChapter(startCh);}
+
+/* ---------- ciclo ---------- */
+const clock=new THREE.Clock();
+function loop(){const dt=Math.min(.05*(window.__TS||1),clock.getDelta());
+ for(const P of PEOPLE)updP(P,dt);updDog(dt);updArt(dt);updNight(dt);
+ for(const S of SEEDS){S.t+=dt;if(S.taken){if(S.fly!=null){S.fly+=dt;S.g.position.y+=dt*3;S.g.scale.setScalar(Math.max(0,1-S.fly*1.6));if(S.fly>.7){S.g.visible=false;S.fly=null;}}continue;}if(S.g.parent!==dog.seed)S.g.position.y=S.base+Math.sin(S.t*2.5)*.05;S.g.rotation.y+=dt;}
+ for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.v-=9.8*dt;f.m.position.y=Math.max(.04,f.m.position.y+f.v*dt);f.life-=dt;if(f.life<0){W.remove(f.m);falling.splice(i,1);}}
+ if(CH.desenho&&CH.desenho.glow.visible){CH.desenho.t+=dt;CH.desenho.glow.userData.s.material.opacity=.55+Math.sin(CH.desenho.t*3)*.25;}
+ if(state.phase==='start'){C.g.az+=dt*.12;startCam();}
+ updCam(dt);R.render(scene,cam);updBubs();requestAnimationFrame(loop);}
+loop();
+/* ---------- modo professor ---------- */
+const PERG={1:['O que sentiu a Nadia na ponta da mesa? Já te sentiste assim?','Porque é que «não fazer nada» também é uma escolha?','Que gesto pequeno ajuda alguém novo a sentir-se em casa?'],
+ 2:['Uma piada deixa de ser piada quando? Quem decide?','Reencaminhar é o mesmo que publicar? Porquê?','O que se faz quando uma fotografia nossa aparece sem autorização?'],
+ 3:['O problema era a cadeira do Tomás ou os degraus? O que muda na forma de pensar?','Porque é que uma petição escrita tem mais força do que um pedido de boca?','Há na nossa escola ou no nosso bairro um obstáculo assim? Quem o pode resolver?'],
+ 4:['Uma votação é justa se nem todos puderam votar?','Para que serve o voto secreto?','O que fazemos quando a maioria decide e nós perdemos?'],
+ 5:['Uma regra só de proibições funciona? Porquê?','Os direitos de uns podem chocar com os direitos de outros? Dá um exemplo.','Que dever acompanha cada um dos nossos direitos?'],
+ 6:['Qual das cinco cláusulas é mais importante para ti?','O que acrescentarias à nossa Carta da Turma?','O que podemos fazer amanhã para que a Carta não fique só no papel?']};
+const PNOME=Object.assign({},LACO_NOMES,{helena:'Prof.ª Helena',rosa:'D. Rosa',paulo:'Eng.º Paulo',dinis:'Dinis',joaquim:'Sr. Joaquim'});
+const PDEB={3:()=>DEB3(),4:()=>DEB4(),5:()=>DEB5()};
+const PGEST={1:'Mediação com a Beatriz: escolher sempre «Espelhar» (repetir por outras palavras o que a pessoa sente) antes de «Propor».',2:'Mediação na paragem: primeiro «Perguntar» à Leonor e ao Rafael, sem tomar partido; só no fim propor.',3:'Debate na Associação de Moradores: responder a cada preocupação com a carta certa e depois «Propor» a solução da carrinha e da petição.',4:'Debate na sala: responder às preocupações e depois votar em segredo, com a turma inteira.',5:'Assembleia de Turma: responder às preocupações e ligar cada direito a um dever (Artigo 29).',6:'Não há escolhas erradas: cada cláusula é lida por quem a turma escolheu.'};
+function cardTxt(key){for(let n=1;n<=5;n++){const ps=CHAPS[n].pistas||{};for(const k in ps){const c=ps[k].carta;if(c&&c.key===key)return '«'+c.t+'» ('+(c.de||ps[k].de||'')+')';}}return key;}
+let profTab='caps';
+function openProf(){$('profO').style.display='flex';renderProf();}
+function renderProf(){const T=[['caps','Capítulos'],['sol','Soluções'],['perg','Perguntas para a turma'],['carta','Carta de exemplo']];
+ $('profT').innerHTML=T.map(([k,l])=>`<button data-t="${k}" class="${k===profTab?'on':''}">${l}</button>`).join('');
+ $('profT').querySelectorAll('button').forEach(b=>b.onclick=()=>{profTab=b.dataset.t;renderProf();});
+ let h='';
+ if(profTab==='caps'){h+=`<p>Começa em qualquer capítulo, por exemplo para dar um capítulo por aula. Os capítulos anteriores ficam com escolhas e cláusulas de exemplo. Cada capítulo dura cerca de 25 minutos.</p><div class="caps">`;
+  for(let n=1;n<=6;n++){const C1=CHAPS[n];h+=`<button class="btn" data-n="${n}" style="text-align:left"><b>${n<6?'Capítulo '+n:'Epílogo'} · ${esc(C1.titulo)}</b><br><small>${esc(C1.quando||'')}${C1.arts?' · Artigos '+C1.arts.join(', '):''}</small></button>`;}
+  h+=`</div><p style="font-size:13px;color:var(--soft)">Se o aluno não escrever um nome, o jogo usa «Guardião». A dupla é sorteada se ainda não tiver sido.</p>`;}
+ if(profTab==='sol'){h+=`<p style="color:#b5452a"><b>Contém spoilers.</b> Para preparar a aula, não para mostrar aos alunos antes de jogarem.</p>`;
+  for(let n=1;n<=6;n++){const C1=CHAPS[n];h+=`<div class="it"><h3 style="margin:0 0 4px">${n<6?'Capítulo '+n:'Epílogo'} · ${esc(C1.titulo)}</h3>`;
+   if(C1.eng)h+='<b>Enigma</b><ul>'+C1.eng.map(q=>`<li>${q.q.replace(/<[^>]+>/g,'')} <b>${esc(q.o[q.a])}</b></li>`).join('')+'</ul>';
+   h+=`<b>Gesto-chave</b><p style="margin:2px 0 6px">${PGEST[n]}</p>`;
+   if(PDEB[n]){try{const d=PDEB[n]();h+='<b>Debate: que carta responde a cada preocupação</b><ul>'+d.people.map(p=>p.c.map(q=>`<li>${esc(PNOME[p.id]||p.id)}: «${esc(q.t)}» ➜ ${q.need.map(k=>esc(cardTxt(k))).join(' ou ')}</li>`).join('')).join('')+'</ul>';}catch(e){}}
+   h+='</div>';}}
+ if(profTab==='perg'){h+=`<p>Três perguntas por capítulo para conversar depois de jogar. Não há respostas certas: o objetivo é que os alunos liguem o jogo à vida da escola.</p>`;
+  for(let n=1;n<=6;n++)h+=`<div class="it"><b>${n<6?'Capítulo '+n:'Epílogo'} · ${esc(CHAPS[n].titulo)}</b><ol style="margin:4px 0 0">${PERG[n].map(q=>`<li>${esc(q)}</li>`).join('')}</ol></div>`;}
+ if(profTab==='carta'){h+=`<p>Uma Carta da Turma possível. Cada turma escreve a sua no jogo, com as peças que escolher ou com as suas próprias palavras.</p><div class="it" style="font-family:Georgia,serif">`;
+  for(let c=1;c<=5;c++)h+=`<p><b>Cláusula ${c}.</b> ${esc(defaultClause(c))}</p>`;h+='</div>';}
+ $('profC').innerHTML=h;
+ $('profC').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('profO').style.display='none';startCh=+b.dataset.n;for(let c=1;c<startCh&&c<=5;c++){state.clauses[c]=defaultClause(c);state.speakers[c]='eu';if(!state.done.includes(c))state.done.push(c);for(const cr of CROMOS)if(cr.ch===c&&!state.cromos.includes(cr.nm))state.cromos.push(cr.nm);}
+  if(!state.dupla)state.dupla=pick(Object.keys(DUPLAS));if(!state.nome.trim())state.nome='Guardião';$('start').style.display='none';begin();});}
+$('profX').onclick=()=>{$('profO').style.display='none';};
+window.__E=s=>eval(s);
+window.__G={state,CH,CHAPS,talk,next,openCad,solved,startChapter,goNight,tapPerson,askArt,addPista,get inDlg(){return inDlg;},get DEB(){return DEB;},begin,endChapter,lente};
+})();
+</script>
+</body>
+</html>
