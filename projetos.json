@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-28T18:28:45+00:00",
+  "gerado": "2026-11-28T18:30:18+00:00",
   "pastas": [
     {
       "pasta": "Clube_Europeu_UE",
@@ -192,26 +192,6 @@
         "Europa_em_Missao/BASE-DE-DESAFIOS.html",
         "Europa_em_Missao/LE-ME.html",
         "Europa_em_Missao/index.html"
-      ]
-    },
-    {
-      "pasta": "MissaoHumanidade",
-      "ficheiros": [
-        {
-          "nome": "index.html",
-          "caminho": "MissaoHumanidade/index.html",
-          "tamanho": 106076
-        },
-        {
-          "nome": "MisteriodosDireitosPerdidos/index.html",
-          "caminho": "MissaoHumanidade/MisteriodosDireitosPerdidos/index.html",
-          "tamanho": 118392
-        }
-      ],
-      "principal": "MissaoHumanidade/index.html",
-      "paginas": [
-        "MissaoHumanidade/index.html",
-        "MissaoHumanidade/MisteriodosDireitosPerdidos/index.html"
       ]
     },
     {
