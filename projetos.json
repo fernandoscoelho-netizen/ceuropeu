@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-28T20:32:08+00:00",
+  "gerado": "2026-11-28T20:35:30+00:00",
   "pastas": [
     {
       "pasta": "Clube_Europeu_UE",
@@ -205,12 +205,12 @@
         {
           "nome": "engine.js",
           "caminho": "Guardioes_dos_Direitos/engine.js",
-          "tamanho": 66619
+          "tamanho": 73303
         },
         {
           "nome": "game.js",
           "caminho": "Guardioes_dos_Direitos/game.js",
-          "tamanho": 87017
+          "tamanho": 87196
         },
         {
           "nome": "guia-guardioes-dos-direitos.pdf",
@@ -220,7 +220,7 @@
         {
           "nome": "index.html",
           "caminho": "Guardioes_dos_Direitos/index.html",
-          "tamanho": 16852
+          "tamanho": 17198
         },
         {
           "nome": "three.min.js",
