@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-28T18:30:18+00:00",
+  "gerado": "2026-11-28T18:31:05+00:00",
   "pastas": [
     {
       "pasta": "Clube_Europeu_UE",
@@ -193,6 +193,10 @@
         "Europa_em_Missao/LE-ME.html",
         "Europa_em_Missao/index.html"
       ]
+    },
+    {
+      "pasta": "MissaoHumanidade",
+      "ficheiros": []
     },
     {
       "pasta": "Missao_Europa",
