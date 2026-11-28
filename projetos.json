@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-26T21:40:03+00:00",
+  "gerado": "2026-11-28T18:20:27+00:00",
   "pastas": [
     {
       "pasta": "Clube_Europeu_UE",
@@ -192,6 +192,16 @@
         "Europa_em_Missao/BASE-DE-DESAFIOS.html",
         "Europa_em_Missao/LE-ME.html",
         "Europa_em_Missao/index.html"
+      ]
+    },
+    {
+      "pasta": "MissaoHumanidade",
+      "ficheiros": [
+        {
+          "nome": "lixo.txt",
+          "caminho": "MissaoHumanidade/lixo.txt",
+          "tamanho": 1
+        }
       ]
     },
     {
