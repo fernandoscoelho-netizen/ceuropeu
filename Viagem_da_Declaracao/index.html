@@ -1026,21 +1026,26 @@ SC.ny=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  G.add(new THREE.HemisphereLight('#dfe8f2','#6a5a4a',.35));
  const W=20,D=16,Hh=6;
  const wd=k=>{const t=TX[k].clone();t.needsUpdate=true;t.repeat.set(4,3.2);return t;};const floorM=new THREE.MeshStandardMaterial({map:wd('wood'),bumpMap:wd('woodB'),bumpScale:.004,roughnessMap:wd('woodR'),roughness:.85,color:'#c9a888',envMapIntensity:.6});
- const floor=ground(G,W,D,floorM);floor.userData.floor=1;
- const wall=new THREE.MeshStandardMaterial({map:noiseTex('#e9e2d4',.05,[3,1]),roughness:.92});
- const ceil=new THREE.MeshStandardMaterial({color:'#efe9de',roughness:.95});
+ const floorM2=new THREE.MeshStandardMaterial({map:noiseTex('#66725f',.07,[8,6],40000),roughness:1,bumpMap:FB,bumpScale:.004});const floor=ground(G,W,D,floorM2);floor.userData.floor=1;
+ const wall=new THREE.MeshStandardMaterial({map:T(canv(512,512,(g,w,h)=>{g.fillStyle='#ecd8ac';g.fillRect(0,0,w,h);blot(g,w,h,.07,70,60);g.strokeStyle='rgba(150,120,80,.12)';for(let i=0;i<60;i++){g.lineWidth=1+rnd()*2;g.beginPath();const y=rnd()*h;g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x*.02+i)*6+(rnd()-.5)*4);g.stroke();}grain(g,w,h,.06,20000,2);}),[3,1]),roughness:.7,envMapIntensity:.6});
+ const ceil=new THREE.MeshStandardMaterial({map:woodTex('#e2b878','#c9965a',[1,6],30),roughness:.6,side:THREE.DoubleSide});
  const cm=ground(G,W,D,ceil,Hh);cm.rotation.x=Math.PI/2;cm.castShadow=false;
+ // teto de madeira clara com claraboias ovais e a onda junto à parede de mármore (como na sala de leitura real)
+ const ovM=new THREE.MeshStandardMaterial({color:'#fbecc4',emissive:'#f6dfa8',emissiveIntensity:.9});
+ for(const [x,z,sx,sz,r] of[[-6,-4,1.3,.7,.2],[-1.5,-5,1.1,.6,-.3],[3.5,-3.8,1.4,.65,.1],[-4,1,1.2,.6,.4],[1,.2,1.3,.7,-.1],[5.5,1.5,1.1,.55,.3],[-6.5,5,1.2,.6,0],[-1,4.8,1.3,.65,.25],[4,5.6,1.1,.6,-.2]]){const o=mesh(G,new THREE.CircleGeometry(1,40),ovM,x,Hh-.02,z,{r:[Math.PI/2,0,r],cast:false,recv:false});o.scale.set(sx,sz,1);}
+ {const pos=[],idx=[];const N=60;for(let i=0;i<=N;i++){const x=-W/2+i*W/N;const dy=.55+.35*Math.sin(x*.7)+.15*Math.sin(x*1.9);pos.push(x,Hh,D/2-1.4,x,Hh-dy,D/2-.02);if(i){const k=(i-1)*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
+  const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));wg.setIndex(idx);wg.computeVertexNormals();mesh(G,wg,ceil,0,0,0,{cast:false});}
  box(G,.3,Hh,D,wall,-W/2-.15,Hh/2,0);box(G,.3,Hh,D,wall,W/2+.15,Hh/2,0);box(G,W,Hh,.3,wall,0,Hh/2,D/2+.15);
  const wain=new THREE.MeshStandardMaterial({map:woodTex('#5e3d24','#2a170a',[2,1],10),roughness:.4});
  for(const [x,z,ry,len] of[[-W/2+.03,0,Math.PI/2,D],[W/2-.03,0,-Math.PI/2,D],[0,D/2-.03,Math.PI,W]]){const g2=new THREE.Group();g2.position.set(x,0,z);g2.rotation.y=ry;G.add(g2);
-  box(g2,len,1.25,.06,wain,0,.62,0,{cast:false});box(g2,len,.06,.1,wain,0,1.27,.02,{cast:false});box(g2,len,.18,.12,M('#e6ddcc',.8,0),0,Hh-.09,.03,{cast:false});
-  for(let k=-len/2+1;k<len/2;k+=2)box(g2,.08,4.6,.08,M('#e2d9c6',.85,0),k,3.6,.03,{cast:false});}
+  box(g2,len,.1,.03,M('#6b5640',.6,0),0,.05,0,{cast:false});}
  // parede de janelas (lado norte) com caixilhos
  const fr=M('#2a2d33',.4,.6);
- box(G,W,.9,.35,wall,0,.45,-D/2-.1);box(G,W,1.1,.35,wall,0,Hh-.55,-D/2-.1);
- for(let x=-W/2;x<=W/2+.01;x+=2.5){box(G,.35,Hh,.4,wall,x,Hh/2,-D/2-.1);}
- for(let x=-W/2+1.25;x<W/2;x+=2.5){box(G,.05,4,.06,fr,x,2.9,-D/2);for(const y of[1.6,2.9,4.2])box(G,2.15,.04,.06,fr,x,y,-D/2);
-  mesh(G,new THREE.PlaneGeometry(2.15,4),GLASS,x,2.9,-D/2-.02,{cast:false});}
+ box(G,W,.25,.35,wall,0,.125,-D/2-.1);box(G,W,.3,.35,wall,0,Hh-.15,-D/2-.1);
+ const curt=new THREE.MeshStandardMaterial({map:T(canv(64,16,(g,w,h)=>{for(let x=0;x<w;x++){const v=.75+.25*Math.sin(x*.8);g.fillStyle=`rgb(${210*v|0},${176*v|0},${120*v|0})`;g.fillRect(x,0,1,h);}}),[3,1]),roughness:.95});
+ for(let x=-W/2;x<=W/2+.01;x+=2.5){box(G,.35,Hh,.4,wall,x,Hh/2,-D/2-.1);if(Math.abs(x)<W/2-.1)box(G,.6,Hh-.45,.12,curt,x,(Hh-.45)/2+.15,-D/2+.22,{cast:false});}
+ for(let x=-W/2+1.25;x<W/2;x+=2.5){box(G,.04,5.45,.06,fr,x,2.95,-D/2);for(const y of[2.2,4.4])box(G,2.15,.04,.06,fr,x,y,-D/2);
+  mesh(G,new THREE.PlaneGeometry(2.15,5.45),GLASS,x,2.95,-D/2-.02,{cast:false});}
  // cidade lá fora
  const city=new THREE.Group();G.add(city);const cw=[windowsTex('#3a4656','#8a929c',8,16,.0),windowsTex('#45607a','#c7c2b6',6,18,0),windowsTex('#2e5866','#7fa2a6',10,24,0)];
  for(let i=0;i<34;i++){const x=-110+i*6.6+rnd()*2,z=-40-rnd()*60,h=20+rnd()*60,w=6+rnd()*6;const m=new THREE.MeshStandardMaterial({map:cw[i%3],roughness:.55,metalness:.2});m.map=cw[i%3];
@@ -1049,27 +1054,29 @@ SC.ny=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  ground(G,400,200,new THREE.MeshStandardMaterial({color:'#5a6066',roughness:.9}),-8).position.z=-100;
  ground(G,400,40,new THREE.MeshStandardMaterial({color:'#3d5a6c',roughness:.1,metalness:.3}),-7.9).position.z=-28;
  // estantes com caixas de arquivo
- const shelf=M('#5a6068',.4,.7),boxM=new THREE.MeshStandardMaterial({color:'#b9ae98',roughness:.9,map:noiseTex('#b9ae98',.08,[1,1])});
+ const shelf=M('#b88a56',.5,0),boxM=new THREE.MeshStandardMaterial({color:'#fff',roughness:.8});const BK=['#5a2a22','#2c3346','#6b4a2a','#e3d7bd','#7a6a4a','#30402f','#8a3a2a','#1f1f24'];
  const shelves=[],boxes=[];
- const mkShelf=(x,z,ry,len)=>{for(let lv=0;lv<6;lv++){shelves.push([x,.25+lv*.8,z,0,ry,0]);for(let i=0;i<len*3;i++){const o=-len/2+.18+i*.33;if(rnd()<.12)continue;const h=.28+rnd()*.06;
-   const ox=Math.cos(ry)*o,oz=-Math.sin(ry)*o;boxes.push([x+ox,.28+lv*.8+h/2,z+oz,0,ry+(rnd()-.5)*.05,0,1,h/.3,1]);}}
-  for(const e of[-1,1])box(G,.05,4.8,.45,shelf,x+Math.cos(ry)*len/2*e,2.4,z-Math.sin(ry)*len/2*e,{r:[0,ry,0]});};
+ const bcol=[];const mkShelf=(x,z,ry,len)=>{for(let lv=0;lv<4;lv++){shelves.push([x,.12+lv*.42,z,0,ry,0]);if(lv===3)continue;for(let i=0;i<len*13;i++){const o=-len/2+.05+i*.075;if(rnd()<.08)continue;const h=.26+rnd()*.08;
+   const ox=Math.cos(ry)*o,oz=-Math.sin(ry)*o;boxes.push([x+ox,.15+lv*.42+h/2,z+oz,0,ry+(rnd()-.5)*.05,0,.22,h/.3,.6]);bcol.push(new THREE.Color(BK[Math.floor(rnd()*BK.length)]));}}
+  for(const e of[-1,1])box(G,.04,1.42,.45,shelf,x+Math.cos(ry)*len/2*e,.71,z-Math.sin(ry)*len/2*e,{r:[0,ry,0]});};
  for(const z of[-5.5,-2.5,.5,3.5])mkShelf(-9.4,z,Math.PI/2,2.8);
  for(const z of[-5.6,-2.4])for(const x of[7.2])mkShelf(x,z,0,4.4);
  inst(G,bx(1,.04,.45),shelf,shelves.map(s=>[s[0],s[1],s[2],0,s[4],0,s[4]===0?4.4:2.8,1,1]));
- inst(G,bx(.3,.3,.4),boxM,boxes);
+ inst(G,bx(.3,.3,.4),boxM,boxes,{colors:bcol});
  for(const z of[-5.5,-2.5,.5,3.5])COL.push({x0:-9.8,x1:-9,z0:z-1.4,z1:z+1.4});COL.push({x0:5,x1:9.4,z0:-5.9,z1:-5.3},{x0:5,x1:9.4,z0:-2.7,z1:-2.1});
  // mesas de leitura com candeeiros verdes
- const tw=new THREE.MeshStandardMaterial({map:woodTex('#6b4428','#2a170a',[1,1],4),roughness:.35});
- const lamps=[];for(const [tx,tz] of[[-5,-1.5],[-5,2.5]]){box(G,3.6,.06,1.3,tw,tx,.78,tz);for(const a of[-1.6,1.6])for(const b of[-.5,.5])mesh(G,cy(.03,.03,.76,8),tw,tx+a,.38,tz+b);
-  for(const a of[-1,1]){const l=new THREE.Group();l.position.set(tx+a,.81,tz);G.add(l);mesh(l,cy(.07,.08,.02,16),BRASS,0,0,0);mesh(l,cy(.012,.012,.3,8),BRASS,0,.15,0);
-   mesh(l,new THREE.CylinderGeometry(.06,.14,.12,20,1,true),new THREE.MeshStandardMaterial({color:'#1f5a3a',roughness:.25,metalness:.1,side:THREE.DoubleSide,emissive:'#0a2a18',emissiveIntensity:.4}),0,.32,0,{r:[0,0,0]});
-   mesh(l,sp(.035,10,8),new THREE.MeshStandardMaterial({emissive:'#ffd9a0',emissiveIntensity:3,color:'#fff'}),0,.29,0,{cast:false});lamps.push([tx+a,1.05,tz]);}
-  for(const s of[-1,1])for(const k of[-1,0,1]){chair(G,tx+k*1.1,tz+s*.95,s>0?Math.PI:0,M('#4a3020',.6,0));}
-  COL.push({x0:tx-1.9,x1:tx+1.9,z0:tz-.7,z1:tz+.7});}
- for(const p of lamps.slice(0,2)){const pl=new THREE.PointLight('#ffcf8a',6,5,2);pl.position.set(p[0],p[1],p[2]);G.add(pl);}
+ const tw=new THREE.MeshStandardMaterial({map:woodTex('#4a2e1e','#2a170a',[1,1],4),roughness:.35});const navy=new THREE.MeshStandardMaterial({color:'#0c111b',roughness:.75,envMapIntensity:.25}),LEG=M('#1a1410',.5,0);
+ const arm=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;G.add(g);box(g,.62,.14,.58,navy,0,.46,0);box(g,.62,.62,.12,navy,0,.82,-.25,{r:[-.1,0,0]});for(const k of[-1,1])box(g,.09,.26,.52,navy,k*.3,.62,0);
+  for(const[a2,b2]of[[-.25,-.22],[.25,-.22],[-.25,.22],[.25,.22]])mesh(g,cy(.018,.012,.4,6),LEG,a2,.2,b2,{cast:false});};
+ for(const [tx,tz] of[[-5,-2.2],[-5,2.8],[1.4,2.6]]){mesh(G,cy(.8,.8,.05,32),tw,tx,.75,tz);mesh(G,cy(.06,.09,.72,10),LEG,tx,.37,tz);mesh(G,cy(.35,.35,.04,20),LEG,tx,.02,tz);
+  for(let k=0;k<4;k++){const a2=k/4*TAU+.4;arm(tx+Math.sin(a2)*1.15,tz+Math.cos(a2)*1.15,a2+Math.PI);}
+  for(let k=0;k<3;k++)box(G,.24,.05+k*.01,.32,M(BK[k*2],.8,0),tx-.2+k*.1,.8+k*.05,tz+.1,{r:[0,k*.3,0],cast:false});
+  COL.push({x:tx,z:tz,r:1.55});const pl=new THREE.PointLight('#ffe2b0',4,5,2);pl.position.set(tx,2.6,tz);G.add(pl);}
+ // sofá bege e mesa baixa
+ {const sf=new THREE.Group();sf.position.set(5,0,3.6);G.add(sf);const beige=M('#b39c76',.95,0);box(sf,2.4,.42,.85,beige,0,.3,0);box(sf,2.4,.5,.2,beige,0,.7,.33);for(const k of[-1,1])box(sf,.18,.62,.85,beige,k*1.2,.38,0);
+  box(G,1.6,.05,.6,tw,5,.42,2.3);for(const a2 of[-.7,.7])for(const b2 of[-.25,.25])mesh(G,cy(.02,.02,.4,6),LEG,5+a2,.2,2.3+b2,{cast:false});COL.push({x0:3.7,x1:6.3,z0:2,z1:4.1});}
  // candeeiros de teto
- for(const x of[-5,0,5])for(const z of[-3,3]){mesh(G,cy(.01,.01,1,6),BLACK,x,Hh-.5,z,{cast:false});mesh(G,new THREE.SphereGeometry(.28,24,12,0,TAU,0,Math.PI/2),M('#e8e4da',.4,0,{emissive:'#ffe8c0',emissiveIntensity:.6,side:THREE.DoubleSide}),x,Hh-1,z,{r:[Math.PI,0,0],cast:false});}
+ 
  const pl2=new THREE.PointLight('#ffe8c8',10,14,2);pl2.position.set(0,Hh-1.2,0);G.add(pl2);
  // vitrina com o rascunho de Cassin (recriação)
  const vit=new THREE.Group();vit.position.set(0,0,-1.5);G.add(vit);const vwood=M('#2c241e',.45,0);
@@ -1099,7 +1106,7 @@ SC.ny=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  // porta e placas
  box(G,1.8,2.6,.1,M('#5a3a22',.5,0),-6,1.3,D/2-.05);
  const pages=[[11,-7.8,1.3,-4],[12,-5,1.3,.5],[13,8.6,1.3,-4],[14,2.8,1.3,-5.5],[15,-3,1.3,5.8],[16,6.5,1.3,5.2],[17,-8.6,1.3,6.5],[18,8.2,1.3,.4],[19,0,1.5,-.35],[20,-2.8,1.3,-6.8]];
- return {G,env,fog,sun,floor,surface:'wood',bound:[-9.6,9.6,-7.6,7.6],camb:[-9.7,9.7,-7.7,7.7],roof:Hh-.25,spawn:[0,6.4,Math.PI],pages,upd:()=>{}};
+ return {G,env,fog,sun,floor,surface:'carpet',bound:[-9.6,9.6,-7.6,7.6],camb:[-9.7,9.7,-7.7,7.7],roof:Hh-.25,spawn:[0,6.4,Math.PI],pages,upd:()=>{}};
 };
 
 /* ---------------- GENEBRA · SALA DOS DIREITOS HUMANOS ---------------- */
