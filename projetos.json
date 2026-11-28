@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-28T21:02:47+00:00",
+  "gerado": "2026-11-28T21:39:15+00:00",
   "pastas": [
     {
       "pasta": "Clube_Europeu_UE",
@@ -369,6 +369,30 @@
       "principal": "Viagem_UE_3D/index.html",
       "paginas": [
         "Viagem_UE_3D/index.html"
+      ]
+    },
+    {
+      "pasta": "Viagem_da_Declaracao",
+      "ficheiros": [
+        {
+          "nome": "guia-viagem-da-declaracao.pdf",
+          "caminho": "Viagem_da_Declaracao/guia-viagem-da-declaracao.pdf",
+          "tamanho": 1382554
+        },
+        {
+          "nome": "index.html",
+          "caminho": "Viagem_da_Declaracao/index.html",
+          "tamanho": 151670
+        },
+        {
+          "nome": "three.min.js",
+          "caminho": "Viagem_da_Declaracao/three.min.js",
+          "tamanho": 603445
+        }
+      ],
+      "principal": "Viagem_da_Declaracao/index.html",
+      "paginas": [
+        "Viagem_da_Declaracao/index.html"
       ]
     },
     {
