@@ -775,7 +775,8 @@ function latticeTex(kind){const S=512;return T(canv(S,S,(g,w,h)=>{g.clearRect(0,
  // vigas sólidas e largas (legíveis à distância), com aberturas triangulares em ziguezague no interior, como as vigas em treliça de ferro pudelado
  const bars=[];const bar=(x1,y1,x2,y2,wd)=>bars.push([x1,y1,x2,y2,wd]);
  if(kind==='arc'){bar(0,18,w,18,36);bar(0,h-18,w,h-18,36);for(let i=0;i<=4;i++)bar(i*w/4,0,i*w/4,h,22);}
- else{bar(0,18,w,18,36);bar(0,h-18,w,h-18,36);bar(18,0,18,h,36);bar(w-18,0,w-18,h,36);bar(28,28,w-28,h-28,30);bar(w-28,28,28,h-28,30);bar(w/2,30,w/2,h-30,12);}
+ else{bar(0,18,w,18,36);bar(0,h-18,w,h-18,36);bar(18,0,18,h,36);bar(w-18,0,w-18,h,36);bar(28,28,w-28,h-28,30);bar(w-28,28,28,h-28,30);bar(w/2,30,w/2,h-30,12);
+  if(kind==='dense'){bar(0,h/2,w,h/2,16);for(const[a,b]of[[0,0],[w/2,0],[0,h/2],[w/2,h/2]]){bar(a+10,b+10,a+w/2-10,b+h/2-10,12);bar(a+w/2-10,b+10,a+10,b+h/2-10,12);}}}
  g.strokeStyle='#fff';for(const[x1,y1,x2,y2,wd]of bars){g.lineWidth=wd;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
  if(kind==='arc'){g.lineWidth=16;for(let i=0;i<4;i++){g.beginPath();g.arc(w/8+i*w/4,h*.88,w/8-12,Math.PI,0);g.stroke();}g.lineWidth=7;for(let i=0;i<4;i++){g.beginPath();g.arc(w/8+i*w/4,h*.88,w/8-34,Math.PI,0);g.stroke();}}
  g.globalCompositeOperation='destination-out';g.fillStyle='#000';
@@ -789,10 +790,10 @@ function ribbon(segs,A,B,cellsAcross){const pos=[],uv=[],idx=[];let v=0;let prev
   pos.push(...a,...b);uv.push(0,v,cellsAcross,v);if(i){const k=(i-1)*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();return geo;}
 function eiffel(par,X,Y,Z){const g=new THREE.Group();g.position.set(X,Y,Z);par.add(g);
- const col='#5f4c3c';const lt=latticeTex(),la=latticeTex('arc');
- const LM=new THREE.MeshStandardMaterial({color:col,roughness:.72,metalness:.35,map:null,alphaMap:lt,alphaTest:.35,transparent:false,side:THREE.DoubleSide,envMapIntensity:.7});LM.alphaToCoverage=true;
+ const col='#2a1f18';const lt=latticeTex('dense'),la=latticeTex('arc');
+ const LM=new THREE.MeshStandardMaterial({color:col,roughness:.78,metalness:.2,map:null,alphaMap:lt,alphaTest:.35,transparent:false,side:THREE.DoubleSide,envMapIntensity:.4});LM.alphaToCoverage=true;
  const LA=LM.clone();LA.alphaMap=la;LA.alphaToCoverage=true;
- const SOL=new THREE.MeshStandardMaterial({color:'#4d3d31',roughness:.65,metalness:.4,envMapIntensity:.7});
+ const SOL=new THREE.MeshStandardMaterial({color:'#261c15',roughness:.7,metalness:.25,envMapIntensity:.4});
  const legC=y=>50*Math.exp(-.01049*y),legH=y=>12.5*Math.exp(-.00791*y);
  const Y1=57.6,Y2=115.7,Y3=276.1,TOP=300;
  const hs=y=>y<=Y3?19.8*Math.exp(-.00472*(y-Y2)):9.3*Math.exp(-.052*(y-Y3))+.6;
@@ -800,25 +801,33 @@ function eiffel(par,X,Y,Z){const g=new THREE.Group();g.position.set(X,Y,Z);par.a
  // quatro pernas
  for(const sx of[-1,1])for(const sz of[-1,1]){
   const cor=(k,y)=>{const c=legC(y),h=legH(y);const o=[[-1,-1],[1,-1],[1,1],[-1,1]][k];return [sx*c+o[0]*h,y,sz*c+o[1]*h];};
-  for(let k=0;k<4;k++){g.add(new THREE.Mesh(ribbon(30,t=>cor(k,t*Y2),t=>cor((k+1)%4,t*Y2),2),LM));
+  for(let k=0;k<4;k++){g.add(new THREE.Mesh(ribbon(30,t=>cor(k,t*Y2),t=>cor((k+1)%4,t*Y2),3),LM));
    for(let i=0;i<10;i++){const a=cor(k,i/10*Y2),b=cor(k,(i+1)/10*Y2);rails.push([...a,...b,.75]);}}
-  const base=new THREE.Mesh(bx(27,3.2,27),M('#9a8f7c',.92,0));base.position.set(sx*legC(0),.2,sz*legC(0));base.receiveShadow=true;g.add(base);}
+  const base=new THREE.Mesh(bx(27,1.4,27),M('#7d776c',.92,0));base.position.set(sx*legC(0),-.3,sz*legC(0));base.receiveShadow=true;g.add(base);}
  // fuste acima do 2.º andar
  for(let k=0;k<4;k++){const o=[[-1,-1],[1,-1],[1,1],[-1,1]];const cor=(kk,y)=>{const h=hs(y);return [o[kk][0]*h,y,o[kk][1]*h];};
   g.add(new THREE.Mesh(ribbon(44,t=>cor(k,Y2+t*(TOP-Y2)),t=>cor((k+1)%4,Y2+t*(TOP-Y2)),3),LM));
   for(let i=0;i<16;i++){const a=cor(k,Y2+i/16*(TOP-Y2)),b=cor(k,Y2+(i+1)/16*(TOP-Y2));rails.push([...a,...b,.55]);}}
  // os grandes arcos decorativos entre as pernas
  for(let f=0;f<4;f++){const P=(u,y)=>{const d=legC(y)+legH(y)*.6;return f===0?[u,y,d]:f===1?[u,y,-d]:f===2?[d,y,u]:[-d,y,u];};
-  const arc=(t,r)=>{const a=Math.PI*t;return [-Math.cos(a)*(31+r),12+Math.sin(a)*(27+r)];};
-  g.add(new THREE.Mesh(ribbon(30,t=>{const [u,y]=arc(t,0);return P(u,y);},t=>{const [u,y]=arc(t,3.2);return P(u,y);},1),LM));
-  for(let i=0;i<30;i++){const [u1,y1]=arc(i/30,0),[u2,y2]=arc((i+1)/30,0);rails.push([...P(u1,y1),...P(u2,y2),.5]);}}
+  const arc=(t,r)=>{const a=Math.PI*t;return [-Math.cos(a)*(34-r),9+Math.sin(a)*(Y1-12.5-9-r)];};
+  g.add(new THREE.Mesh(ribbon(40,t=>{const [u,y]=arc(t,0);return P(u,y);},t=>{const [u,y]=arc(t,4.5);return P(u,y);},1),LA));
+  for(const r of[0,4.5])for(let i=0;i<40;i++){const [u1,y1]=arc(i/40,r),[u2,y2]=arc((i+1)/40,r);rails.push([...P(u1,y1),...P(u2,y2),r?.45:.7]);}
+  for(let i=1;i<10;i++){const [u,y]=arc(i/10,4.5);if(Math.abs(u)<4)continue;const yt=Y1-12.5;rails.push([...P(u,y),...P(u,yt),.3]);}}
  // cintas dos andares (com arcadas) e pisos
- const band=(y0,y1,half,mat)=>{const o=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let k=0;k<4;k++){const a=o[k],b=o[(k+1)%4];
-   g.add(new THREE.Mesh(ribbon(1,t=>[a[0]*half,y0+t*(y1-y0),a[1]*half],t=>[b[0]*half,y0+t*(y1-y0),b[1]*half],Math.round(2*half/(y1-y0))),mat));}
+ const FR=new THREE.MeshStandardMaterial({color:'#33261d',roughness:.75,metalness:.2,envMapIntensity:.4});
+ const band=(y0,y1,half,mat,fh)=>{const o=[[-1,-1],[1,-1],[1,1],[-1,1]];const yf=y1-fh;for(let k=0;k<4;k++){const a=o[k],b=o[(k+1)%4];
+   g.add(new THREE.Mesh(ribbon(1,t=>[a[0]*half,y0+t*(yf-y0),a[1]*half],t=>[b[0]*half,y0+t*(yf-y0),b[1]*half],Math.max(2,Math.round(2*half/(yf-y0)))),mat));}
+  // friso maciço (onde estão os painéis com nomes de cientistas) e galeria por cima
+  for(const s of[-1,1]){box(g,half*2+1.4,fh,.7,FR,0,yf+fh/2,s*(half+.35),{cast:false});box(g,.7,fh,half*2+1.4,FR,s*(half+.35),yf+fh/2,0,{cast:false});
+   box(g,half*2+2.2,.5,1.1,SOL,0,y1,s*(half+.6),{cast:false});box(g,1.1,.5,half*2+2.2,SOL,s*(half+.6),y1,0,{cast:false});
+   box(g,half*2+1.6,.5,1,SOL,0,yf,s*(half+.5),{cast:false});box(g,1,.5,half*2+1.6,SOL,s*(half+.5),yf,0,{cast:false});}
+  const rb=[];const n=Math.round(half/1.6);for(let k=0;k<4;k++)for(let i=0;i<=2*n;i++){const u=-half+i*half/n;const d=half+.75;const p=k===0?[u,d]:k===1?[u,-d]:k===2?[d,u]:[-d,u];rb.push([p[0],yf+fh/2,p[1]]);}
+  inst(g,bx(.35,fh-.6,.35),SOL,rb,{cast:false});
   const fl=new THREE.Mesh(bx(half*2-1,.8,half*2-1),SOL);fl.position.y=y1;g.add(fl);
-  const pr=[];for(let k=0;k<4;k++)for(let i=0;i<=Math.round(half);i++){const u=-half+i*2*half/Math.round(half);const p=k===0?[u,0,half]:k===1?[u,0,-half]:k===2?[half,0,u]:[-half,0,u];pr.push([p[0],y1+1.1,p[2]]);}
-  inst(g,bx(.18,1.4,.18),SOL,pr,{cast:false});for(const s of[-1,1]){box(g,half*2,.2,.2,SOL,0,y1+1.8,s*half,{cast:false});box(g,.2,.2,half*2,SOL,s*half,y1+1.8,0,{cast:false});}};
- band(Y1-9,Y1,35.4,LA);band(Y2-5,Y2,20.6,LA);
+  const gh=half+1.2;const pr=[];const m=Math.round(gh);for(let k=0;k<4;k++)for(let i=0;i<=m;i++){const u=-gh+i*2*gh/m;const p=k===0?[u,gh]:k===1?[u,-gh]:k===2?[gh,u]:[-gh,u];pr.push([p[0],y1+1.3,p[1]]);}
+  inst(g,bx(.2,2.2,.2),SOL,pr,{cast:false});for(const s of[-1,1]){box(g,gh*2,.25,.25,SOL,0,y1+2.4,s*gh,{cast:false});box(g,.25,.25,gh*2,SOL,s*gh,y1+2.4,0,{cast:false});box(g,gh*2,.15,.15,SOL,0,y1+.9,s*gh,{cast:false});box(g,.15,.15,gh*2,SOL,s*gh,y1+.9,0,{cast:false});}};
+ band(Y1-12.5,Y1,35.4,LA,4.2);band(Y2-8,Y2,20.6,LA,3.2);
  // 3.º andar, campanário e antena
  box(g,18,4.5,18,new THREE.MeshStandardMaterial({color:'#3e342d',roughness:.4,metalness:.5}),0,Y3+2.25,0,{cast:false});box(g,19,.7,19,SOL,0,Y3+.3,0,{cast:false});box(g,19,.5,19,SOL,0,Y3+4.7,0,{cast:false});
  mesh(g,cy(2.2,3.4,6,8),SOL,0,TOP+3,0,{cast:false});mesh(g,cy(1.4,1.6,5,8),M('#cfc8bb',.5,.3),0,TOP+8,0,{cast:false});mesh(g,cy(.35,.6,7,6),SOL,0,TOP+14,0,{cast:false});
