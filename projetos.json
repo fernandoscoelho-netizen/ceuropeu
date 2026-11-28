@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-28T18:31:05+00:00",
+  "gerado": "2026-11-28T18:31:23+00:00",
   "pastas": [
     {
       "pasta": "Clube_Europeu_UE",
@@ -196,7 +196,17 @@
     },
     {
       "pasta": "MissaoHumanidade",
-      "ficheiros": []
+      "ficheiros": [
+        {
+          "nome": "jogo1/index.html",
+          "caminho": "MissaoHumanidade/jogo1/index.html",
+          "tamanho": 106076
+        }
+      ],
+      "principal": "MissaoHumanidade/jogo1/index.html",
+      "paginas": [
+        "MissaoHumanidade/jogo1/index.html"
+      ]
     },
     {
       "pasta": "Missao_Europa",
