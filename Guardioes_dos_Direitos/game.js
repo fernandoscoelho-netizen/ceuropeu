@@ -180,7 +180,7 @@ function objective(){
  if(!S.ch.praca)return 'Ajuda o Kiri a encontrar os pais: fala com ele, junto ao posto da Amara.';
  if(!has(2))return 'Procura a página escondida junto às bandeiras.';
  if(!S.q.biblio)return 'Entra na Biblioteca, à direita da praça, e fala com a Leonor.';
- if(!S.ch.biblio)return 'Fala com o retrato de Hansa Mehta, na parede ao lado da entrada da biblioteca.';
+ if(!S.ch.biblio)return 'Fala com o retrato de Hansa Mehta: entra na biblioteca e olha para a parede da esquerda, logo a seguir à porta. Tem um «!» por cima.';
  if(!has(19))return 'Procura a página que gira com o mundo, na biblioteca.';
  if(!S.q.jardins)return 'Vai aos Jardins, à esquerda da praça, e fala com o Tomás.';
  if(S.q.jardins===1)return 'Encontra a Rosa. Ao cair da noite, ela vai à biblioteca devolver livros.';
@@ -192,7 +192,7 @@ function objective(){
  if(!S.q.assembleia)return 'Entra na Sala da Assembleia, ao fundo da praça, e fala com o Abebe.';
  if(!S.ch.assembleia){const f=['ingrid','kofi','lucia'].filter(k=>!S.conv[k]);return f.length?'Convence os delegados indecisos: '+f.map(k=>NB[k].def.n).join(', ')+'. A Lucía saiu para tomar um chá.':'Volta a falar com o Abebe para a votação.'}
  if(!has(30))return 'Procura a página no vitral da Assembleia.';
- if(!S.codeOk)return 'Abre a porta da Sala da Declaração, à esquerda do palco, com o código de 3 algarismos.';
+ if(!S.codeOk)return 'Abre a porta da Sala da Declaração, na parede da esquerda da Assembleia (tem um «!» por cima), com o código de 3 algarismos.';
  return 'Missão cumprida! Podes passear pela sede à noite.'}
 function hints(){const act=ZORDER.filter(z=>S.clue[z]&&!has(ZONES[z].page));
  let h=`<h2>Pistas do Artigo 1</h2><p class="clue">${esc(objective())}</p>`;
@@ -268,8 +268,8 @@ function talkNPC(id){const n=NB[id];meet(id);const q=S.q;
    say([{w:'lani',t:'Kiri! Estávamos tão preocupados contigo!'},{w:'amara',t:'Aqui tens o teu cartão de visitante, Kiri, com o teu nome escrito.'},{w:'amara',t:'Toda a gente tem o direito de ser reconhecida como pessoa, em qualquer lugar. É o artigo 6!'}],()=>{gain(6);S.ch.praca=true;save();zoneDone('praca')})}));
   return say([{w:'kiri',t:'Olha o meu cartão! Diz «Kiri Tane». Sou uma pessoa oficial!'}])}
  if(id==='lani'||id==='sione'){if(S.ch.praca)return say([{w:id,t:'Muito obrigado por nos ajudares a encontrar o Kiri.'}]);return say([{w:id,t:STORY[id][0]}])}
- if(id==='leonor'){if(!q.biblio){say([{w:'leonor',t:'Bem-vindo à biblioteca. Sou a Leonor. Fala baixinho, que os livros estão a descansar.'},{w:'leonor',t:'Tenho um problema: encontrei um rascunho antigo do artigo 1, mas tem um erro. E o retrato da Hansa Mehta, ali na parede ao lado da entrada, não pára de suspirar!'},{w:'art1',t:'É sobre mim! Sinto que me falta qualquer coisa...'},{w:'leonor',t:'E uma leitora jura que viu uma página a girar com o mundo, aqui na biblioteca.'}],()=>{q.biblio=1;S.clue.biblio=true;save();updatePages()});return}
-  if(!S.ch.biblio)return say([{w:'leonor',t:'Fala com o retrato da Hansa Mehta. Ela sabe o que está errado no rascunho.'}]);return say([{w:'leonor',t:'O Artigo 1 já está inteiro outra vez. Que bonito!'}])}
+ if(id==='leonor'){if(!q.biblio){say([{w:'leonor',t:'Bem-vindo à biblioteca. Sou a Leonor. Fala baixinho, que os livros estão a descansar.'},{w:'leonor',t:'Tenho um problema: encontrei um rascunho antigo do artigo 1, mas tem um erro. E o retrato da Hansa Mehta, ali na parede da esquerda, ao lado da porta, não para de suspirar!'},{w:'art1',t:'É sobre mim! Sinto que me falta qualquer coisa...'},{w:'leonor',t:'E uma leitora jura que viu uma página a girar com o mundo, aqui na biblioteca.'}],()=>{q.biblio=1;S.clue.biblio=true;save();updatePages()});return}
+  if(!S.ch.biblio)return say([{w:'leonor',t:'Fala com o retrato da Hansa Mehta, na parede da esquerda, mesmo ao pé da porta por onde entraste. Ela sabe o que está errado no rascunho.'}]);return say([{w:'leonor',t:'O Artigo 1 já está inteiro outra vez. Que bonito!'}])}
  if(id==='rosa'){if(q.jardins===1)return say([{w:'rosa',t:'O Tomás mandou-te? Que querido.'},{w:'rosa',t:'Amanhã vou falar com a direção. Ajudas-me a ligar cada situação ao direito certo? Assim levo uma lista bem feita.'}],()=>matchChallenge(()=>{album('uralova');say([{w:'rosa',t:'Perfeito! Amanhã levo isto à direção.'},{w:'dr:uralova',t:'Em 1948, defendi que mulheres e homens recebessem salário igual por trabalho igual. Ficou escrito no artigo 23.'},{w:'rosa',t:'Vai dizer ao Tomás que já tenho a lista!'}],()=>{q.jardins=2;save()})}));
   return say([{w:'rosa',t:q.jardins>=2?'Já tenho a minha lista. Obrigada, Guardião!':'Gosto de trabalhar nos jardins. Ao fim do dia venho sempre devolver os livros que levo.'}])}
  if(id==='tomas'){if(!q.jardins){say([{w:'tomas',t:'Atchim! Desculpa, é o pólen. Sou o Tomás, jardineiro.'},{w:'tomas',t:'A Rosa e eu fazemos o mesmo trabalho há os mesmos anos. Mas ela ganha menos do que eu. Não está certo.'},{w:'tomas',t:'Ela quer falar com a direção e precisa de saber que direitos tem. Ao cair da noite, a Rosa vai sempre à biblioteca devolver livros. Vai ter com ela!'},{w:'tomas',t:'Ah, e se andas à procura de números, conta os girassóis que guardam a homenagem a Eleanor Roosevelt.'},{w:'art1',t:'E sinto uma página aqui perto: comida na mesa, um teto e cuidados quando estamos doentes...'}],()=>{q.jardins=1;S.clue.jardins=true;save();updatePages()});return}
@@ -313,7 +313,7 @@ function interact(it){if(!it)return;if(it.k==='npc'){const n=it.n;n.c.react={k:n
 function takeSeed(i){if(S.seedTaken.includes(i))return;S.seedTaken.push(i);S.seeds++;sfx('seed');DYN.seeds[i].visible=false;burst(DYN.seeds[i].position.clone(),0xb8ff90);toast('<span class="n">🌱</span><span>Encontraste uma semente!<br><small>Usa-a para pedir uma pista ao Artigo 1</small></span>');hud();save()}
 const BUB=[];function bubble(n,t){const d=document.createElement('div');d.className='pill';d.style.cssText='position:fixed;z-index:3;pointer-events:none;transform:translate(-50%,-100%);max-width:260px;font-weight:700;font-size:14px;padding:6px 12px';d.textContent=t;document.body.appendChild(d);BUB.push({d,n,t:3.2})}
 let NEAR=null;
-function nearest(){let best=null,bd=1e9;for(const it of interList()){if(it.hidden)continue;const d=Math.hypot(it.x-P.x,it.y-P.y);if(d>=95)continue;let s=d;if(it.k==='npc'){if(it.n.follow)s+=200;else if(it.n.extra)s+=40;else if(hasClue(it.n))s-=60}else if(it.k==='page')s-=30;if(s<bd){bd=s;best=it}}return best}
+function nearest(){let best=null,bd=1e9;for(const it of interList()){if(it.hidden)continue;const d=Math.hypot(it.x-P.x,it.y-P.y);if(d>=95)continue;let s=d;if(it.k==='npc'){if(it.n.follow)s+=200;else if(it.n.extra)s+=40;else if(hasClue(it.n))s-=60}else if(it.k==='page')s-=30;else if(it.k==='spot'&&SMK&&SMK.id===it.s.id)s-=60;if(s<bd){bd=s;best=it}}return best}
 
 // ---------- entrada e câmara ----------
 const CAMS={yaw:0,pitch:.82,dist:14,tgt:new THREE.Vector3(),auto:true};
@@ -355,7 +355,10 @@ function updateCam(dt){const t=CAMS.tgt;if(CAMS.auto&&!GAME)CAMS.yaw+=dt*.06;
 let GAME=false,MODE='hq',NV=0;const _f=new THREE.Vector3();
 function moveToward(o,tx,ty,sp,dt,coll){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<3)return 0;const st=Math.min(d,sp*dt);const nx=o.x+dx/d*st,ny=o.y+dy/d*st;
  if(!coll||walkable(nx,ny)){o.x=nx;o.y=ny}else if(walkable(nx,o.y))o.x=nx;else if(walkable(o.x,ny))o.y=ny;else return -1;o.face=Math.atan2(dx,dy);return st/dt}
-function updateHQ(dt){if(GAME&&!DLG.open&&$('#modal').hidden){let ix=0,iy=0;if(KEYS.arrowup||KEYS.w)iy+=1;if(KEYS.arrowdown||KEYS.s)iy-=1;if(KEYS.arrowleft||KEYS.a)ix-=1;if(KEYS.arrowright||KEYS.d)ix+=1;
+let SMK=null;function spotMarker(){if(!SMK){SMK=makeRing();scene.add(SMK.m);scene.add(SMK.mk);SMK.id=null}
+ let s=null;if(GAME&&MODE==='hq'){if(S.q.biblio&&!S.ch.biblio)s=['hansa',1728,2.75];else if(S.done.assembleia&&!S.codeOk)s=['porta',908,4.0]}
+ SMK.id=s?s[0]:null;SMK.m.visible=SMK.mk.visible=!!s;if(!s)return;const sp=SPOTS.find(o=>o.id===s[0]);const k=1+Math.sin(T*4)*.12;SMK.m.position.set(wx(sp.x),.04,wz(sp.y));SMK.m.scale.set(k,k,k);SMK.mk.position.set(wx(s[1]),s[2]+Math.sin(T*3)*.08,wz(sp.y))}
+function updateHQ(dt){spotMarker();if(GAME&&!DLG.open&&$('#modal').hidden){let ix=0,iy=0;if(KEYS.arrowup||KEYS.w)iy+=1;if(KEYS.arrowdown||KEYS.s)iy-=1;if(KEYS.arrowleft||KEYS.a)ix-=1;if(KEYS.arrowright||KEYS.d)ix+=1;
   let sp=0;if(ix||iy){P.tx=null;P.pend=null;const y=CAMS.yaw,fx=-Math.sin(y),fz=-Math.cos(y),rx=Math.cos(y),rz=-Math.sin(y);let vx=fx*iy+rx*ix,vz=fz*iy+rz*ix;const l=Math.hypot(vx,vz);vx/=l;vz/=l;sp=moveToward(P,P.x+vx*40,P.y+vz*40,190,dt,true);if(sp<0)sp=0}
   else if(P.tx!==null){const lim=P.pend?70:0;const d=Math.hypot(P.tx-P.x,P.ty-P.y);if(d<=Math.max(lim,4)){P.tx=null;if(P.pend){const p=P.pend;P.pend=null;interact(p)}}else{sp=moveToward(P,P.tx,P.ty,190,dt,true);if(sp<0){P.tx=null;sp=0}}}
   P.sp=sp/190;if(sp>0){const l=P.trail[P.trail.length-1];if(!l||Math.hypot(l[0]-P.x,l[1]-P.y)>14){P.trail.push([P.x,P.y]);if(P.trail.length>40)P.trail.shift()}}}
