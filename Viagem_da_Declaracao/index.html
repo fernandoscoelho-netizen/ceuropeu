@@ -1105,15 +1105,22 @@ SC.ny=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
 /* ---------------- GENEBRA · SALA DOS DIREITOS HUMANOS ---------------- */
 SC.gen=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  const env=envFrom('#6b5aa8','#e8b46a','#3a3650',[[0,20,0,40,40,'#ffd9b0',2.5],[20,5,0,10,10,'#a0c0ff',2]]);
- const fog=new THREE.Fog('#2a2840',40,120);
+ const fog=new THREE.Fog('#d8d2c6',60,160);
  const RAD=17,CZ=-2,HH=8.5;
  const sun=sunLight(G,'#fff0e0',1.6,new V3(6,30,10),20,new V3(0,0,-2));
  G.add(new THREE.HemisphereLight('#f0d8c0','#3a3448',.6));
- const carpet=new THREE.MeshStandardMaterial({map:noiseTex('#3d4f78',.1,[10,10],40000),roughness:1,bumpMap:FB,bumpScale:.005});
+ const carpet=new THREE.MeshStandardMaterial({map:noiseTex('#b5ac9d',.06,[10,10],40000),roughness:1,bumpMap:FB,bumpScale:.005});
  const floor=new THREE.Mesh(new THREE.CircleGeometry(RAD,64),carpet);floor.rotation.x=-Math.PI/2;floor.position.z=CZ;floor.receiveShadow=true;floor.userData.floor=1;G.add(floor);
  // parede circular em madeira clara
- const wpan=new THREE.MeshStandardMaterial({map:woodTex('#c9a77c','#8a6a44',[8,1],12),roughness:.55,side:THREE.BackSide});
+ const wpan=new THREE.MeshStandardMaterial({map:woodTex('#dcc29a','#c7a87e',[8,1],12),roughness:.6,side:THREE.BackSide});
  const wl=mesh(G,new THREE.CylinderGeometry(RAD,RAD,HH,64,1,true),wpan,0,HH/2,CZ,{cast:false});
+ // por baixo da cúpula: anel de luz branca, galeria envidraçada e cinta branca (como na sala real)
+ const ring=(y0,y1,r,mat)=>mesh(G,new THREE.CylinderGeometry(r,r,y1-y0,96,1,true),mat,0,(y0+y1)/2,CZ,{cast:false,recv:false});
+ ring(HH-1.75,HH-1.45,RAD-.12,new THREE.MeshStandardMaterial({color:'#fff',emissive:'#fff6e6',emissiveIntensity:1.2,side:THREE.BackSide}));
+ ring(HH-1.45,HH-.5,RAD-.08,new THREE.MeshStandardMaterial({color:'#3a3f46',roughness:.1,metalness:.5,envMapIntensity:1.3,side:THREE.BackSide}));
+ ring(HH-.5,HH+.05,RAD-.14,new THREE.MeshStandardMaterial({color:'#f4f1ea',roughness:.6,side:THREE.BackSide}));
+ {const rg=new THREE.RingGeometry(RAD-1.1,RAD,96);rg.rotateX(Math.PI/2);mesh(G,rg,new THREE.MeshStandardMaterial({color:'#f4f1ea',roughness:.6,side:THREE.DoubleSide}),0,HH-1.75,CZ,{cast:false});
+  const rl=new THREE.RingGeometry(RAD-1.18,RAD-1.1,96);rl.rotateX(Math.PI/2);mesh(G,rl,new THREE.MeshStandardMaterial({color:'#fff',emissive:'#fff2dc',emissiveIntensity:1.5,side:THREE.DoubleSide}),0,HH-1.76,CZ,{cast:false,recv:false});}
  // cabines de interpretação (faixa de vidro nas laterais)
  const booth=new THREE.MeshStandardMaterial({color:'#1a2030',roughness:.1,metalness:.6,envMapIntensity:1.5});
  const LANG=['Árabe','Chinês','Espanhol','Francês','Inglês','Russo'];
@@ -1125,15 +1132,19 @@ SC.gen=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  // a cúpula de estalactites coloridas (inspirada na obra de Miquel Barceló)
  const dg=new THREE.SphereGeometry(RAD,96,32,0,TAU,0,Math.PI/2);const pa=dg.attributes.position;const cols=[];const tmp=new THREE.Color();
  const HUES=['#e94b3c','#f4a259','#f7d046','#5bc0be','#3a86ff','#8338ec','#ff006e','#2ec4b6','#ffbe0b','#fb5607','#06d6a0','#118ab2'];
- for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);const n=Math.sin(x*.9)*Math.cos(z*.8)+Math.sin(x*.31+z*.47)*1.2;pa.setY(i,y*.24-Math.max(0,n)*.5);
-  const hb=(Math.floor((Math.atan2(z,x)+Math.PI)*3)+Math.floor(Math.hypot(x,z)*.6))%HUES.length;tmp.set(HUES[hb]).lerp(new THREE.Color('#ffffff'),.12*Math.sin(n*3)+.1);cols.push(tmp.r,tmp.g,tmp.b);}
+ const WARM=['#f3d23c','#f2a33a','#e2492f','#7cc36a','#f6e27a','#e86a8a'],B1=new THREE.Color('#1f4fc4'),B2=new THREE.Color('#6eb6ea'),WH=new THREE.Color('#f7f9fb');
+ const domeCol=(x,z,c)=>{const n1=Math.sin(x*.35+z*.2)+Math.sin(z*.43-x*.17)+.6*Math.sin(x*.9+z*1.1),n2=Math.sin(x*.23-z*.31+1.3)+.5*Math.sin(x*1.3-z*.7)+.3*Math.sin(x*2.1+z*1.7);
+  if(n2>1.05){c.set(WARM[Math.floor((n1+3)*1.7)%WARM.length]);c.lerp(WH,.15+rnd()*.2);return c;}const t=(n1+2.6)/5.2+(rnd()-.5)*.25;
+  if(t<.6)c.copy(B1).lerp(B2,Math.max(0,t/.6));else c.copy(B2).lerp(WH,Math.min(1,(t-.6)/.45));return c;};
+ for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);const n=Math.sin(x*.9)*Math.cos(z*.8)+Math.sin(x*.31+z*.47)*1.2;pa.setY(i,y*.24-Math.max(0,n)*.35);
+  domeCol(x,z,tmp);cols.push(tmp.r,tmp.g,tmp.b);}
  dg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));dg.computeVertexNormals();
  const dome=new THREE.Mesh(dg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.05,side:THREE.BackSide,bumpMap:noiseTex('#888',.4,[8,8],60000),bumpScale:.05}));dome.position.set(0,HH,CZ);G.add(dome);
- const st=[],sc=[];for(let i=0;i<1400;i++){const r=Math.sqrt(rnd())*(RAD-.6),a=rnd()*TAU;const x=Math.cos(a)*r,z=Math.sin(a)*r;const yb=HH+Math.sqrt(Math.max(0,RAD*RAD-r*r))*.24-.25;const L=.4+rnd()*rnd()*2.4;
-  st.push([x,yb-L/2,CZ+z,Math.PI,0,0,.6+rnd()*.8,L,.6+rnd()*.8]);const hb=(Math.floor((a+Math.PI)*3)+Math.floor(r*.6))%HUES.length;sc.push(new THREE.Color(HUES[(hb+(rnd()<.2?1:0))%HUES.length]));}
- inst(G,new THREE.ConeGeometry(.12,1,7),new THREE.MeshStandardMaterial({roughness:.4,metalness:.05}),st,{colors:sc,cast:false});
+ const st=[],sc=[];for(let i=0;i<5200;i++){const r=Math.sqrt(rnd())*(RAD-.7),a=rnd()*TAU;const x=Math.cos(a)*r,z=Math.sin(a)*r;const yb=HH+Math.sqrt(Math.max(0,RAD*RAD-r*r))*.24-.3;const L=.15+rnd()*rnd()*1.1;
+  st.push([x,yb-L/2,CZ+z,Math.PI,0,0,.5+rnd()*.7,L,.5+rnd()*.7]);const c=domeCol(x,z,new THREE.Color());if(rnd()<.12)c.lerp(WH,.5);c.multiplyScalar(.8);sc.push(c);}
+ inst(G,new THREE.ConeGeometry(.1,1,6),new THREE.MeshStandardMaterial({roughness:.4,metalness:.05}),st,{colors:sc,cast:false});
  // luzes que pintam a sala com as cores da cúpula
- for(const [c,x,z] of[['#ff7a5a',-8,-6],['#5ab0ff',8,-6],['#ffd25a',0,6],['#b07aff',0,-12]]){const l=new THREE.PointLight(c,30,22,2);l.position.set(x,HH-1.5,z);G.add(l);}
+ for(const [c,x,z] of[['#fff1dc',-8,-6],['#fff1dc',8,-6],['#fff6e8',0,6],['#dfe9ff',0,-12]]){const l=new THREE.PointLight(c,17,24,2);l.position.set(x,HH-1.5,z);G.add(l);}
  // tribuna da presidência
  const dz=-14.2;const dais=new THREE.Group();dais.position.set(0,0,dz);G.add(dais);const dw=M('#8a6a4a',.4,0);
  box(dais,10,.5,2.4,M('#3a3040',.9,0),0,.25,0);box(dais,8,1.05,.7,dw,0,1.02,.5);
@@ -1144,12 +1155,13 @@ SC.gen=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  for(const s of[-1,1]){const sc2=new THREE.Group();sc2.position.set(s*7.6,3.6,-12.2);sc2.rotation.y=-s*.5;G.add(sc2);box(sc2,4.2,2.5,.12,BLACK,0,0,0);
   textPlane(sc2,4,2.3,(g,w,h)=>{g.fillStyle='#0f1a33';g.fillRect(0,0,w,h);g.fillStyle='#d9b36a';g.font='700 54px Georgia';g.fillText(s<0?'Artigo 25':'Artigo 26',40,90);g.fillStyle='#fff';g.font='600 38px Arial';wrap(g,s<0?ART[25][1]:ART[26][1],w-80).slice(0,5).forEach((l,i)=>g.fillText(l,40,160+i*48));},0,0,.07,0,1024,.9);}
  // hemiciclo de mesas com microfones
- const deskM=M('#d6c2a0',.45,0),seatM=M('#2a3a6a',.7,0);const desks=[],seats=[],mics=[];
+ const deskM=M('#dcbb8c',.45,0),seatM=M('#d9cdb5',.85,0);const desks=[],seats=[],mics=[];
  const HC=dz+.4;
  for(let row=0;row<5;row++){const r=5+row*2.1;for(let a=-1.15;a<=1.151;a+=.13){if(Math.abs(a)<.12||Math.abs(Math.abs(a)-.7)<.08)continue;const x=Math.sin(a)*r,z=HC+Math.cos(a)*r;
-   desks.push([x,.78,z,0,a,0]);seats.push([x+Math.sin(a)*.55,.47,z+Math.cos(a)*.55,0,a,0]);mics.push([x-Math.sin(a)*.05,1.0,z-Math.cos(a)*.05,-.4*Math.cos(0),a,0]);
+   desks.push([x,.78,z,0,a,0,.13*r+.04,1,1]);seats.push([x+Math.sin(a)*.55,.47,z+Math.cos(a)*.55,0,a,0]);mics.push([x-Math.sin(a)*.05,1.0,z-Math.cos(a)*.05,-.4*Math.cos(0),a,0]);
    if(row<5)COL.push({x:x+Math.sin(a)*.2,z:z+Math.cos(a)*.2,r:.42});}}
- inst(G,bx(.9,.06,.55),deskM,desks);inst(G,bx(.86,.72,.06),M('#a08a68',.6,0),desks.map(d=>[d[0]-Math.sin(d[4])*.24,.42,d[2]-Math.cos(d[4])*.24,0,d[4],0]));
+ inst(G,bx(1,.06,.6),deskM,desks);inst(G,bx(1,.72,.06),M('#cfae7e',.55,0),desks.map(d=>[d[0]-Math.sin(d[4])*.27,.42,d[2]-Math.cos(d[4])*.27,0,d[4],0,d[6],1,1]));
+ inst(G,bx(.07,.22,.45),deskM,seats.flatMap(s=>[-1,1].map(k=>[s[0]+Math.cos(s[4])*.27*k,.62,s[2]-Math.sin(s[4])*.27*k,0,s[4],0])),{cast:false});
  inst(G,bx(.5,.08,.48),seatM,seats);inst(G,bx(.5,.55,.07),seatM,seats.map(s=>[s[0]+Math.sin(s[4])*.22,.78,s[2]+Math.cos(s[4])*.22,0,s[4],0]));
  inst(G,cy(.008,.008,.32,6),BLACK,mics.map(m=>[m[0],m[1],m[2],-.6,m[4],0]),{cast:false});
  // cadeiras para as personagens sentadas
