@@ -21,7 +21,7 @@ window.retargetWorld=function(srcRoot,clip,srcRef,tgtRoot,tgtRef,fps=30){
  const pose=(mx,root,ref)=>{mx.stopAllAction();if(ref){const a=mx.clipAction(ref);a.play();mx.setTime(0);}root.updateMatrixWorld(true);};
  const sRest={},tRest={};
  // guarda as rotações locais de repouso do alvo para restaurar
- const tLocal0=tB.map(b=>b.quaternion.clone()),sLocal0=sB.map(b=>b.quaternion.clone());
+ const tLocal0=tB.map(b=>b.quaternion.clone()),sLocal0=sB.map(b=>b.quaternion.clone());const sPos0=sB.map(b=>b.position.clone()),tPos0=tB.map(b=>b.position.clone());
  pose(sm,srcRoot,srcRef);sB.forEach(b=>sRest[b.uuid]=worldQ(b));
  pose(tm,tgtRoot,tgtRef);tPose(tgtRoot,tB);tPose(srcRoot,sB);tB.forEach(b=>tRest[b.uuid]=worldQ(b));sB.forEach(b=>sRest[b.uuid]=worldQ(b));
  const tRestLocal=tB.map(b=>b.quaternion.clone());
@@ -39,7 +39,16 @@ window.retargetWorld=function(srcRoot,clip,srcRef,tgtRoot,tgtRef,fps=30){
    if(s){const ws=worldQ(s);D.copy(ws).multiply(tmp.copy(sRest[s.uuid]).invert());wt=D.clone().multiply(tRest[b.uuid]);}
    else{wt=parentW.clone().multiply(tRestLocal[i]);}
    tWorld[b.uuid]=wt;const local=parentW.clone().invert().multiply(wt);local.toArray(vals[i],f*4);}}
- sm.stopAllAction();sB.forEach((b,i)=>b.quaternion.copy(sLocal0[i]));tB.forEach((b,i)=>b.quaternion.copy(tLocal0[i]));
+ // sobe e desce a anca como na animação de origem (sem isto os pés flutuam na corrida)
+ const sH=sB.find(b=>key(b.name)==='Hips'),tH=tB.find(b=>key(b.name)==='Hips');let posTrack=null;
+ if(sH&&tH){const sr=srcRoot,tr=tgtRoot;act.enabled=false;sB.forEach((b,i)=>{b.quaternion.copy(sLocal0[i]);b.position.copy(sPos0[i]);});tB.forEach((b,i)=>b.quaternion.copy(tLocal0[i]));
+  const minY=(root,B)=>{root.updateMatrixWorld(true);let m=1e9;const v=new THREE.Vector3();B.forEach(b=>{b.getWorldPosition(v);m=Math.min(m,v.y);});return m;};const sMin=minY(sr,sB),tMin=minY(tr,tB);
+  const s0=new THREE.Vector3();sH.getWorldPosition(s0);const t0=new THREE.Vector3();tH.getWorldPosition(t0);
+  const sh=Math.max(1e-3,s0.y-sMin),th=Math.max(1e-3,t0.y-tMin);const pv=new Float32Array(n*3);const w=new THREE.Vector3();
+  act.enabled=true;for(let f=0;f<n;f++){sm.setTime(times[f]);sr.updateMatrixWorld(true);sH.getWorldPosition(w);const dy=(w.y-s0.y)/sh*th;
+   const p=t0.clone();p.y+=dy;tH.parent.updateWorldMatrix(true,false);tH.parent.worldToLocal(p);p.toArray(pv,f*3);}
+  posTrack=new THREE.VectorKeyframeTrack(tH.name+'.position',times,pv);}
+ sm.stopAllAction();sB.forEach((b,i)=>{b.quaternion.copy(sLocal0[i]);b.position.copy(sPos0[i]);});tB.forEach((b,i)=>{b.quaternion.copy(tLocal0[i]);b.position.copy(tPos0[i]);});
  const tracks=tB.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,vals[i]));
- return new THREE.AnimationClip(clip.name,clip.duration,tracks);};
+ if(posTrack)tracks.push(posTrack);return new THREE.AnimationClip(clip.name,clip.duration,tracks);};
 })();

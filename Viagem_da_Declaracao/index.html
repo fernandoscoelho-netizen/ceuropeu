@@ -771,10 +771,18 @@ function hausTex(cols,rows,seedC){return T(canv(512,512,(g,w,h)=>{const base=new
 function roofTex(){return T(canv(256,256,(g,w,h)=>{g.fillStyle='#6d747c';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=6){g.fillStyle=x%12?'rgba(0,0,0,.08)':'rgba(255,255,255,.06)';g.fillRect(x,0,2,h);}
  for(let i=0;i<6;i++){const x=10+i*42;g.fillStyle='#e1dccf';g.fillRect(x,h*.55,22,30);g.fillStyle='#2d3238';g.fillRect(x+4,h*.58,14,22);g.fillStyle='#596068';g.beginPath();g.moveTo(x-3,h*.55);g.lineTo(x+11,h*.47);g.lineTo(x+25,h*.55);g.fill();}
  blot(g,w,h,.08,30,30);grain(g,w,h,.08,3000,2);}),[1,1]);}
-function latticeTex(kind){return T(canv(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#fff';g.lineCap='square';
- if(kind==='arc'){g.lineWidth=16;g.strokeRect(8,8,w-16,h-16);g.lineWidth=10;for(let i=0;i<2;i++){g.beginPath();g.arc(w/4+i*w/2,h*.78,w/4-10,Math.PI,0);g.stroke();}g.lineWidth=6;g.beginPath();g.moveTo(0,h*.32);g.lineTo(w,h*.32);g.stroke();for(let i=0;i<8;i++){g.beginPath();g.moveTo(i*w/8,h*.08);g.lineTo(i*w/8+w/16,h*.32);g.lineTo(i*w/8+w/8,h*.08);g.stroke();}return;}
- g.lineWidth=18;g.strokeRect(9,9,w-18,h-18);g.lineWidth=11;g.beginPath();g.moveTo(0,0);g.lineTo(w,h);g.moveTo(w,0);g.lineTo(0,h);g.stroke();
- g.lineWidth=4;for(let k=1;k<4;k++){const t=k/4;g.beginPath();g.moveTo(t*w,0);g.lineTo(w,(1-t)*h);g.moveTo(0,t*h);g.lineTo((1-t)*w,h);g.moveTo(t*w,h);g.lineTo(w,t*h);g.moveTo(0,(1-t)*h);g.lineTo((1-t)*w,0);g.stroke();}}),null,true);}
+function latticeTex(kind){const S=512;return T(canv(S,S,(g,w,h)=>{g.clearRect(0,0,w,h);g.lineCap='square';
+ // vigas sólidas e largas (legíveis à distância), com aberturas triangulares em ziguezague no interior, como as vigas em treliça de ferro pudelado
+ const bars=[];const bar=(x1,y1,x2,y2,wd)=>bars.push([x1,y1,x2,y2,wd]);
+ if(kind==='arc'){bar(0,18,w,18,36);bar(0,h-18,w,h-18,36);for(let i=0;i<=4;i++)bar(i*w/4,0,i*w/4,h,22);}
+ else{bar(0,18,w,18,36);bar(0,h-18,w,h-18,36);bar(18,0,18,h,36);bar(w-18,0,w-18,h,36);bar(28,28,w-28,h-28,30);bar(w-28,28,28,h-28,30);bar(w/2,30,w/2,h-30,12);}
+ g.strokeStyle='#fff';for(const[x1,y1,x2,y2,wd]of bars){g.lineWidth=wd;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+ if(kind==='arc'){g.lineWidth=16;for(let i=0;i<4;i++){g.beginPath();g.arc(w/8+i*w/4,h*.88,w/8-12,Math.PI,0);g.stroke();}g.lineWidth=7;for(let i=0;i<4;i++){g.beginPath();g.arc(w/8+i*w/4,h*.88,w/8-34,Math.PI,0);g.stroke();}}
+ g.globalCompositeOperation='destination-out';g.fillStyle='#000';
+ for(const[x1,y1,x2,y2,wd]of bars){if(wd<20)continue;const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux,hw=wd*.5-6,st=hw*1.6;let k=0;
+  for(let t=wd;t+st<=L-wd;t+=st){const s=k++%2?1:-1;const p=(q,o)=>[x1+ux*q+nx*o,y1+uy*q+ny*o];const A=p(t+3,-s*hw),B=p(t+st-3,-s*hw),C=p(t+st/2,s*hw);
+   g.beginPath();g.moveTo(...A);g.lineTo(...B);g.lineTo(...C);g.closePath();g.fill();}}
+ g.globalCompositeOperation='source-over';}),null,true);}
 // faixa de treliça entre dois perfis (cada perfil: função y -> [x,z] nas duas pontas)
 function ribbon(segs,A,B,cellsAcross){const pos=[],uv=[],idx=[];let v=0;let prev=null;
  for(let i=0;i<=segs;i++){const t=i/segs;const a=A(t),b=B(t);if(prev){const wdt=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])/cellsAcross;const dy=Math.hypot(a[0]-prev[0],a[1]-prev[1],a[2]-prev[2]);v+=dy/Math.max(.5,wdt);}prev=a;
@@ -782,7 +790,7 @@ function ribbon(segs,A,B,cellsAcross){const pos=[],uv=[],idx=[];let v=0;let prev
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();return geo;}
 function eiffel(par,X,Y,Z){const g=new THREE.Group();g.position.set(X,Y,Z);par.add(g);
  const col='#5f4c3c';const lt=latticeTex(),la=latticeTex('arc');
- const LM=new THREE.MeshStandardMaterial({color:col,roughness:.72,metalness:.35,map:null,alphaMap:lt,alphaTest:.45,transparent:false,side:THREE.DoubleSide,envMapIntensity:.7});LM.alphaToCoverage=true;
+ const LM=new THREE.MeshStandardMaterial({color:col,roughness:.72,metalness:.35,map:null,alphaMap:lt,alphaTest:.35,transparent:false,side:THREE.DoubleSide,envMapIntensity:.7});LM.alphaToCoverage=true;
  const LA=LM.clone();LA.alphaMap=la;LA.alphaToCoverage=true;
  const SOL=new THREE.MeshStandardMaterial({color:'#4d3d31',roughness:.65,metalness:.4,envMapIntensity:.7});
  const legC=y=>50*Math.exp(-.01049*y),legH=y=>12.5*Math.exp(-.00791*y);
@@ -792,12 +800,12 @@ function eiffel(par,X,Y,Z){const g=new THREE.Group();g.position.set(X,Y,Z);par.a
  // quatro pernas
  for(const sx of[-1,1])for(const sz of[-1,1]){
   const cor=(k,y)=>{const c=legC(y),h=legH(y);const o=[[-1,-1],[1,-1],[1,1],[-1,1]][k];return [sx*c+o[0]*h,y,sz*c+o[1]*h];};
-  for(let k=0;k<4;k++){g.add(new THREE.Mesh(ribbon(26,t=>cor(k,t*Y2),t=>cor((k+1)%4,t*Y2),3),LM));
+  for(let k=0;k<4;k++){g.add(new THREE.Mesh(ribbon(30,t=>cor(k,t*Y2),t=>cor((k+1)%4,t*Y2),2),LM));
    for(let i=0;i<10;i++){const a=cor(k,i/10*Y2),b=cor(k,(i+1)/10*Y2);rails.push([...a,...b,.75]);}}
   const base=new THREE.Mesh(bx(27,3.2,27),M('#9a8f7c',.92,0));base.position.set(sx*legC(0),.2,sz*legC(0));base.receiveShadow=true;g.add(base);}
  // fuste acima do 2.º andar
  for(let k=0;k<4;k++){const o=[[-1,-1],[1,-1],[1,1],[-1,1]];const cor=(kk,y)=>{const h=hs(y);return [o[kk][0]*h,y,o[kk][1]*h];};
-  g.add(new THREE.Mesh(ribbon(40,t=>cor(k,Y2+t*(TOP-Y2)),t=>cor((k+1)%4,Y2+t*(TOP-Y2)),5),LM));
+  g.add(new THREE.Mesh(ribbon(44,t=>cor(k,Y2+t*(TOP-Y2)),t=>cor((k+1)%4,Y2+t*(TOP-Y2)),3),LM));
   for(let i=0;i<16;i++){const a=cor(k,Y2+i/16*(TOP-Y2)),b=cor(k,Y2+(i+1)/16*(TOP-Y2));rails.push([...a,...b,.55]);}}
  // os grandes arcos decorativos entre as pernas
  for(let f=0;f<4;f++){const P=(u,y)=>{const d=legC(y)+legH(y)*.6;return f===0?[u,y,d]:f===1?[u,y,-d]:f===2?[d,y,u]:[-d,y,u];};
@@ -806,11 +814,11 @@ function eiffel(par,X,Y,Z){const g=new THREE.Group();g.position.set(X,Y,Z);par.a
   for(let i=0;i<30;i++){const [u1,y1]=arc(i/30,0),[u2,y2]=arc((i+1)/30,0);rails.push([...P(u1,y1),...P(u2,y2),.5]);}}
  // cintas dos andares (com arcadas) e pisos
  const band=(y0,y1,half,mat)=>{const o=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let k=0;k<4;k++){const a=o[k],b=o[(k+1)%4];
-   g.add(new THREE.Mesh(ribbon(1,t=>[a[0]*half,y0+t*(y1-y0),a[1]*half],t=>[b[0]*half,y0+t*(y1-y0),b[1]*half],Math.round(half/3.5)),mat));}
+   g.add(new THREE.Mesh(ribbon(1,t=>[a[0]*half,y0+t*(y1-y0),a[1]*half],t=>[b[0]*half,y0+t*(y1-y0),b[1]*half],Math.round(2*half/(y1-y0))),mat));}
   const fl=new THREE.Mesh(bx(half*2-1,.8,half*2-1),SOL);fl.position.y=y1;g.add(fl);
   const pr=[];for(let k=0;k<4;k++)for(let i=0;i<=Math.round(half);i++){const u=-half+i*2*half/Math.round(half);const p=k===0?[u,0,half]:k===1?[u,0,-half]:k===2?[half,0,u]:[-half,0,u];pr.push([p[0],y1+1.1,p[2]]);}
   inst(g,bx(.18,1.4,.18),SOL,pr,{cast:false});for(const s of[-1,1]){box(g,half*2,.2,.2,SOL,0,y1+1.8,s*half,{cast:false});box(g,.2,.2,half*2,SOL,s*half,y1+1.8,0,{cast:false});}};
- band(Y1-7,Y1,35.4,LA);band(Y2-4.5,Y2,20.6,LA);
+ band(Y1-9,Y1,35.4,LA);band(Y2-5,Y2,20.6,LA);
  // 3.º andar, campanário e antena
  box(g,18,4.5,18,new THREE.MeshStandardMaterial({color:'#3e342d',roughness:.4,metalness:.5}),0,Y3+2.25,0,{cast:false});box(g,19,.7,19,SOL,0,Y3+.3,0,{cast:false});box(g,19,.5,19,SOL,0,Y3+4.7,0,{cast:false});
  mesh(g,cy(2.2,3.4,6,8),SOL,0,TOP+3,0,{cast:false});mesh(g,cy(1.4,1.6,5,8),M('#cfc8bb',.5,.3),0,TOP+8,0,{cast:false});mesh(g,cy(.35,.6,7,6),SOL,0,TOP+14,0,{cast:false});
@@ -927,9 +935,18 @@ SC.paris=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
   if(z<-1700&&Math.abs(x+380)<120)continue;HB.push([x,z<-440?-25.5:hf(x,z),z,(rnd()-.5)*.3,34+rnd()*14,34+rnd()*12,18+rnd()*6]);}
  haussmann(G,HB);
  // Escola Militar ao fundo do Campo de Marte e a cúpula dos Inválidos (à esquerda)
- box(G,380,24,40,fm,0,-13,-1470,{cast:false});box(G,382,4,42,M('#6d747c',.6,.3),0,1,-1470,{cast:false});box(G,60,32,44,fm,0,-9,-1468,{cast:false});mesh(G,new THREE.SphereGeometry(16,24,12,0,TAU,0,Math.PI/2),M('#6d747c',.5,.4),0,7,-1468,{s:[1,.7,1],cast:false});
- const inv=new THREE.Group();inv.position.set(-760,-25,-2060);G.add(inv);box(inv,90,30,90,fm,0,15,0,{cast:false});mesh(inv,cy(26,26,24,24),fm,0,40,0,{cast:false});const goldD=M('#c2973f',.3,1);
- mesh(inv,new THREE.SphereGeometry(24,28,14,0,TAU,0,Math.PI/2),goldD,0,52,0,{s:[1,1.25,1],cast:false});mesh(inv,cy(4,5,14,12),goldD,0,88,0,{cast:false});mesh(inv,new THREE.ConeGeometry(2.2,16,10),goldD,0,102,0,{cast:false});
+ box(G,380,24,40,fm,0,-13,-1470,{cast:false});box(G,382,4,42,M('#6d747c',.6,.3),0,1,-1470,{cast:false});box(G,60,32,44,fm,0,-9,-1468,{cast:false});const qd=new THREE.SphereGeometry(18,4,8,Math.PI/4,TAU,0,Math.PI/2);mesh(G,qd,M('#5e656c',.6,.3),0,7,-1468,{s:[1,.75,1],cast:false});mesh(G,cy(1.4,1.8,6,8),M('#5e656c',.6,.3),0,23,-1468,{cast:false});const ec=[];for(let i=0;i<10;i++)ec.push([-13.5+i*3,-9,-1445]);inst(G,cy(.8,.9,20,10),fm,ec,{cast:false});
+ // Cúpula dos Inválidos (107 m): corpo quadrado, tambor com colunas, cúpula dourada com nervuras, lanternim e flecha
+ const inv=new THREE.Group();inv.position.set(-760,-25,-2060);G.add(inv);const goldD=M('#c2973f',.3,1),leadD=M('#4a4f55',.5,.4);
+ box(inv,60,26,60,fm,0,13,0,{cast:false});box(inv,30,34,62,fm,0,17,0,{cast:false});box(inv,62,34,30,fm,0,17,0,{cast:false});
+ mesh(inv,cy(19,19,4,32),fmD,0,36,0,{cast:false});mesh(inv,cy(16,16,22,32),fm,0,49,0,{cast:false});
+ const cols=[];for(let i=0;i<40;i++){const a2=i/40*TAU;cols.push([Math.cos(a2)*17.4,49,Math.sin(a2)*17.4]);}inst(inv,cy(.7,.8,20,8),fm,cols,{cast:false});
+ mesh(inv,cy(17.8,17.8,2,32),fmD,0,60,0,{cast:false});mesh(inv,cy(15.5,15.5,6,32),fm,0,64,0,{cast:false});
+ mesh(inv,new THREE.SphereGeometry(15.5,32,16,0,TAU,0,Math.PI/2),leadD,0,67,0,{s:[1,1.35,1],cast:false});
+ const ribs=[];for(let i=0;i<12;i++){const a2=i/12*TAU;for(let k=0;k<8;k++){const ph=k/8*Math.PI/2;ribs.push([Math.cos(a2)*15.6*Math.cos(ph),67+15.5*1.35*Math.sin(ph),Math.sin(a2)*15.6*Math.cos(ph),0,-a2,ph-Math.PI/2]);}}
+ inst(inv,bx(.9,2.9,.9),goldD,ribs,{cast:false});
+ mesh(inv,new THREE.SphereGeometry(15.6,32,16,0,TAU,Math.PI*.36,Math.PI*.14),goldD,0,67,0,{s:[1,1.35,1],cast:false});
+ mesh(inv,cy(3.2,3.6,8,12),goldD,0,92,0,{cast:false});mesh(inv,new THREE.SphereGeometry(3.4,16,8,0,TAU,0,Math.PI/2),goldD,0,96,0,{cast:false});mesh(inv,new THREE.ConeGeometry(.9,10,8),goldD,0,102,0,{cast:false});
  // ---- plátanos despidos de dezembro (alinhamentos reais: avenidas, cais, Campo de Marte)
  const near=[],far=[],crowns=[];
  const addT=(x,z,h,list,d)=>{const y=hT(x,z);const L=[];tree(G,0,0,h,1,L,list===near?4:3);for(const b of L)list.push([b[0]+x,b[1]+y,b[2]+z,b[3]+x,b[4]+y,b[5]+z,b[6]]);crowns.push([x,y+h*.72,z,0,rnd()*3,0,h*.42,h*.36,h*.42]);};
