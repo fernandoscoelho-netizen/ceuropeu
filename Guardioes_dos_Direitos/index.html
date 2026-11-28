@@ -29,6 +29,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .btn:disabled{opacity:.45;cursor:default}
 #hud{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 14px;pointer-events:none;z-index:4}
 #hud>*{pointer-events:auto}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:1;display:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 58%,rgba(12,10,24,.30) 100%)}html.real #vig{display:block}
 #goal{font:600 15px Nunito,sans-serif;color:#12305e;text-align:left;cursor:pointer;max-width:min(620px,94vw);border-left:6px solid #ff8a3d;line-height:1.3}
 #goal b{color:#ff8a3d;margin-right:4px}
 .pill{background:rgba(255,253,248,.95);border-radius:16px;padding:6px 14px;box-shadow:0 3px 0 rgba(14,47,102,.28);display:flex;align-items:center;gap:10px;min-height:44px;border:2px solid #2a2140}
@@ -146,6 +147,7 @@ input[type=text],textarea,select{font:inherit;font-size:16px;width:100%;min-heig
 </style>
 </head>
 <body>
+<div id="vig"></div>
 <canvas id="gl" aria-label="Mundo 3D do jogo: a sede da Casa Comum das Nações, com personagens a passear"></canvas>
 <header id="hud" hidden>
  <div class="pill"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#1f6fd1"/><circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="7" fill="#ffc845"/><g stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"><path d="M20 4v4M20 32v4M4 20h4M32 20h4M8.7 8.7l2.8 2.8M28.5 28.5l2.8 2.8M8.7 31.3l2.8-2.8M28.5 11.5l2.8-2.8"/></g></svg><span class="brand">Guardiões dos Direitos</span></div>
@@ -195,6 +197,7 @@ input[type=text],textarea,select{font:inherit;font-size:16px;width:100%;min-heig
      <button class="btn pri" id="bGo">Começar a missão</button>
      <button class="btn" id="bCont" hidden>Continuar a missão</button>
      <button class="btn" id="bProf2">Modo professor</button>
+     <button class="btn" id="bGfx" title="Os gráficos simples são mais leves para tablets e computadores antigos">Gráficos</button>
     </div>
     <p class="sub" style="font-size:14px;margin-top:12px">Move-te com as setas, WASD ou tocando no chão. Arrasta para rodar a câmara, usa a roda ou os botões + e − para aproximar. E ou Espaço para falar, N para o caderno, H para pistas.</p>
    </div>
