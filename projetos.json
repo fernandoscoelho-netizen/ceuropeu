@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-28T22:11:24+00:00",
+  "gerado": "2026-11-28T22:27:03+00:00",
   "pastas": [
     {
       "pasta": "Clube_Europeu_UE",
@@ -309,12 +309,12 @@
         {
           "nome": "guia-perto-de-casa.pdf",
           "caminho": "Perto_de_Casa/guia-perto-de-casa.pdf",
-          "tamanho": 6000823
+          "tamanho": 3085660
         },
         {
           "nome": "index.html",
           "caminho": "Perto_de_Casa/index.html",
-          "tamanho": 201983
+          "tamanho": 229143
         },
         {
           "nome": "three.min.js",
