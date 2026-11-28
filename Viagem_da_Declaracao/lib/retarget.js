@@ -7,9 +7,10 @@ function worldQ(b){const q=new THREE.Quaternion();b.updateWorldMatrix(true,false
 // leva os braços à horizontal (pose em T) para comparar poses iguais
 function tPose(root,B){const by={};B.forEach(b=>by[key(b.name)]=b);root.updateMatrixWorld(true);
  const rq=new THREE.Quaternion();root.getWorldQuaternion(rq);const inv=rq.clone().invert();
- for(const [a,c,sx] of[['LeftArm','LeftForeArm',1],['LeftForeArm','LeftHand',1],['RightArm','RightForeArm',-1],['RightForeArm','RightHand',-1]]){const A=by[a],Cc=by[c];if(!A||!Cc)continue;
+ // e as pernas na vertical (sem isto, a diferença entre poses de repouso abre as pernas)
+ for(const [a,c,sx,sy] of[['LeftArm','LeftForeArm',1,0],['LeftForeArm','LeftHand',1,0],['RightArm','RightForeArm',-1,0],['RightForeArm','RightHand',-1,0],['LeftUpLeg','LeftLeg',0,-1],['LeftLeg','LeftFoot',0,-1],['RightUpLeg','RightLeg',0,-1],['RightLeg','RightFoot',0,-1]]){const A=by[a],Cc=by[c];if(!A||!Cc)continue;
   root.updateMatrixWorld(true);const pa=new THREE.Vector3(),pc=new THREE.Vector3();A.getWorldPosition(pa);Cc.getWorldPosition(pc);
-  const cur=pc.sub(pa).normalize().applyQuaternion(inv);const want=new THREE.Vector3(sx,0,0);
+  const cur=pc.sub(pa).normalize().applyQuaternion(inv);const want=new THREE.Vector3(sx,sy,0);
   const d=new THREE.Quaternion().setFromUnitVectors(cur,want);// em espaço do modelo
   const wq=new THREE.Quaternion();A.getWorldQuaternion(wq);const mq=inv.clone().multiply(wq);const nm=d.clone().multiply(mq);const nw=rq.clone().multiply(nm);
   const pq=new THREE.Quaternion();A.parent.getWorldQuaternion(pq);A.quaternion.copy(pq.invert().multiply(nw));}
