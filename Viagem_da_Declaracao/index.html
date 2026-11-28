@@ -876,21 +876,30 @@ SC.paris=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  // ---- esplanada em lajes de calcário
  const tl=tiles('#d4bf9f','#b5a083',4,4,{rep:[11,20],stagger:1,rough:'#e0e0e0'});
  const stone=new THREE.MeshStandardMaterial({map:tl.map,bumpMap:tl.bump,bumpScale:.015,roughnessMap:tl.rough,roughness:.92,envMapIntensity:.5});
- const floor=ground(G,44,80,stone);floor.position.z=-3;floor.userData.floor=1;
- const ash=tiles('#c8b896','#a99877',4,10,{rep:[14,3],stagger:1});const fm=new THREE.MeshStandardMaterial({map:ash.map,bumpMap:ash.bump,bumpScale:.02,roughness:.9,color:'#e6dccb',envMapIntensity:.7});
+ const pvT=T(canv(1024,1862,(g,w,h)=>{const pm=g.createPattern(tl.map.image,'repeat');const k=w/44;g.save();g.scale(4*k/256,4*k/256);g.fillStyle=pm;g.fillRect(0,0,w*256/(4*k),h*256/(4*k));g.restore();
+  g.fillStyle='rgba(78,80,82,.8)';const R=(x,z,ww,hh)=>g.fillRect((x+22)*k,(z+43)*k,ww*k,hh*k);
+  for(let z=-40;z<36;z+=9.5){R(-20,z,40,.9);R(-20,z,.9,4.6);R(19.1,z+4.6,.9,4.9);R(-14,z+3.2,10,.9);R(4,z+5.6,10,.9);R(-4.45,z+3.2,.9,3.3);R(3.55,z+3.2,.9,3.3);}
+  grain(g,w,h,.05,20000,2);}),null,true);
+ const pvS=new THREE.MeshStandardMaterial({map:pvT,bumpMap:tl.bump,bumpScale:.01,roughness:.85,envMapIntensity:.5});tl.bump.repeat.set(11,20);
+ const floor=ground(G,44,80,pvS);floor.position.z=-3;floor.userData.floor=1;
+ const ash=tiles('#d9ccb2','#c4b597',3,6,{rep:[9,2.2],stagger:1});const fm=new THREE.MeshStandardMaterial({map:ash.map,bumpMap:ash.bump,bumpScale:.02,roughness:.9,color:'#e6dccb',envMapIntensity:.7});
  const fmD=new THREE.MeshStandardMaterial({map:noiseTex('#c9b898',.1,[2,2]),roughness:.88,color:'#ddd3c0'});const winM=new THREE.MeshStandardMaterial({color:'#262b31',roughness:.18,metalness:.6,envMapIntensity:1.2});
  const bronze=M('#3c3028',.5,.6);
+ const WIN=new THREE.MeshStandardMaterial({map:T(canv(128,512,(g,w,h)=>{g.fillStyle='#1f262c';g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'rgba(160,180,200,.25)');gr.addColorStop(.5,'rgba(60,70,80,0)');gr.addColorStop(1,'rgba(150,165,180,.18)');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#8f7a4e';for(let i=0;i<=4;i++)g.fillRect(i*(w-6)/4,0,6,h);for(let j=0;j<=12;j++)g.fillRect(0,j*(h-6)/12,w,j%4?4:9);}),null,true),roughness:.25,metalness:.5,envMapIntensity:1.1,side:THREE.DoubleSide});
  // ---- os dois pavilhões (Paris a nascente, à esquerda; Passy a poente, à direita)
  for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*42,0,-3);G.add(p);
   box(p,40,22,74,fm,0,11,0);box(p,41,1.2,75,fmD,0,22.2,0);box(p,40.6,1.4,74.6,fmD,0,.7,0);
   const fx=-s*20.02;// fachada virada para a esplanada
-  const pil=[];for(let i=0;i<13;i++)pil.push([fx-s*.25,9.8,-34+i*5.666]);inst(p,bx(.5,16.8,1.1),fmD,pil,{cast:false});
-  for(const k of[2,6,10]){const z=-31.17+k*5.666;box(p,.3,6.5,3.6,bronze,fx,3.25+1.4,z,{cast:false});box(p,.36,7.2,4.4,fmD,fx-s*.03,3.6+1.4,z,{cast:false});
-   textPlane(p,4.4,5,(g,w,h)=>{g.fillStyle='#cdbfa6';g.fillRect(0,0,w,h);g.strokeStyle='rgba(80,60,40,.35)';g.lineWidth=4;g.strokeRect(8,8,w-16,h-16);g.strokeStyle='rgba(80,60,40,.18)';g.lineWidth=2;g.strokeRect(26,26,w-52,h-52);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(0,0,0,.08)');gr.addColorStop(1,'rgba(255,255,255,.05)');g.fillStyle=gr;g.fillRect(28,28,w-56,h-56);},fx-s*.04,12.6,z,-s*Math.PI/2,512);}
-  textPlane(p,62,1.5,(g,w,h)=>{g.fillStyle='#cdbfa6';g.fillRect(0,0,w,h);g.fillStyle='#b8902f';g.font='600 58px Georgia, serif';g.textAlign='center';g.fillText(s<0?'IL DÉPEND DE CELUI QUI PASSE QUE JE SOIS TOMBE OU TRÉSOR':'CHOSES RARES OU CHOSES BELLES ICI SAVAMMENT ASSEMBLÉES',w/2,h*.72);},fx-s*.03,19.6,0,-s*Math.PI/2,2048,.15);
+  const ZC=-14,DZ=5.6;const pil=[],wins=[],masks=[];for(let i=0;i<8;i++){const z=ZC+(i-3.5)*DZ;pil.push([fx-s*.45,10.2,z]);if(i<7){wins.push([fx-s*.03,9.1,z+DZ/2,0,-s*Math.PI/2,0]);masks.push([fx-s*.18,17.4,z+DZ/2]);}}
+  inst(p,bx(.9,19.4,1.8),fm,pil,{cast:false});inst(p,bx(.36,.8,.6),M('#b99a52',.4,.8),masks,{cast:false});
+  inst(p,new THREE.PlaneGeometry(3.7,15.2),WIN,wins,{cast:false,recv:false});
+  box(p,1.8,1.1,7*DZ+3,fmD,fx-s*.9,20.4,ZC,{cast:false});box(p,1.2,.6,7*DZ+2,fmD,fx-s*.6,19.6,ZC,{cast:false});box(p,.8,1.2,74,fmD,fx-s*.4,.6,0,{cast:false});
   // pórticos nas duas pontas
-  for(const ez of[-37.3,37.3]){const por=[];const N=ez<0?7:7,u0=ez<0?-s*18:-15,du=ez<0?s*3.3:5;for(let i=0;i<N;i++)por.push([u0+i*du,9,ez+Math.sign(ez)*1.2]);inst(p,bx(1.4,16.5,1.4),fm,por);
-   const cw=ez<0?22:36,cx=ez<0?-s*8:0;box(p,cw,1.8,3.6,fmD,cx,18,ez+Math.sign(ez)*1.2);box(p,cw-2,14,.2,winM,cx,8.5,ez+Math.sign(ez)*.02,{cast:false});}
+  {const ez=-37.02;const pg=[];for(const u of[-18,-12.5,-6,6,12.5,18])pg.push([u,9,ez-.45]);inst(p,bx(2.2,18,.9),fm,pg,{cast:false});
+   const gw=new THREE.Mesh(new THREE.PlaneGeometry(9,15),WIN);gw.position.set(0,8.6,ez-.03);gw.rotation.y=Math.PI;p.add(gw);for(const u of[-5.4,5.4])box(p,1.6,16,1.2,fm,u,8,ez-.6,{cast:false});
+   box(p,41.2,1.2,2.2,fmD,0,16.6,ez-1.1,{cast:false});box(p,38,.5,1.2,fmD,0,22.6,ez-.6,{cast:false});
+   textPlane(p,30,4.4,(g,w,h)=>{g.fillStyle='#d6c9ae';g.fillRect(0,0,w,h);g.fillStyle='#b48a2e';g.font='600 50px Georgia, serif';g.textAlign='center';const L=s<0?['IL DÉPEND DE CELUI QUI PASSE','QUE JE SOIS TOMBE OU TRÉSOR']:['CHOSES RARES OU CHOSES BELLES','ICI SAVAMMENT ASSEMBLÉES'];L.forEach((t,i)=>g.fillText(t,w/2,h*(.42+i*.36)));},0,19.6,ez-.06,Math.PI,2048,.15);}
+  {const ez=37.02;const por=[];for(let i=0;i<7;i++)por.push([-15+i*5,9,ez+1.2]);inst(p,bx(1.4,16.5,1.4),fm,por);box(p,36,1.8,3.6,fmD,0,18,ez+1.2);box(p,34,14,.2,winM,0,8.5,ez+.02,{cast:false});}
   COL.push({x0:s*42-20,x1:s*42+20,z0:-40,z1:34});}
  // ---- as alas curvas, viradas para o Sena
  const AR={z:-190,R:160},WT=6.5;const wingP=[],wingB=[],wingW=[];
@@ -903,7 +912,11 @@ SC.paris=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  // ---- balaustrada, escadaria e jardins do Trocadéro
  const bal=[];for(let x=-21.6;x<=21.6;x+=.42)bal.push([x,.5,-41.2]);inst(G,cy(.08,.1,.8,10),fmD,bal);
  box(G,44,.16,.5,fmD,0,.98,-41.2);box(G,44,.14,.6,fmD,0,.07,-41.2);COL.push({x0:-22,x1:22,z0:-41.5,z1:-40.9});
- const stp=[];for(let i=0;i<40;i++)stp.push([0,-i*.175-.09,-42.25-i*.5,0,0,0,62,.18,.5]);inst(G,bx(1,1,1),stone,stp,{cast:false});
+ const stp=[];for(let i=0;i<40;i++)for(const sx of[-1,1])stp.push([sx*27,-i*.175-.09,-42.25-i*.5,0,0,0,10,.18,.5]);inst(G,bx(1,1,1),stone,stp,{cast:false});
+ box(G,44,7.6,20.4,fm,0,-3.8,-51.8,{cast:false});box(G,44.6,.5,1.2,fmD,0,-.25,-62,{cast:false});
+ {const cp=[],cw=[],rl=[];for(let i=0;i<11;i++){const x=-20+i*4;cp.push([x,-4,-62.3]);if(i<10){cw.push([x+2,-4.6,-62.05,0,Math.PI,0]);rl.push([x+2,-1.5,-62.1]);}}
+  inst(G,bx(1.3,6,.8),fm,cp,{cast:false});inst(G,new THREE.PlaneGeometry(2.7,4),WIN,cw,{cast:false,recv:false});inst(G,bx(1.6,1.4,.25),fmD,rl,{cast:false});}
+ mesh(G,cy(2.6,1.8,1,24),fmD,0,-6.6,-66,{cast:false});mesh(G,cy(2.2,2.2,.1,24),new THREE.MeshStandardMaterial({color:'#3b4f58',roughness:.05,metalness:.1}),0,-6.05,-66,{cast:false});
  // a bacia da Fonte de Varsóvia, calma no inverno, com a cascata e os muros de pedra
  const wNb=TX.water.clone();wNb.needsUpdate=true;wNb.repeat.set(3,7);
  const basinW=new THREE.MeshStandardMaterial({color:'#3b4f58',roughness:.05,metalness:.05,normalMap:wNb,normalScale:new THREE.Vector2(.18,.18),envMapIntensity:1.15});
@@ -966,12 +979,14 @@ SC.paris=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  for(const p of[[-14,30],[14,30],[-7,33],[7,33]])addT(p[0],p[1],9,near);
  beams(G,near,M('#3a3029',.95,0),5);const fb=beams(G,far,M('#3f352d',.95,0),4);fb.castShadow=false;
  const crownM=new THREE.MeshStandardMaterial({color:'#4a3f36',roughness:1,transparent:true,opacity:.3,depthWrite:false});
- // ---- estátuas douradas: quatro de cada lado, junto aos pavilhões (sete mulheres e um rapaz)
+ // ---- estátuas douradas: quatro de cada lado, junto aos pavilhões (figuras femininas alegóricas, Art Déco)
  const goldS=new THREE.MeshStandardMaterial({color:'#b07f26',roughness:.28,metalness:1,envMapIntensity:1,skinning:true});
- const SZ=[-34,-24,-14,-4];let si=0;
- for(const s of[-1,1])for(const z of SZ){const x=s*18.2;box(G,2.4,2.6,2.4,fmD,x,1.3,z);box(G,2.7,.25,2.7,fmD,x,2.68,z);
-  const st=statueOf('b',goldS,si===5?1.0:1.22,si);st.traverse(o=>{if(o.isMesh)o.castShadow=false;});st.position.set(x,2.8,z);st.rotation.y=-s*Math.PI/2+(si%3-1)*.25;G.add(st);si++;
-  COL.push({x0:x-1.3,x1:x+1.3,z0:z-1.3,z1:z+1.3});}
+ const SZ=[-31,-19.8,-8.6,2.6];let si=0;const skirtG=new THREE.LatheGeometry([[.001,1.5],[.17,1.5],[.21,1.3],[.26,1.0],[.36,.5],[.44,.12],[.45,.04],[.001,.04]].map(p=>new THREE.Vector2(p[0],p[1])),28);
+ const goldP=new THREE.MeshStandardMaterial({color:'#b07f26',roughness:.3,metalness:1,envMapIntensity:1});
+ for(const s of[-1,1])for(const z of SZ){const x=s*19.7;mesh(G,cy(.95,1,1.15,24),fmD,x,.575,z);mesh(G,cy(1.05,1.05,.12,24),fmD,x,1.2,z,{cast:false});mesh(G,cy(.78,.78,.16,24),goldP,x,1.34,z,{cast:false});
+  const st=statueOf('b',goldS,1.3,si);st.traverse(o=>{if(o.isMesh)o.castShadow=false;});st.position.set(x,1.42,z);st.rotation.y=-s*Math.PI/2+(si%3-1)*.2;G.add(st);
+  {const sk=new THREE.Mesh(skirtG,goldP);sk.position.set(x,1.42,z);sk.scale.set(1,1,.92);sk.rotation.y=st.rotation.y;G.add(sk);}si++;
+  COL.push({x0:x-1.1,x1:x+1.1,z0:z-1.1,z1:z+1.1});}
  // ---- painel informativo desta exploração e coluna Morris
  const pl=new THREE.Group();pl.position.set(0,0,-38.6);G.add(pl);box(pl,2.8,1.2,.35,fmD,0,.6,0);
  textPlane(pl,2.6,1,(g,w,h)=>{g.fillStyle='#2c3430';g.fillRect(0,0,w,h);g.strokeStyle='#b8902f';g.lineWidth=6;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#ead9a8';g.textAlign='center';g.font='600 38px Georgia';
