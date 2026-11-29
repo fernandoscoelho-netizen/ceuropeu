@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Rota dos Direitos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%8E%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Corrida de karts pelas ruas reais de Nova Iorque, Genebra e Paris (dados do OpenStreetMap) para recolher os 30 artigos da Declaração Universal dos Direitos Humanos.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#14202b;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b2430;user-select:none;-webkit-user-select:none}
+#cv,#sc{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#cv{cursor:pointer}
+#sc{z-index:5;display:none;background:#0d1620}
+.game{display:none}
+body.racing .game{display:revert}
+.hud{position:fixed;left:0;right:0;top:0;gap:8px;justify-content:space-between;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
+body.racing .hud{display:flex}
+.pill{background:rgba(255,255,255,.94);border-radius:12px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:14px;line-height:1.3}
+#hRace{max-width:46vw}
+#hRace small{display:block;color:#56616d;font-size:12px}
+#hRace .t{font-size:13px;color:#1b2430;margin-top:2px}
+#hStats{min-width:150px}
+#hStats .row{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+#hStats .row.me{font-weight:800}
+#hStats .dot{width:11px;height:11px;border-radius:50%;flex:none;border:1.5px solid rgba(0,0,0,.25)}
+#hStats .gap{margin-left:auto;color:#6a737d;font-size:12px;padding-left:8px}
+#street{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 58px);background:rgba(27,36,48,.86);color:#fff;border-radius:10px;padding:5px 12px;font-size:14px;pointer-events:none;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#street .nx{display:block;color:#ffd27a;font-weight:700;font-size:13px}
+#toast{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);background:#c62f2f;color:#fff;font-weight:700;border-radius:14px;padding:10px 16px;font-size:18px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .25s;max-width:88vw;z-index:8}
+#toast.on{opacity:1}
+#toast.info{background:#1f6f8b}
+#card{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,92vw);background:#fffdf5;border:3px solid #f2b544;border-radius:16px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:none;z-index:6}
+#card h3{margin:0 0 4px;font-size:17px;color:#9a5b00}
+#card p{margin:0;font-size:14.5px;line-height:1.35}
+.ctrl{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));gap:10px;align-items:flex-end}
+body.racing .ctrl{display:flex}
+#ctrlL{left:12px}#ctrlR{right:12px}
+.btn{pointer-events:auto;width:66px;height:66px;border-radius:50%;border:none;background:rgba(255,255,255,.93);box-shadow:0 3px 10px rgba(0,0,0,.25);font-size:26px;font-weight:700;color:#1b2430;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;line-height:1;cursor:pointer;font-family:inherit}
+.btn small{font-size:10px;font-weight:600;margin-top:2px}
+.btn.sel,.btn.on{background:#f2b544;color:#000}
+.btn.gas{width:84px;height:84px;background:#2f8f88;color:#fff}
+.btn.gas.on{background:#1f6b65}
+.btn.red{background:#e8684a;color:#fff}
+#steer{position:fixed;left:12px;bottom:calc(92px + env(safe-area-inset-bottom));gap:4px;background:rgba(27,36,48,.8);border-radius:10px;padding:4px 8px;pointer-events:none}
+body.racing #steer{display:flex}
+#steer span{color:#9aa4ad;font-size:20px;font-weight:800;min-width:26px;text-align:center}
+#steer #sS{font-size:13px;line-height:24px}
+#steer span.on{color:#ffd27a}
+#side{position:fixed;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 170px);flex-direction:column;gap:8px}
+body.racing #side{display:flex}
+#side .btn{width:46px;height:46px;font-size:17px}
+#side .btn small{font-size:9px}
+#attr{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(2px + env(safe-area-inset-bottom));font-size:11px;color:#333;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:6px;pointer-events:auto;white-space:nowrap;z-index:9}
+#attr a{color:#1f4f8b}
+body.scn #attr{display:none}
+body.arr #attr{z-index:11;left:auto;right:8px;transform:none;top:calc(58% - 24px);bottom:auto}
+@media (min-width:900px){body.arr #attr{top:auto;bottom:8px;left:8px;right:auto}}
+#legend{position:fixed;left:12px;top:calc(max(8px,env(safe-area-inset-top)) + 80px);background:rgba(255,255,255,.92);border-radius:10px;padding:5px 8px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none;line-height:1.6}
+#legend i{display:inline-block;width:22px;height:6px;border-radius:3px;background:rgba(30,110,240,.6);vertical-align:middle;margin-right:5px}
+#legend b{display:inline-block;width:22px;height:6px;border-radius:3px;background:#f29614;vertical-align:middle;margin-right:5px}
+#pause{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b2430;color:#fff;border-radius:12px;padding:8px 14px;font-weight:700;display:none;pointer-events:none;text-align:center}
+#count{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:110px;font-weight:900;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none;display:none}
+/* camadas de ecrã (menus, chegada, quiz) */
+.ov{position:fixed;inset:0;background:rgba(13,22,32,.78);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+.ov.on{display:flex}
+.box{background:#fffdf7;border-radius:18px;padding:18px 20px;max-width:640px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.box h1{margin:0 0 6px;font-size:30px;line-height:1.1}
+.box h2{margin:0 0 8px;font-size:22px;line-height:1.15}
+.box h3{margin:12px 0 6px;font-size:17px}
+.box p,.box li{font-size:15.5px;line-height:1.45}
+.box ul{padding-left:20px;margin:6px 0}
+.sub{color:#56616d;font-size:14px;margin:0 0 8px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:8px 0;font-size:15px}
+.k{display:inline-block;min-width:30px;padding:3px 7px;border-radius:7px;background:#eef0f2;border:1px solid #cdd3d9;font-weight:800;text-align:center}
+.riv{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.riv span{display:flex;align-items:center;gap:5px;font-weight:700}
+.riv i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.go{display:block;width:100%;margin-top:10px;padding:14px;border:none;border-radius:12px;background:#2f8f88;color:#fff;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit}
+.go.alt{background:#5b6672}
+.go.gold{background:#c98a12}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:8px}
+.opt input[type=checkbox]{width:22px;height:22px;flex:none}
+.name{width:100%;font-size:17px;padding:10px 12px;border-radius:10px;border:2px solid #cdd3d9;margin-top:4px;font-family:inherit}
+.tag{display:inline-block;background:#f2b544;border-radius:6px;padding:1px 6px;font-weight:700;font-size:13px;margin:2px 2px 0 0}
+table{border-collapse:collapse;width:100%;margin:6px 0}td{padding:5px 6px;border-bottom:1px solid #eadfcf;font-size:15px}
+.me td{font-weight:700;background:#fff2cf}
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:8px 0}
+.art{border:2px solid #f2b544;border-radius:12px;padding:8px 10px;background:#fffaf0}
+.art.no{opacity:.45;border-style:dashed}
+.art b{display:block;color:#9a5b00;font-size:13px}
+.art span{font-size:13.5px;line-height:1.3;display:block}
+/* chegada: animação do local */
+#arrive{position:fixed;inset:0;z-index:10;display:none;background:#0d1620;color:#fff}
+#arrive.on{display:block}
+#arrCv{position:absolute;left:0;top:0;width:100%;height:58%}
+#arrInfo{position:absolute;left:0;right:0;bottom:0;top:58%;overflow:auto;background:#fffdf7;color:#1b2430;padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+#arrInfo h2{margin:0 0 4px;font-size:22px}
+#arrInfo p{margin:6px 0;font-size:15.5px;line-height:1.45;max-width:70ch}
+#arrTitle{position:absolute;left:16px;top:max(14px,env(safe-area-inset-top));font-size:13px;font-weight:700;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:10px;letter-spacing:.02em}
+@media (min-width:900px){#arrCv{width:62%;height:100%}#arrInfo{left:62%;top:0;border-radius:0;padding:24px 24px}}
+/* quiz */
+.qopts{display:grid;gap:8px;margin-top:10px}
+.qopt{text-align:left;padding:12px 14px;border-radius:12px;border:2px solid #cdd3d9;background:#fff;font-size:16px;cursor:pointer;font-family:inherit;color:#1b2430}
+.qopt.ok{border-color:#2f8f88;background:#e3f5f2}
+.qopt.bad{border-color:#c62f2f;background:#fdeaea}
+.qprog{display:flex;gap:6px;margin-bottom:8px}.qprog i{flex:1;height:6px;border-radius:3px;background:#e2e6ea}.qprog i.d{background:#2f8f88}
+.stars{font-size:34px;letter-spacing:4px;margin:4px 0}
+/* cenas animadas */
+#scUI{position:fixed;inset:0;z-index:6;display:none;pointer-events:none}
+#scUI.on{display:block}
+#scCap{position:absolute;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,92vw);text-align:center;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+#scCap b{display:block;font-size:clamp(22px,3.4vw,34px);line-height:1.15;margin-bottom:6px}
+#scCap span{font-size:clamp(15px,2vw,19px);line-height:1.4}
+#scSkip{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));pointer-events:auto;background:rgba(255,255,255,.9);border:none;border-radius:20px;padding:9px 16px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+#scBar{position:absolute;left:0;bottom:0;height:5px;background:#f2b544;width:0}
+.cert{border:6px double #c98a12;border-radius:14px;padding:18px;text-align:center;background:#fffdf3}
+.cert h1{font-family:Georgia,"Times New Roman",serif;font-size:30px;color:#22405e}
+.cert .nm{font-size:26px;font-weight:800;color:#9a5b00;margin:6px 0}
+.trip{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.trip div{flex:1;min-width:150px;border-radius:12px;padding:8px 10px;background:#f1f4f6}
+.trip div.cur{background:#fff2cf;outline:2px solid #f2b544}
+.trip div.done{background:#e3f5f2}
+.trip small{display:block;color:#56616d}
+@media (max-width:620px){
+  .btn{width:60px;height:60px;font-size:23px}.btn.gas{width:76px;height:76px}
+  .pill{font-size:12.5px}#hRace{max-width:50vw}#hStats{min-width:0}#hStats .gap{display:none}
+  #street{top:calc(max(8px,env(safe-area-inset-top)) + 112px);max-width:80vw;font-size:13px}
+  #legend{display:none!important}
+  #side{top:calc(max(8px,env(safe-area-inset-top)) + 165px)}
+  #attr{left:auto;right:8px;transform:none;bottom:calc(98px + env(safe-area-inset-bottom));font-size:10px}
+  #attr .lg{display:none}
+  #steer{bottom:calc(84px + env(safe-area-inset-bottom))}
+  #toast{top:44%;font-size:16px}
+  .box h1{font-size:25px}.row2{grid-template-columns:1fr}
+}
+@media (max-height:560px){#side{top:calc(max(6px,env(safe-area-inset-top)) + 92px);display:none;flex-wrap:wrap;flex-direction:row;width:92px;gap:6px;justify-content:flex-end}body.racing #side{display:flex}#side .btn{width:40px;height:40px;font-size:15px}#legend{display:none!important}#card{bottom:calc(96px + env(safe-area-inset-bottom))}}
+@media print{body *{visibility:hidden}#ov,#ov *{visibility:visible}#ov{position:absolute;inset:0;background:#fff}.go{display:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<canvas id="sc"></canvas>
+<div class="hud game">
+  <div class="pill" id="hRace"></div>
+  <div class="pill" id="hStats"></div>
+</div>
+<div id="street" class="game"></div>
+<div id="legend" class="game"><i></i>GPS: caminho pelos 📜 artigos até à 🏁<br><b></b>Onde vais virar no próximo cruzamento</div>
+<div id="side" class="game">
+  <button class="btn" id="bMenu" title="Pausa e menu (Esc)">☰</button>
+  <button class="btn" id="bIn" title="Aproximar">＋</button>
+  <button class="btn" id="bOut" title="Afastar">－</button>
+  <button class="btn" id="bMap" title="Ver o mapa todo (pausa)">🗺</button>
+  <button class="btn sel" id="bGps" title="Mostrar o caminho mais curto">GPS</button>
+  <button class="btn" id="bAuto" title="Acelerar automaticamente">A<small>auto</small></button>
+  <button class="btn" id="bSnd" title="Som">🔇</button>
+</div>
+<div id="steer" class="game"><span id="sL">↰</span><span id="sS" class="on">GPS</span><span id="sR">↱</span></div>
+<div class="ctrl game" id="ctrlL">
+  <button class="btn" id="bL" title="Virar à esquerda no próximo cruzamento">◀</button>
+  <button class="btn" id="bR" title="Virar à direita no próximo cruzamento">▶</button>
+</div>
+<div class="ctrl game" id="ctrlR">
+  <button class="btn red" id="bU" title="Inverter a marcha">⟲</button>
+  <button class="btn" id="bB" title="Travar">▼<small>travar</small></button>
+  <button class="btn gas" id="bA" title="Acelerar (manter premido)">▲<small>acelerar</small></button>
+</div>
+<div id="toast"></div>
+<div id="card"><h3 id="cardT"></h3><p id="cardP"></p></div>
+<div id="count"></div>
+<div id="pause">⏸ Pausa: estás a ver o mapa todo.<br>Toca no mapa ou em 🗺 para continuar.</div>
+<div id="attr"><span class="lg">Mapas: dados </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a> (ODbL)</div>
+<div id="scUI"><div id="scCap"></div><button id="scSkip">Saltar ▶</button><div id="scBar"></div></div>
+<div id="arrive"><canvas id="arrCv"></canvas><div id="arrTitle"></div><div id="arrInfo"></div></div>
+<div class="ov" id="ov"><div class="box" id="ovBox"></div></div>
+<script>
+const ART={"1":["Livres e iguais","Todos os seres humanos nascem livres e iguais em dignidade e em direitos. Têm razão e consciência e devem agir uns com os outros com espírito de fraternidade."],"2":["Sem discriminação","Os direitos são de todos, sem distinção de cor da pele, sexo, língua, religião, opinião, origem, riqueza ou qualquer outra condição."],"3":["Vida, liberdade e segurança","Todas as pessoas têm direito à vida, à liberdade e à segurança pessoal."],"4":["Ninguém é escravo","Ninguém pode ser mantido em escravatura ou em servidão."],"5":["Sem tortura","Ninguém pode ser torturado nem tratado de forma cruel, desumana ou humilhante."],"6":["Reconhecido como pessoa","Todas as pessoas têm o direito de ser reconhecidas como pessoa perante a lei, em qualquer lugar."],"7":["Iguais perante a lei","A lei é igual para todos e protege todos contra a discriminação."],"8":["Direito a pedir justiça","Quem vê os seus direitos desrespeitados pode pedir ajuda aos tribunais do seu país."],"9":["Sem prisão injusta","Ninguém pode ser preso, detido ou exilado sem um motivo justo."],"10":["Julgamento justo","Todas as pessoas têm direito a ser ouvidas por um tribunal independente e imparcial."],"11":["Inocente até prova","Todas as pessoas são consideradas inocentes até que se prove o contrário, num julgamento justo."],"12":["Privacidade","Ninguém se pode intrometer sem razão na tua vida privada, na tua família, na tua casa ou nas tuas mensagens, nem atacar o teu bom nome."],"13":["Liberdade de circular","Todas as pessoas podem circular dentro do seu país, sair de qualquer país, incluindo o seu, e regressar ao seu país."],"14":["Direito de asilo","Quem é perseguido tem o direito de procurar refúgio e proteção noutro país."],"15":["Nacionalidade","Todas as pessoas têm direito a uma nacionalidade, e ninguém pode ser privado dela sem razão."],"16":["Casar e ter família","Os adultos podem casar-se e constituir família por vontade livre de ambos. A família deve ser protegida."],"17":["Direito a ter bens","Todas as pessoas podem ter bens, sozinhas ou com outras, e ninguém lhos pode tirar sem razão."],"18":["Pensamento, consciência e religião","Todas as pessoas são livres de pensar, de ter as suas convicções e de praticar ou mudar de religião."],"19":["Liberdade de expressão","Todas as pessoas podem ter opiniões e exprimi-las, e procurar, receber e partilhar informação por qualquer meio."],"20":["Reunião e associação","Todas as pessoas se podem reunir em paz e juntar-se a associações, e ninguém pode ser obrigado a pertencer a uma."],"21":["Participar no governo","Todas as pessoas podem participar na vida política do seu país, votar em eleições livres e ter acesso aos serviços públicos."],"22":["Segurança social","Todas as pessoas têm direito à segurança social e aos direitos económicos, sociais e culturais de que precisam para viver com dignidade."],"23":["Trabalho justo","Todas as pessoas têm direito a trabalhar em condições justas, a salário igual por trabalho igual e a juntar-se a sindicatos."],"24":["Descanso e lazer","Todas as pessoas têm direito a descansar, a ter tempo livre e a férias pagas."],"25":["Vida digna","Todas as pessoas têm direito a alimentação, casa, roupa, cuidados de saúde e apoio quando precisam. As mães e as crianças merecem cuidados especiais."],"26":["Educação","Todas as pessoas têm direito à educação. O ensino básico deve ser gratuito, e a educação deve promover a compreensão, a tolerância e a amizade entre os povos."],"27":["Cultura e ciência","Todas as pessoas podem participar na vida cultural, gozar das artes e partilhar os benefícios da ciência. Os autores têm direitos sobre as suas obras."],"28":["Um mundo justo","Todas as pessoas têm direito a uma ordem social e internacional em que estes direitos possam ser cumpridos."],"29":["Deveres para com os outros","Todos temos deveres para com a comunidade. Os nossos direitos só podem ser limitados para respeitar os direitos dos outros."],"30":["Ninguém os pode tirar","Nada nesta Declaração pode ser usado para destruir os direitos e as liberdades que ela proclama."]};
+
+// Rota dos Direitos: conteúdos (PT-PT)
+// Lugares de partida e de chegada de cada corrida. "q" = perguntas do quiz sobre o lugar (a 1.ª opção é a certa; as opções são baralhadas no jogo).
+const PLACES={
+  glenoaks:{map:'lake',ll:[40.7505,-73.7085],n:'Glen Oaks (Queens)',short:'Glen Oaks'},
+  sperry:{map:'lake',kb:'near',ll:[40.75752,-73.70024],n:'Lake Success: antiga fábrica Sperry',short:'Lake Success',key:true,focus:[40.75752,-73.70024],
+    what:'Uma enorme fábrica de instrumentos de navegação que, entre 1946 e 1951, serviu de sede provisória às Nações Unidas, enquanto se construía a sede de Manhattan. Hoje é um edifício de escritórios.',
+    hist:'Foi aqui que, em janeiro de 1947, a Comissão dos Direitos Humanos se reuniu pela primeira vez, presidida por Eleanor Roosevelt. Começava a escrita de uma declaração de direitos para todas as pessoas do mundo.',
+    q:[['Onde se reuniu pela primeira vez a Comissão dos Direitos Humanos, em 1947?',['Em Lake Success, perto de Nova Iorque','Em Lisboa','Em Londres','Em Roma']],
+       ['Quem presidia à Comissão dos Direitos Humanos?',['Eleanor Roosevelt','Marie Curie','Rosa Parks','Florence Nightingale']],
+       ['Para que serviu a fábrica de Lake Success entre 1946 e 1951?',['Sede provisória da ONU','Estação de comboios','Estádio de futebol','Hospital militar']]]},
+  grandcentral:{map:'un',ll:[40.7527,-73.9772],n:'Grand Central Terminal',short:'Grand Central'},
+  stvartan:{map:'un',kb:'St. Vartan Cathedral',ll:[40.7453,-73.9737],n:'Saint Vartan Park',short:'Saint Vartan Park',focus:[40.7453,-73.9737],
+    what:'Um parque público de Manhattan, com campos de jogos e espaços de recreio para as crianças e as famílias do bairro de Murray Hill.',
+    hist:'O nome vem da Catedral Arménia de São Vartan, mesmo ao lado. Um parque para brincar lembra o direito ao descanso e aos tempos livres (art. 24). A catedral lembra a liberdade de religião (art. 18).',
+    q:[['Que direito da DUDH lembra um parque com campos de jogos?',['O direito ao descanso e aos tempos livres','O direito de asilo','O direito à nacionalidade','O direito a um julgamento justo']],
+       ['De onde vem o nome do Saint Vartan Park?',['De uma catedral arménia ao lado','De um jogador de basebol','De um presidente dos EUA','De um rio de Nova Iorque']]]},
+  un:{map:'un',kb:'United Nations (Headquarters|General Assembly|Secretariat|Conference)',ll:[40.7518,-73.9684],st:'1st Avenue',n:'Sede das Nações Unidas',short:'Sede da ONU',key:true,focus:[40.7496,-73.9680],
+    what:'A sede da Organização das Nações Unidas (ONU), aberta em 1952 junto ao East River. Aqui reúnem-se os 193 Estados-membros na Assembleia Geral e trabalha o Secretariado, na torre de 39 andares.',
+    hist:'A ONU nasceu em 1945, depois da Segunda Guerra Mundial, para manter a paz. A Declaração Universal dos Direitos Humanos é hoje o documento mais traduzido do mundo: está em mais de 500 línguas.',
+    q:[['Quantos Estados-membros tem hoje a ONU?',['193','27','50','300']],
+       ['Em que ano nasceu a ONU?',['1945','1918','1989','2000']],
+       ['Junto a que rio fica a sede da ONU em Nova Iorque?',['East River','Tamisa','Sena','Danúbio']]]},
+  cornavin:{map:'geneva',ll:[46.2101,6.1423],n:'Gare Cornavin',short:'Gare Cornavin'},
+  quaimb:{map:'geneva',ll:[46.2105,6.1555],n:'Quai du Mont-Blanc',short:'Quai du Mont-Blanc',focus:[46.2090,6.1520],
+    what:'Um cais à beira do lago Léman, com hotéis, jardins e barcos. Daqui vê-se o Jet d\'Eau e, em dias limpos, o Monte Branco.',
+    hist:'Genebra é conhecida como «capital da paz»: aqui foi criada a Cruz Vermelha (1863), assinadas as Convenções de Genebra e instaladas dezenas de organizações internacionais.',
+    q:[['Que organização humanitária foi criada em Genebra em 1863?',['A Cruz Vermelha','A UNESCO','A NATO','A FIFA']],
+       ['Como se chama o lago de Genebra?',['Léman','Garda','Ness','Titicaca']]]},
+  jet:{map:'geneva',ll:[46.2058,6.1572],st:'Quai Gustave-Ador',n:"Jet d'Eau",short:"Jet d'Eau",focus:[46.2074,6.1557],landmark:'jet',
+    what:'O repuxo de água do lago Léman, símbolo de Genebra. Atira 500 litros de água por segundo até 140 metros de altura.',
+    hist:'Nasceu em 1886 como válvula de segurança de uma rede de água que fazia andar as máquinas das fábricas. Os genebrinos gostaram tanto que o transformaram num monumento.',
+    q:[["Que altura atinge o Jet d'Eau?",['140 metros','14 metros','1400 metros','40 metros']],
+       ["Para que servia o primeiro Jet d'Eau, em 1886?",['Era uma válvula de segurança da rede de água','Para apagar incêndios','Para regar o jardim','Para lavar barcos']]]},
+  secheron:{map:'palais',ll:[46.2219,6.1468],n:'Sécheron',short:'Sécheron'},
+  palais:{map:'palais',kb:'Palais des Nations',ll:[46.2262,6.1409],n:'Palácio das Nações',short:'Palácio das Nações',key:true,focus:[46.22598,6.14093],
+    what:'Construído entre 1929 e 1936 para a Sociedade das Nações, é desde 1946 a sede europeia da ONU. Recebe milhares de reuniões por ano. Aqui reúne-se o Conselho dos Direitos Humanos.',
+    hist:'Em dezembro de 1947, a Comissão dos Direitos Humanos reuniu-se em Genebra e aprovou o primeiro projeto completo da Declaração, o «projeto de Genebra». À entrada, na Praça das Nações, a Cadeira Partida lembra as vítimas das minas antipessoais.',
+    q:[['Para que organização foi construído o Palácio das Nações?',['A Sociedade das Nações','A União Europeia','O Conselho da Europa','A Cruz Vermelha']],
+       ['Que órgão da ONU para os direitos humanos se reúne hoje no Palácio das Nações?',['O Conselho dos Direitos Humanos','O Conselho de Segurança','O Banco Mundial','O Tribunal Penal Internacional']],
+       ['O que aconteceu em Genebra em dezembro de 1947?',['Foi aprovado o primeiro projeto completo da Declaração','Foi assinada a Declaração final','Foi fundada a ONU','Terminou a Segunda Guerra Mundial']]]},
+  tokyo:{map:'paris',ll:[48.8641,2.2966],st:'Avenue du Président Wilson',n:'Palais de Tokyo',short:'Palais de Tokyo'},
+  eiffel:{map:'paris',ll:[48.8577,2.2950],n:'Torre Eiffel',short:'Torre Eiffel',focus:[48.85827,2.29451],landmark:'eiffel',
+    what:'A torre de ferro com 330 metros construída por Gustave Eiffel para a Exposição Universal de 1889. Hoje é visitada por cerca de 6 milhões de pessoas por ano.',
+    hist:'Em 1948, os delegados da Assembleia Geral da ONU reunidos no Palais de Chaillot tinham a Torre Eiffel à sua frente, do outro lado do rio Sena.',
+    q:[['Para que acontecimento foi construída a Torre Eiffel?',['A Exposição Universal de 1889','Os Jogos Olímpicos de 1924','A coroação de um rei','O fim da Segunda Guerra Mundial']],
+       ['Que rio passa junto à Torre Eiffel?',['Sena','Reno','Tejo','Loire']]]},
+  veldhiv:{map:'paris',ll:[48.8545,2.2884],n:"Jardim memorial das crianças do Vél' d'Hiv'",short:"Memorial do Vél' d'Hiv'",focus:[48.8546,2.2889],
+    what:"Um jardim de memória junto ao local do antigo Velódromo de Inverno. Lembra as mais de 4000 crianças judias presas aqui em julho de 1942 e enviadas para campos de extermínio.",
+    hist:'Crimes como este, durante a Segunda Guerra Mundial, mostraram ao mundo que era preciso uma declaração que protegesse todas as pessoas, sem discriminação (art. 2), com direito à vida e à liberdade (art. 3) e sem prisões injustas (art. 9).',
+    q:[["O que lembra o jardim memorial do Vél' d'Hiv'?",['As crianças judias presas em 1942 e deportadas','Uma vitória desportiva','A construção da Torre Eiffel','A Revolução Francesa']],
+       ['Que artigo da DUDH proíbe a prisão sem motivo justo?',['Artigo 9','Artigo 24','Artigo 27','Artigo 15']]]},
+  chaillot:{map:'paris',kb:'Palais de Chaillot',ll:[48.8627,2.2878],n:'Palais de Chaillot',short:'Palais de Chaillot',key:true,focus:[48.8620,2.2880],
+    what:'Palácio construído para a Exposição de 1937, virado para a Torre Eiffel. Tem museus e um teatro. A esplanada entre as duas alas chama-se hoje «Esplanada dos Direitos Humanos».',
+    hist:'A 10 de dezembro de 1948, na 3.ª Assembleia Geral da ONU, aqui foi aprovada a Declaração Universal dos Direitos Humanos: 48 votos a favor, nenhum contra e 8 abstenções. Desde então, 10 de dezembro é o Dia dos Direitos Humanos.',
+    q:[['Em que dia foi aprovada a Declaração Universal dos Direitos Humanos?',['10 de dezembro de 1948','25 de abril de 1974','1 de janeiro de 1950','14 de julho de 1789']],
+       ['Quantos países votaram contra a Declaração em 1948?',['Nenhum','8','48','193']],
+       ['Como se chama hoje a esplanada do Palais de Chaillot?',['Esplanada dos Direitos Humanos','Praça da Liberdade','Campo de Marte','Praça da Concórdia']]]}
+};
+// Países e corridas (ordem da viagem histórica: Nova Iorque 1947, Genebra 1947, Paris 1948)
+const COUNTRIES=[
+  {id:'ny',n:'Nova Iorque',pais:'Estados Unidos',flag:'🇺🇸',lat:40.75,lon:-73.97,col:'#2f62d8',
+   races:[{map:'lake',from:'glenoaks',to:'sperry',arts:[1,2,3,4],seed:5},
+          {map:'un',from:'grandcentral',to:'stvartan',arts:[5,6,7],seed:9},
+          {map:'un',from:'stvartan',to:'un',arts:[8,9,10],seed:13}]},
+  {id:'ge',n:'Genebra',pais:'Suíça',flag:'🇨🇭',lat:46.21,lon:6.14,col:'#c62f2f',
+   races:[{map:'geneva',from:'cornavin',to:'quaimb',arts:[11,12,13,14],seed:11},
+          {map:'geneva',from:'quaimb',to:'jet',arts:[15,16,17],seed:23},
+          {map:'palais',from:'secheron',to:'palais',arts:[18,19,20],seed:31}]},
+  {id:'pa',n:'Paris',pais:'França',flag:'🇫🇷',lat:48.86,lon:2.29,col:'#22405e',
+   races:[{map:'paris',from:'tokyo',to:'eiffel',arts:[21,22,23,24],seed:7},
+          {map:'paris',from:'eiffel',to:'veldhiv',arts:[25,26,27],seed:17},
+          {map:'paris',from:'veldhiv',to:'chaillot',arts:[28,29,30],seed:29}]}
+];
+const RIVALS=[{n:'Amara',c:'#2f62d8'},{n:'Léo',c:'#13917f'},{n:'Sofia',c:'#b23fa0'}];
+// Textos da introdução (cada cena tem texto e narração)
+const INTRO=[
+  {k:'war',t:'1945. A Segunda Guerra Mundial chega ao fim.',s:'Milhões de pessoas perderam a vida, a casa e a liberdade. O mundo promete: nunca mais.'},
+  {k:'un',t:'Nasce a Organização das Nações Unidas.',s:'Países de todo o mundo juntam-se para manter a paz e proteger as pessoas.'},
+  {k:'table',t:'1947. Uma comissão começa a escrever.',s:'Presidida por Eleanor Roosevelt, a Comissão dos Direitos Humanos quer direitos iguais para todas as pessoas, em todos os países.'},
+  {k:'route',t:'O texto viaja: Nova Iorque, Genebra, Paris.',s:'De reunião em reunião, palavra a palavra, a declaração ganha forma.'},
+  {k:'paris',t:'10 de dezembro de 1948, Paris.',s:'No Palais de Chaillot, a ONU aprova a Declaração Universal dos Direitos Humanos: 30 artigos para todos.'},
+  {k:'karts',t:'Agora é a tua vez!',s:'Conduz o teu kart pelas ruas verdadeiras destas três cidades, apanha os 30 artigos e chega aos lugares onde a história aconteceu.'}
+];
+
+"use strict";
+// ---------- utilidades ----------
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),cx=cv.getContext('2d');
+let W=0,H=0,DPR=1;var tileCache=new Map();
+// qualidade adaptativa: se o aparelho não aguentar, baixa a resolução do mapa (nunca volta a subir na mesma sessão)
+let QUAL=0,qT=0,qN=0,qWarm=0;const MAXPX=[1.7e6,1.2e6,0.85e6];
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(2,window.devicePixelRatio||1);const maxPx=MAXPX[QUAL];if(W*H*DPR*DPR>maxPx)DPR=Math.max(0.8,Math.sqrt(maxPx/(W*H)));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);tileCache&&tileCache.clear&&tileCache.clear();}
+addEventListener('resize',resize);resize();
+let seed=1;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
+const R=(a,b)=>a+Math.random()*(b-a);
+let MAP=null,LON0=0,LAT0=0,NODES=[],EDGES=[],LAYERS=null;
+function ll(lat,lon){return [(lon-LON0)*111320*Math.cos(LAT0*Math.PI/180),(LAT0-lat)*111200];}
+// ---------- grafo de ruas (um mapa de cada vez) ----------
+function useMap(d){
+  if(MAP===d)return;MAP=d;LON0=d.lon0;LAT0=d.lat0;
+  NODES=[];for(let i=0;i<d.nodes.length;i+=2)NODES.push({x:d.nodes[i],y:d.nodes[i+1],adj:[]});
+  EDGES=d.edges.map((e,i)=>{
+    const p=e[2],cum=[0];let L=0;
+    for(let k=2;k<p.length;k+=2){L+=Math.hypot(p[k]-p[k-2],p[k+1]-p[k-1]);cum.push(L);}
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<p.length;k+=2){x0=Math.min(x0,p[k]);x1=Math.max(x1,p[k]);y0=Math.min(y0,p[k+1]);y1=Math.max(y1,p[k+1]);}
+    const cls=d.cls[e[4]];
+    return {i,a:e[0],b:e[1],p,cum,len:Math.max(L,0.5),name:e[3]>=0?d.names[e[3]]:'',cls,ow:e[5],bb:[x0,y0,x1,y1],traffic:!['pedestrian','living_street','service'].includes(cls)};
+  });
+  EDGES.forEach(e=>{NODES[e.a].adj.push({e,dir:1});if(e.b!==e.a)NODES[e.b].adj.push({e,dir:-1});});
+  const L=a=>a.map(p=>({p,bb:bboxOf(p)}));
+  LAYERS={water:L(d.w),green:L(d.g),build:d.b.map(b=>({p:b[0],bb:bboxOf(b[0])})),foot:L(d.f)};
+  CELLS=new Map();BIG={green:[],water:[],build:[],foot:[],edges:[]};tileCache=new Map();OVER=null;distCache.clear();blockVer++;
+}
+const endNode=(e,dir)=>dir>0?e.b:e.a;
+function posOn(e,dir,s){
+  let d=dir>0?s:e.len-s;d=Math.max(0,Math.min(e.len,d));
+  const c=e.cum,p=e.p;let k=1;while(k<c.length-1&&c[k]<d)k++;
+  const t=(d-c[k-1])/((c[k]-c[k-1])||1);
+  const x=p[2*k-2]+(p[2*k]-p[2*k-2])*t,y=p[2*k-1]+(p[2*k+1]-p[2*k-1])*t;
+  let h=Math.atan2(p[2*k+1]-p[2*k-1],p[2*k]-p[2*k-2]);if(dir<0)h+=Math.PI;
+  return {x,y,h};
+}
+function outHeading(e,dir){const a=posOn(e,dir,0),b=posOn(e,dir,Math.min(12,e.len));return Math.atan2(b.y-a.y,b.x-a.x);}
+function inHeading(e,dir){const a=posOn(e,dir,Math.max(0,e.len-12)),b=posOn(e,dir,e.len);return Math.atan2(b.y-a.y,b.x-a.x);}
+const angDiff=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
+
+// distâncias até um destino (Dijkstra com fila de prioridade); a cache é renovada quando os bloqueios mudam
+let blockVer=0;const distCache=new Map();
+function blockedEdge(e){for(const b of BLOCKS)if(b.e===e)return true;return false;}
+function distTo(target){
+  const key=target+':'+blockVer;const hit=distCache.get(key);if(hit)return hit;
+  const D=new Float64Array(NODES.length).fill(Infinity);D[target]=0;
+  const hk=[0],hv=[target];
+  const push=(k,v)=>{hk.push(k);hv.push(v);let i=hk.length-1;while(i>0){const p=(i-1)>>1;if(hk[p]<=hk[i])break;[hk[p],hk[i]]=[hk[i],hk[p]];[hv[p],hv[i]]=[hv[i],hv[p]];i=p;}};
+  const pop=()=>{const k=hk[0],v=hv[0];const lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hk.length&&hk[l]<hk[m])m=l;if(r<hk.length&&hk[r]<hk[m])m=r;if(m===i)break;[hk[m],hk[i]]=[hk[i],hk[m]];[hv[m],hv[i]]=[hv[i],hv[m]];i=m;}}return [k,v];};
+  while(hk.length){
+    const [d,u]=pop();if(d>D[u])continue;
+    for(const {e} of NODES[u].adj){if(blockedEdge(e))continue;const v=e.a===u?e.b:e.a;const nd=d+e.len;if(nd<D[v]){D[v]=nd;push(nd,v);}}
+  }
+  if(distCache.size>40)distCache.clear();
+  distCache.set(key,D);return D;
+}
+function bestOut(node,target,notE){
+  const D=distTo(target);let best=null,bv=Infinity;
+  for(const o of NODES[node].adj){if(o.e===notE&&NODES[node].adj.length>1)continue;if(blockedEdge(o.e))continue;const v=o.e.len+D[endNode(o.e,o.dir)];if(v<bv){bv=v;best=o;}}
+  if(!best)best=NODES[node].adj.find(o=>o.e!==notE)||NODES[node].adj[0];
+  return best;
+}
+function nearestNode(x,y,filter){let bi=0,bd=Infinity;NODES.forEach((n,i)=>{if(filter&&!filter(n,i))return;const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;bi=i;}});return bi;}
+
+const LANES=[0,-1.9,1.9,-3.6];
+
+// ---------- estado ----------
+let RACE=null,BLOCKS=[],CONES=[],TRAFFIC=[],KARTS=[],ARTS=[];
+let zoom=3,overview=false,gps=true,autoGas=false,camX=0,camY=0,camR=0,curZ=3;
+const INPUT={gas:false,brake:false};
+
+function makeKart(name,color,isPlayer,lane){return {name,color,isPlayer,lane,e:null,dir:1,s:0,v:0,vmax:isPlayer?21:R(18.6,20.6),stunT:0,waitT:0,finished:false,time:0,steer:'S',choiceEdge:null,behindT:0,ignoreCar:null,blockedBy:null,mistake:isPlayer?0:0.12,uT:0,x:0,y:0,h:0};}
+
+function setupRace(rd){
+  seed=rd.seed;
+  const from=rd.fromP,to=rd.toP;
+  BLOCKS=[];blockVer++;
+  qWarm=0;qT=0;qN=0;
+  RACE={rd,from,to,label:rd.label,t:0,state:'count',countT:3.5,nextBlock:8,finishOrder:[],lastN:null};
+  const start=bestOut(from.node,to.node,null);
+  KARTS=[makeKart('Tu','#e8452a',true,LANES[0])].concat(RIVALS.map((r,j)=>makeKart(r.n,r.c,false,LANES[j+1])));
+  KARTS.forEach(k=>{if(!k.isPlayer)k.vmax*=rd.aiK||1;});
+  KARTS.forEach((k,j)=>{k.e=start.e;k.dir=start.dir;k.s=Math.min(start.e.len*0.8,[2,6,6,10][j]);const p=posOn(k.e,k.dir,k.s);k.x=p.x;k.y=p.y;k.h=p.h;});
+  // artigos ao longo de caminhos possíveis (alguns obrigam a pequenos desvios)
+  const DS=distTo(from.node),DT=distTo(to.node),Dtot=DS[to.node];
+  const cand=NODES.map((n,i)=>i).filter(i=>DS[i]+DT[i]<Dtot*1.35&&DS[i]>Dtot*0.12&&DT[i]>Dtot*0.12);
+  // caminho que o GPS indica à partida: os artigos (exceto um, que obriga a um desvio) ficam mesmo em cima dele
+  const PATH=[];{let node=endNode(start.e,start.dir),prev=start.e,g=0;while(node!==to.node&&g++<600){PATH.push(node);const o=bestOut(node,to.node,prev);prev=o.e;node=endNode(o.e,o.dir);}}
+  ARTS=[];
+  rd.arts.forEach((a,j)=>{
+    const f=(j+1)/(rd.arts.length+1);
+    const pool=cand.filter(i=>Math.abs(DS[i]/(DS[i]+DT[i])-f)<0.12&&ARTS.every(o=>Math.hypot(NODES[o.node].x-NODES[i].x,NODES[o.node].y-NODES[i].y)>70));
+    const pref=pool.filter(i=>{const r=(DS[i]+DT[i])/Dtot;return j===1?(r>1.08&&r<1.3):r<1.015;});
+    const onP=j===1?[]:PATH.filter(i=>Math.abs(DS[i]/Dtot-f)<0.14&&DS[i]>Dtot*0.12&&DT[i]>Dtot*0.12&&ARTS.every(o=>Math.hypot(NODES[o.node].x-NODES[i].x,NODES[o.node].y-NODES[i].y)>70));
+    const P=(onP.length?onP:pref.length?pref:pool.length?pool:cand);
+    const node=P[Math.floor(rnd()*P.length)];
+    ARTS.push({n:a,node,x:NODES[node].x,y:NODES[node].y,got:false});
+  });
+  CONES=[];const zoneE=EDGES.filter(e=>e.len>25&&cand.includes(e.a)&&e!==start.e);
+  for(let c=0;c<6&&zoneE.length;c++){const e=zoneE[Math.floor(rnd()*zoneE.length)];if(CONES.some(o=>o.e===e))continue;const d=e.len*(0.35+rnd()*0.3);const p=posOn(e,1,d);CONES.push({e,d,x:p.x,y:p.y,h:p.h});}
+  const te=EDGES.filter(e=>e.traffic&&e.len>15);
+  TRAFFIC=[];for(let c=0;c<34;c++){TRAFFIC.push(spawnCar(te));}
+  overview=false;$('#bMap').classList.remove('sel');$('#pause').style.display='none';
+  zoom=Math.max(2,Math.min(5,Math.max(W,H)/460));curZ=zoom;
+  const pl=KARTS[0];camX=pl.x;camY=pl.y;camR=-Math.PI/2-pl.h;
+  INPUT.gas=INPUT.brake=false;setSteer('S');
+  updateHud();
+}
+function carDirs(e){return e.ow===1?[1]:e.ow===-1?[-1]:[1,-1];}
+function spawnCar(te){
+  te=te||EDGES.filter(e=>e.traffic&&e.len>15);
+  for(let tries=0;tries<20;tries++){
+    const e=te[Math.floor(Math.random()*te.length)];const ds=carDirs(e);const dir=ds[Math.floor(Math.random()*ds.length)];
+    const s=Math.random()*e.len;const p=posOn(e,dir,s);
+    const pl=KARTS[0];if(pl&&pl.e&&Math.hypot(p.x-pl.x,p.y-pl.y)<60)continue;
+    return {e,dir,s,v:R(7,10),vmax:R(7,10.5),col:['#f4f4f4','#3a3f47','#c9c2b0','#6c8fb3','#9c3b3b','#e0c14a'][Math.floor(Math.random()*6)],x:p.x,y:p.y,h:p.h,wait:0};
+  }
+}
+
+// ---------- bloqueios ----------
+// o GPS do jogador passa pelo próximo artigo que fique perto do caminho e depois segue para a meta
+let GT={key:'',node:-1};
+function gpsTarget(){
+  const pl=KARTS[0];if(!pl||!pl.e)return RACE.to.node;
+  const here=endNode(pl.e,pl.dir);const key=blockVer+':'+here+':'+ARTS.filter(a=>a.got).length;
+  if(GT.key===key)return GT.node;
+  const DF=distTo(RACE.to.node);const direct=DF[here];let best=RACE.to.node,bx=Infinity;
+  for(const a of ARTS){if(a.got)continue;const DA=distTo(a.node);const extra=DA[here]+DF[a.node]-direct;if(extra<Math.max(160,direct*0.3)&&extra<bx){bx=extra;best=a.node;}}
+  GT={key,node:best};return best;
+}
+function routeAhead(k,maxD){
+  const out=[];let node=endNode(k.e,k.dir),prev=k.e,d=k.e.len-k.s,guard=0;let tg=k.isPlayer?gpsTarget():RACE.to.node;
+  while(d<maxD&&guard++<120){
+    if(node===tg){if(tg===RACE.to.node)break;tg=RACE.to.node;continue;}
+    const o=bestOut(node,tg,prev);out.push({e:o.e,dir:o.dir,d});d+=o.e.len;prev=o.e;node=endNode(o.e,o.dir);}
+  return out;
+}
+function spawnBlock(){
+  if(BLOCKS.length>=2)return;
+  const pl=KARTS[0],tn=NODES[RACE.to.node];
+  const D0=distTo(RACE.to.node);
+  const base=(pl.e.len-pl.s)+D0[endNode(pl.e,pl.dir)];
+  // só aceita um corte que deixe sempre um caminho até à meta e que não obrigue a um desvio enorme
+  const tryBlock=(e,d,life,here)=>{
+    if([RACE.from.node,RACE.to.node].some(n=>n===e.a||n===e.b))return false;
+    const p=posOn(e,1,d);if(Math.hypot(p.x-tn.x,p.y-tn.y)<130)return false;
+    const b={e,d,x:p.x,y:p.y,h:p.h,life,max:life};BLOCKS.push(b);blockVer++;
+    const D=distTo(RACE.to.node);
+    const rem=here?pl.s+D[endNode(pl.e,-pl.dir)]:(pl.e.len-pl.s)+D[endNode(pl.e,pl.dir)];
+    if(!isFinite(rem)||rem>base+380||KARTS.some(k=>!k.finished&&!isFinite(D[endNode(k.e,k.dir)])&&!isFinite(D[endNode(k.e,-k.dir)]))){BLOCKS.pop();blockVer++;return false;}
+    return true;
+  };
+  const restHere=pl.e.len-pl.s;
+  if(Math.random()<0.3&&restHere>50&&!blockedEdge(pl.e)){
+    const sd=pl.s+Math.min(restHere*0.6,restHere-15),d=pl.dir>0?sd:pl.e.len-sd;
+    if(tryBlock(pl.e,d,R(9,14),true)){toast('🚧 Cortaram a tua rua mais à frente! Dá a volta ou espera','info',2.4);beep(520,0.15);return;}
+  }
+  const ahead=routeAhead(pl,320).filter(r=>r.d>45&&r.e.len>18&&!blockedEdge(r.e)).slice(0,3);
+  const lead=KARTS.slice(1).filter(k=>!k.finished)[0];
+  const cands=Math.random()<0.8||!lead?ahead:routeAhead(lead,250).filter(r=>r.d>40&&r.e.len>18&&!blockedEdge(r.e)).slice(0,2);
+  for(const r of cands.sort(()=>Math.random()-0.5)){
+    if(tryBlock(r.e,r.e.len/2,R(10,16),false)){
+      const b=BLOCKS[BLOCKS.length-1];
+      if(Math.hypot(b.x-pl.x,b.y-pl.y)<400)toast('🚧 Estrada cortada à frente: '+(r.e.name||'rua sem nome')+'. O GPS procura outro caminho','info',2.4);
+      beep(520,0.15);return;
+    }
+  }
+}
+
+// ---------- movimento ----------
+function kartSpeedLimit(k,dt){
+  let lim=Infinity,behind=null;
+  for(const c of TRAFFIC){if(c.e!==k.e||c.dir!==k.dir||c===k.ignoreCar)continue;const g=c.s-k.s;if(g>0&&g<9){lim=Math.min(lim,c.v*(g<4?0.3:1));behind=c;}}
+  if(behind){k.behindT+=dt;if(k.behindT>1.3){k.ignoreCar=behind;k.behindT=0;if(k.isPlayer)toast('Ultrapassaste o carro 👍','info',1);} else if(k.isPlayer&&k.behindT<dt*1.5)toast('🚗 Trânsito! Espera um pouco para ultrapassar','info',1.4);}
+  else k.behindT=0;
+  k.blockedBy=null;
+  for(const b of BLOCKS){if(b.e!==k.e)continue;const bs=k.dir>0?b.d:b.e.len-b.d;const g=bs-k.s;if(g>-0.5&&g<4.5+k.v*dt*2){lim=0;k.blockedBy=b;k.s=Math.min(k.s,bs-4);}}
+  return lim;
+}
+function optionsAt(node,inE,inDir){return NODES[node].adj.filter(o=>!(o.e===inE&&o.dir===-inDir));}
+function chooseAt(k,node,inE,inDir){
+  const opts=optionsAt(node,inE,inDir);
+  if(!opts.length)return {e:inE,dir:-inDir}; // beco sem saída: volta para trás
+  if(k.isPlayer&&!AUTO){
+    if(k.choiceEdge&&opts.includes(k.choiceEdge))return k.choiceEdge;
+    return playerPick(k,node,opts,inE,inDir);
+  }
+  if(Math.random()<k.mistake&&opts.length>1)return opts[Math.floor(Math.random()*opts.length)];
+  return bestOut(node,RACE.to.node,inE);
+}
+function pickByChoice(opts,hin,ch){
+  const sc=opts.map(o=>({o,a:angDiff(hin,outHeading(o.e,o.dir))}));
+  let best=null;
+  if(ch==='L'){const c=sc.filter(x=>x.a<-0.35);if(c.length)best=c.sort((a,b)=>Math.abs(a.a+Math.PI/2)-Math.abs(b.a+Math.PI/2))[0];}
+  if(ch==='R'){const c=sc.filter(x=>x.a>0.35);if(c.length)best=c.sort((a,b)=>Math.abs(a.a-Math.PI/2)-Math.abs(b.a-Math.PI/2))[0];}
+  if(!best)best=sc.sort((a,b)=>Math.abs(a.a)-Math.abs(b.a))[0];
+  return best.o;
+}
+// sem escolha do jogador: segue o GPS (se estiver ligado) ou em frente
+function playerPick(k,node,opts,inE,inDir){
+  if(k.steer==='S'&&gps){const tg=gpsTarget();const o=bestOut(node,tg===node?RACE.to.node:tg,inE);if(opts.includes(o))return o;}
+  return pickByChoice(opts,inHeading(inE,inDir),k.steer);
+}
+function nextTurn(k){
+  const node=endNode(k.e,k.dir);const opts=optionsAt(node,k.e,k.dir);
+  if(opts.length<2)return {node,opts,sel:opts[0]||null};
+  const sel=(k.choiceEdge&&opts.includes(k.choiceEdge))?k.choiceEdge:playerPick(k,node,opts,k.e,k.dir);
+  return {node,opts,sel};
+}
+function turnDir(k,o){const a=angDiff(inHeading(k.e,k.dir),outHeading(o.e,o.dir));return a<-0.35?'L':a>0.35?'R':'S';}
+function uTurn(k){k.dir=-k.dir;k.s=k.e.len-k.s;k.v=Math.min(k.v,2);k.uT=0.6;k.ignoreCar=null;k.choiceEdge=null;if(k.isPlayer){setSteer('S');toast('⟲ Deste a volta: inverteste a marcha','info',1.2);beep(300,0.1);}}
+function moveKart(k,dt){
+  const lim=k.finished?0:kartSpeedLimit(k,dt);
+  let target,acc;
+  if(k.isPlayer&&!AUTO){
+    const gas=INPUT.gas||autoGas;
+    target=INPUT.brake?0:gas?k.vmax:0;acc=INPUT.brake?-22:gas?10:-4; // sem acelerar, o kart abranda devagar
+  } else {target=k.vmax;acc=9;}
+  if(k.stunT>0){k.stunT-=dt;target*=0.3;}if(k.uT>0){k.uT-=dt;target*=0.4;}
+  target=Math.min(target,lim);
+  if(k.v<target)k.v=Math.min(target,k.v+Math.abs(acc)*dt);
+  else k.v=Math.max(target,k.v-(acc<0?Math.abs(acc):16)*dt);
+  if(lim===0)k.v=0;
+  if(!k.isPlayer&&k.blockedBy&&!k.finished){k.waitT+=dt;if(k.waitT>0.8){uTurn(k);k.waitT=0;}}
+  else if(!k.isPlayer)k.waitT=0;
+  const prevS=k.s;k.s+=k.v*dt;
+  for(const c of CONES){if(c.e!==k.e)continue;const cs=k.dir>0?c.d:c.e.len-c.d;if(prevS<cs&&k.s>=cs){k.stunT=1.3;if(k.isPlayer){toast('🚧 Obras na rua! Abrandaste','',1.3);beep(160,0.2);}}}
+  let guard=0;
+  while(k.s>=k.e.len&&guard++<5){
+    const node=endNode(k.e,k.dir);const rest=k.s-k.e.len;
+    if(node===RACE.to.node&&!k.finished){finishKart(k);k.s=k.e.len;break;}
+    const o=chooseAt(k,node,k.e,k.dir);k.e=o.e;k.dir=o.dir;k.s=rest;k.ignoreCar=null;
+    if(k.isPlayer){k.choiceEdge=null;setSteer('S');}
+  }
+  const p=posOn(k.e,k.dir,k.s);k.x=p.x;k.y=p.y;k.h=p.h;
+  if(!k.finished&&Math.hypot(k.x-NODES[RACE.to.node].x,k.y-NODES[RACE.to.node].y)<6)finishKart(k);
+}
+function moveCar(c,dt){
+  let lim=c.vmax;
+  for(const b of BLOCKS){if(b.e!==c.e)continue;const bs=c.dir>0?b.d:b.e.len-b.d;const g=bs-c.s;if(g>-0.5&&g<6){lim=0;c.wait+=dt;}}
+  for(const o of TRAFFIC){if(o===c||o.e!==c.e||o.dir!==c.dir)continue;const g=o.s-c.s;if(g>0&&g<7)lim=Math.min(lim,o.v*0.9);}
+  if(c.wait>3){if(carDirs(c.e).includes(-c.dir)){c.dir=-c.dir;c.s=c.e.len-c.s;}else Object.assign(c,spawnCar());c.wait=0;}
+  c.v+=(lim>c.v?4:-12)*dt;c.v=Math.max(0,Math.min(c.v,lim));
+  c.s+=c.v*dt;
+  if(c.s>=c.e.len){
+    const node=endNode(c.e,c.dir);
+    const opts=NODES[node].adj.filter(o=>o.e!==c.e&&o.e.traffic&&carDirs(o.e).includes(o.dir));
+    if(!opts.length){Object.assign(c,spawnCar());return;}
+    const o=opts[Math.floor(Math.random()*opts.length)];c.s-=c.e.len;c.e=o.e;c.dir=o.dir;
+  }
+  const p=posOn(c.e,c.dir,c.s);c.x=p.x;c.y=p.y;c.h=p.h;
+}
+function finishKart(k){
+  k.finished=true;k.time=RACE.t;RACE.finishOrder.push(k);
+  if(k.isPlayer){beep(880,0.2);setTimeout(()=>beep(1175,0.3),180);RACE.state='done';RACE.doneT=0;}
+  else if(RACE.state==='race')toast('🏁 '+k.name+' chegou à meta!','info',1.6);
+}
+function remaining(k){const D=distTo(RACE.to.node);return k.finished?-1e6+RACE.finishOrder.indexOf(k):(k.e.len-k.s)+D[endNode(k.e,k.dir)];}
+function standings(){return KARTS.slice().sort((a,b)=>remaining(a)-remaining(b));}
+
+// ---------- ciclo ----------
+let last=performance.now(),hudT=0,AUTO=false;
+let SCENE=null,PAUSED=true;
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(SCENE){try{SCENE.tick(dt);}catch(e){console.error(e);SCENE=null;}return;}
+  if(!document.body.classList.contains('racing')||!RACE||!MAP)return;
+  if(!overview&&!PAUSED)step(dt);
+  draw(dt);
+  if(!PAUSED&&!overview&&RACE.state==='race'){qWarm+=dt;if(qWarm>3){qT+=dt;qN++;if(qT>=2){if(qT/qN>0.026&&QUAL<2){QUAL++;resize();}qT=0;qN=0;}}}
+}
+function step(dt){
+  if(RACE.state==='count'){RACE.countT-=dt;const n=Math.ceil(RACE.countT-0.5);const c=$('#count');c.style.display='block';c.textContent=n>0?n:'Partida!';if(n!==RACE.lastN){RACE.lastN=n;beep(n>0?440:880,0.15);}if(RACE.countT<=0){c.style.display='none';RACE.state='race';}
+    TRAFFIC.forEach(c=>moveCar(c,dt));return;}
+  RACE.t+=dt;
+  TRAFFIC.forEach(c=>moveCar(c,dt));
+  KARTS.forEach(k=>moveKart(k,dt));
+  RACE.nextBlock-=dt;if(RACE.nextBlock<=0&&RACE.state==='race'){spawnBlock();RACE.nextBlock=R(9,15);}
+  for(const b of BLOCKS)b.life-=dt;
+  const before=BLOCKS.length;BLOCKS=BLOCKS.filter(b=>b.life>0);if(BLOCKS.length!==before)blockVer++;
+  const pl=KARTS[0];
+  for(const a of ARTS){if(!a.got&&Math.hypot(a.x-pl.x,a.y-pl.y)<14){a.got=true;COLLECTED.add(a.n);showArt(a.n);beep(990,0.12);setTimeout(()=>beep(1320,0.15),110);}}
+  if(pl.blockedBy&&RACE.state==='race')toast('⛔ Estrada cortada! Dá a volta (⟲) ou espera '+Math.max(1,Math.ceil(pl.blockedBy.life))+' s','',0.3);
+  if(RACE.state==='done'){RACE.doneT+=dt;if(RACE.doneT>1.6&&!RACE.shown){RACE.shown=true;FLOW.raceDone();}}
+  hudT-=dt;if(hudT<=0){updateHud();hudT=0.25;}
+  engineTick(pl);
+}
+
+// ---------- mapa: desenho vetorial por células (Path2D), rápido em qualquer zoom e rotação ----------
+function bboxOf(p){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<p.length;k+=2){if(p[k]<x0)x0=p[k];if(p[k]>x1)x1=p[k];if(p[k+1]<y0)y0=p[k+1];if(p[k+1]>y1)y1=p[k+1];}return [x0,y0,x1,y1];}
+const WID={primary:13,primary_link:9,secondary:11,secondary_link:8,tertiary:10,tertiary_link:7,unclassified:8,residential:8,living_street:7,service:5.5,pedestrian:6};
+const ROADCOL={primary:'#ffd27a',primary_link:'#ffd27a',secondary:'#fff0a8',secondary_link:'#fff0a8',pedestrian:'#ece6f2',living_street:'#f4f4f4'};
+function inter(bb,x0,y0,x1,y1){return bb[2]>=x0&&bb[0]<=x1&&bb[3]>=y0&&bb[1]<=y1;}
+function pathPoly(c,p,close){c.beginPath();c.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)c.lineTo(p[k],p[k+1]);if(close)c.closePath();}
+function renderArea(c,x0,y0,x1,y1,detail,names){
+  c.fillStyle='#ece7dc';c.fillRect(x0,y0,x1-x0,y1-y0);
+  const pad=15;const X0=x0-pad,Y0=y0-pad,X1=x1+pad,Y1=y1+pad;
+  c.fillStyle='#c4e3a8';for(const o of LAYERS.green)if(inter(o.bb,X0,Y0,X1,Y1)){pathPoly(c,o.p,true);c.fill();}
+  c.fillStyle='#9fcde8';for(const o of LAYERS.water)if(inter(o.bb,X0,Y0,X1,Y1)){pathPoly(c,o.p,true);c.fill();}
+  c.lineJoin='round';c.lineCap='round';
+  if(detail){c.strokeStyle='#d8cfc0';c.lineWidth=1.6;c.setLineDash([2.5,2]);for(const o of LAYERS.foot)if(inter(o.bb,X0,Y0,X1,Y1)){pathPoly(c,o.p);c.stroke();}c.setLineDash([]);}
+  const es=EDGES.filter(e=>inter(e.bb,X0,Y0,X1,Y1));
+  c.strokeStyle='#b7ab98';for(const e of es){c.lineWidth=(WID[e.cls]||7)+2.2;pathPoly(c,e.p);c.stroke();}
+  for(const e of es){c.strokeStyle=ROADCOL[e.cls]||'#ffffff';c.lineWidth=WID[e.cls]||7;pathPoly(c,e.p);c.stroke();}
+  c.fillStyle='#d6cbbb';c.strokeStyle='#bfb19d';c.lineWidth=0.6;
+  for(const o of LAYERS.build)if(inter(o.bb,X0,Y0,X1,Y1)){pathPoly(c,o.p,true);c.fill();if(detail)c.stroke();}
+  if(detail){
+    c.fillStyle='rgba(90,90,110,.55)';
+    for(const e of es){if(!e.ow||e.len<30)continue;for(let d=15;d<e.len-8;d+=40){const p=posOn(e,e.ow,d);c.save();c.translate(p.x,p.y);c.rotate(p.h);c.beginPath();c.moveTo(3,0);c.lineTo(-2,-2);c.lineTo(-2,2);c.closePath();c.fill();c.restore();}}
+  }
+  if(names){
+    c.font='600 4.2px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+    for(const e of es){if(!e.name||e.len<55)continue;const p=posOn(e,1,e.len/2);if(p.x<x0||p.x>x1||p.y<y0||p.y>y1)continue;let h=p.h;if(Math.cos(h)<0)h+=Math.PI;c.save();c.translate(p.x,p.y);c.rotate(h);c.lineWidth=1.4;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(e.name,0,0);c.fillStyle='#4a4f57';c.fillText(e.name,0,0);c.restore();}
+  }
+}
+let OVER=null;
+function buildOverview(){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;NODES.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);});
+  x0-=200;y0-=200;x1+=200;y1+=200;const sc=0.7;
+  const c0=document.createElement('canvas');c0.width=Math.ceil((x1-x0)*sc);c0.height=Math.ceil((y1-y0)*sc);const c=c0.getContext('2d');c.scale(sc,sc);c.translate(-x0,-y0);
+  renderArea(c,x0,y0,x1,y1,false,false);OVER={c:c0,x0,y0,x1,y1};
+}
+// células de 160 m com os caminhos já preparados (desenhar = só preencher/riscar Path2D guardados)
+const CELL=160;let CELLS=new Map();let BIG={green:[],water:[],build:[],foot:[],edges:[]};
+function cellOf(bb){return [Math.floor((bb[0]+bb[2])/2/CELL),Math.floor((bb[1]+bb[3])/2/CELL)];}
+function getCell(cx,cy){const k=cx+','+cy;let c=CELLS.get(k);if(!c){c={green:new Path2D(),water:new Path2D(),foot:new Path2D(),build:new Path2D(),cas:{},road:{},ow:new Path2D(),names:[],n:0};CELLS.set(k,c);}return c;}
+function addPoly(P,p,close){P.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)P.lineTo(p[k],p[k+1]);if(close)P.closePath();}
+function isBig(bb){return bb[2]-bb[0]>CELL*1.5||bb[3]-bb[1]>CELL*1.5;}
+function buildCells(){
+  for(const L of ['green','water','build','foot'])for(const o of LAYERS[L]){if(isBig(o.bb)){const P=new Path2D();addPoly(P,o.p,L!=='foot');BIG[L].push({bb:o.bb,P});continue;}const [cx,cy]=cellOf(o.bb);addPoly(getCell(cx,cy)[L],o.p,L!=='foot');}
+  for(const e of EDGES){
+    const w=WID[e.cls]||7,col=ROADCOL[e.cls]||'#ffffff';
+    if(isBig(e.bb)){const P=new Path2D();addPoly(P,e.p,false);BIG.edges.push({bb:e.bb,P,w,col});continue;}
+    const [cx,cy]=cellOf(e.bb);const c=getCell(cx,cy);
+    (c.cas[w]=c.cas[w]||new Path2D());addPoly(c.cas[w],e.p,false);
+    const rk=col+'|'+w;(c.road[rk]=c.road[rk]||new Path2D());addPoly(c.road[rk],e.p,false);
+    if(e.ow&&e.len>=30)for(let d=15;d<e.len-8;d+=40){const q=posOn(e,e.ow,d),cs=Math.cos(q.h),sn=Math.sin(q.h);c.ow.moveTo(q.x+cs*3,q.y+sn*3);c.ow.lineTo(q.x-cs*2+sn*2,q.y-sn*2-cs*2);c.ow.lineTo(q.x-cs*2-sn*2,q.y-sn*2+cs*2);c.ow.closePath();}
+    if(e.name&&e.len>=55){const q=posOn(e,1,e.len/2);let h=q.h;if(Math.cos(h)<0)h+=Math.PI;c.names.push({x:q.x,y:q.y,h,t:e.name});}
+  }
+}
+// desenho vetorial de uma zona do mapa (usado para preparar os mosaicos)
+function drawVector(c,vx0,vy0,vx1,vy1,lod){
+  if(!CELLS.size)buildCells();
+  const cx0=Math.floor(vx0/CELL)-1,cx1=Math.floor(vx1/CELL)+1,cy0=Math.floor(vy0/CELL)-1,cy1=Math.floor(vy1/CELL)+1;
+  const vis=[];for(let y=cy0;y<=cy1;y++)for(let x=cx0;x<=cx1;x++){const cc=CELLS.get(x+','+y);if(cc)vis.push(cc);}
+  const bigV=L=>BIG[L].filter(o=>inter(o.bb,vx0,vy0,vx1,vy1));
+  c.fillStyle='#ece7dc';c.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
+  c.fillStyle='#c4e3a8';for(const o of bigV('green'))c.fill(o.P);for(const cc of vis)c.fill(cc.green);
+  c.fillStyle='#9fcde8';for(const o of bigV('water'))c.fill(o.P);for(const cc of vis)c.fill(cc.water);
+  c.lineJoin='round';c.lineCap='round';
+  if(lod>=1.4){c.strokeStyle='#d8cfc0';c.lineWidth=1.6;for(const cc of vis)c.stroke(cc.foot);}
+  const be=BIG.edges.filter(o=>inter(o.bb,vx0,vy0,vx1,vy1));
+  c.strokeStyle='#b7ab98';
+  for(const o of be){c.lineWidth=o.w+2.2;c.stroke(o.P);}
+  for(const cc of vis)for(const w in cc.cas){c.lineWidth=+w+2.2;c.stroke(cc.cas[w]);}
+  for(const o of be){c.strokeStyle=o.col;c.lineWidth=o.w;c.stroke(o.P);}
+  for(const cc of vis)for(const k in cc.road){const [col,w]=k.split('|');c.strokeStyle=col;c.lineWidth=+w;c.stroke(cc.road[k]);}
+  c.fillStyle='#d6cbbb';for(const o of bigV('build'))c.fill(o.P);for(const cc of vis)c.fill(cc.build);
+  if(lod>=1.4){c.strokeStyle='#bfb19d';c.lineWidth=0.6;for(const o of bigV('build'))c.stroke(o.P);for(const cc of vis)c.stroke(cc.build);
+    c.fillStyle='rgba(90,90,110,.55)';for(const cc of vis)c.fill(cc.ow);}
+  if(lod>=2){c.font='600 4.2px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=1.4;c.strokeStyle='rgba(255,255,255,.9)';c.fillStyle='#4a4f57';
+    for(const cc of vis)for(const nm of cc.names){if(nm.x<vx0-40||nm.x>vx1+40||nm.y<vy0-20||nm.y>vy1+20)continue;c.save();c.translate(nm.x,nm.y);c.rotate(nm.h);c.strokeText(nm.t,0,0);c.fillText(nm.t,0,0);c.restore();}}
+}
+// mosaicos de 512 px: o nível de detalhe depende do zoom escolhido (não da velocidade), por isso não muda a toda a hora
+const TPX=512,LEVELS=[0.5,0.71,1,1.41,2,2.83,4,5.66];
+function drawMap(c,z,ex,ey){
+  if(!OVER)buildOverview();
+  const vx0=camX-ex,vx1=camX+ex,vy0=camY-ey,vy1=camY+ey;
+  const want=(overview?z:zoom)*DPR*0.85;
+  if(z<0.6){c.drawImage(OVER.c,OVER.x0,OVER.y0,OVER.x1-OVER.x0,OVER.y1-OVER.y0);return;}
+  const s=LEVELS.find(l=>l>=want)||LEVELS[LEVELS.length-1];const T=TPX/s;
+  const tx0=Math.floor(vx0/T),tx1=Math.floor(vx1/T),ty0=Math.floor(vy0/T),ty1=Math.floor(vy1/T);
+  const need=[];let missing=false;
+  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const key=s+':'+tx+':'+ty;const t=tileCache.get(key);need.push([key,tx,ty,t]);if(!t)missing=true;}
+  if(missing)c.drawImage(OVER.c,OVER.x0,OVER.y0,OVER.x1-OVER.x0,OVER.y1-OVER.y0); // base enquanto os mosaicos se preparam
+  const t0=performance.now();let made=0;
+  if(missing)need.sort((a,b)=>(Math.abs(a[1]*T+T/2-camX)+Math.abs(a[2]*T+T/2-camY))-(Math.abs(b[1]*T+T/2-camX)+Math.abs(b[2]*T+T/2-camY)));
+  for(let [key,tx,ty,t] of need){
+    if(!t){if(made>0&&performance.now()-t0>7)continue;t=document.createElement('canvas');t.width=t.height=TPX;const tc=t.getContext('2d');tc.scale(s,s);tc.translate(-tx*T,-ty*T);drawVector(tc,tx*T,ty*T,(tx+1)*T,(ty+1)*T,s/DPR);made++;tileCache.set(key,t);}
+    else{tileCache.delete(key);tileCache.set(key,t);}
+    c.drawImage(t,tx*T,ty*T,T,T);
+  }
+  const maxT=need.length+24;
+  while(tileCache.size>maxT)tileCache.delete(tileCache.keys().next().value);
+}
+
+// ---------- desenho ----------
+function toScreen(x,y){const dx=x-camX,dy=y-camY,c=Math.cos(camR),s=Math.sin(camR);return [W/2+(dx*c-dy*s)*curZ,H/2+(dx*s+dy*c)*curZ];}
+function fromScreen(sx,sy){const rx=(sx-W/2)/curZ,ry=(sy-H/2)/curZ,c=Math.cos(camR),s=Math.sin(camR);return [camX+rx*c+ry*s,camY-rx*s+ry*c];}
+let flash=null; // destaque breve da rua escolhida com o rato ou o dedo
+function draw(dt){
+  const c=cx;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#ece7dc';c.fillRect(0,0,W,H);
+  if(!RACE)return;
+  const pl=KARTS[0];
+  let z=zoom,tR,tx,ty;
+  if(overview){
+    const a=NODES[RACE.from.node],b=NODES[RACE.to.node];const xs=[a.x,b.x,pl.x],ys=[a.y,b.y,pl.y];ARTS.forEach(o=>{xs.push(o.x);ys.push(o.y);});KARTS.forEach(k=>{xs.push(k.x);ys.push(k.y);});
+    const bx0=Math.min(...xs)-70,bx1=Math.max(...xs)+70,by0=Math.min(...ys)-90,by1=Math.max(...ys)+110;
+    z=Math.min(W/(bx1-bx0),(H-60)/(by1-by0));tx=(bx0+bx1)/2;ty=(by0+by1)/2;tR=0;
+  } else {
+    // o mapa roda para que o kart aponte sempre para cima do ecrã
+    z=zoom*(1-0.22*Math.min(1,pl.v/pl.vmax)); // afasta um pouco a câmara quando vais depressa
+    tR=-Math.PI/2-pl.h;const la=H*0.17/z;tx=pl.x+Math.cos(pl.h)*la;ty=pl.y+Math.sin(pl.h)*la;
+  }
+  const kf=Math.min(1,dt*(overview?4:5));
+  camX+=(tx-camX)*kf;camY+=(ty-camY)*kf;camR+=angDiff(camR,tR)*Math.min(1,dt*3.2);curZ+=(z-curZ)*Math.min(1,dt*5);
+  z=curZ;
+  const cr=Math.abs(Math.cos(camR)),sr=Math.abs(Math.sin(camR));
+  const ex=(W*cr+H*sr)/2/z+5,ey=(W*sr+H*cr)/2/z+5;
+  c.save();c.translate(W/2,H/2);c.rotate(camR);c.scale(z,z);c.translate(-camX,-camY);
+  drawMap(c,z,ex,ey);
+  const px=v=>v/z; // píxeis do ecrã em metros
+  // GPS: faixa azul do caminho mais curto
+  if(gps&&RACE.state!=='done'){
+    const ra=routeAhead(pl,4000);c.strokeStyle='rgba(30,110,240,.42)';c.lineWidth=Math.max(4,px(9));c.lineJoin='round';c.lineCap='round';c.beginPath();c.moveTo(pl.x,pl.y);
+    const n0=NODES[endNode(pl.e,pl.dir)];
+    for(let d=pl.s;d<pl.e.len;d+=4){const p=posOn(pl.e,pl.dir,d);c.lineTo(p.x,p.y);}c.lineTo(n0.x,n0.y);
+    for(const r of ra){const p=r.e.p;if(r.dir>0)for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);else for(let i=p.length-2;i>=0;i-=2)c.lineTo(p[i],p[i+1]);}
+    c.stroke();
+  }
+  // próxima viragem: setas no cruzamento (laranja = para onde vais)
+  let nt=null;
+  if(RACE.state!=='done'&&!pl.finished){
+    nt=nextTurn(pl);
+    if(nt.opts.length>1){
+      const near=(pl.e.len-pl.s)<90;
+      for(const o of nt.opts){const isSel=o===nt.sel;if(!isSel&&!near)continue;
+        c.strokeStyle=isSel?'rgba(242,150,20,.95)':'rgba(255,255,255,.85)';c.lineWidth=Math.max(isSel?3.2:2.2,px(isSel?8:5));c.beginPath();const L=Math.min(o.e.len,Math.max(18,px(70)));for(let d=0;d<=L;d+=2){const p=posOn(o.e,o.dir,d);d===0?c.moveTo(p.x,p.y):c.lineTo(p.x,p.y);}c.stroke();
+        const p=posOn(o.e,o.dir,L),hs=Math.max(isSel?4:3,px(isSel?13:9));c.save();c.translate(p.x,p.y);c.rotate(p.h);c.fillStyle=c.strokeStyle;c.beginPath();c.moveTo(hs,0);c.lineTo(-hs*0.5,-hs*0.9);c.lineTo(-hs*0.5,hs*0.9);c.closePath();c.fill();c.restore();}
+    }
+  }
+  // obras
+  for(const o of CONES){c.save();c.translate(o.x,o.y);c.rotate(o.h);const sc=Math.max(1,px(6)/2.4);c.scale(sc,sc);for(let i=-1;i<=1;i++){c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(i*2.6,-1.6);c.lineTo(i*2.6+1.4,1.4);c.lineTo(i*2.6-1.4,1.4);c.closePath();c.fill();c.fillStyle='#fff';c.fillRect(i*2.6-0.7,-0.2,1.4,0.5);}c.restore();}
+  // trânsito
+  for(const t of TRAFFIC){if(Math.abs(t.x-camX)>ex+10||Math.abs(t.y-camY)>ey+10)continue;const sc=Math.max(1,px(16)/4.8);c.save();c.translate(t.x,t.y);c.rotate(t.h);c.translate(0,t.e.ow?0:2.2);c.scale(sc,sc);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-2.2,-0.9,4.8,2.2);c.fillStyle=t.col;rr(c,-2.4,-1.1,4.8,2.2,0.5);c.fill();c.fillStyle='rgba(30,40,60,.65)';c.fillRect(0.5,-0.9,1.0,1.8);c.fillRect(-1.9,-0.85,0.7,1.7);c.restore();}
+  // bloqueios
+  for(const b of BLOCKS){const fade=Math.min(1,(b.max-b.life)*3,b.life*2);c.globalAlpha=Math.max(0.25,fade);c.save();c.translate(b.x,b.y);c.rotate(b.h+Math.PI/2);const w=Math.max(10,px(34)),hh=Math.max(2.2,px(8));c.fillStyle='#fff';c.fillRect(-w/2,-hh/2,w,hh);c.fillStyle='#d02828';for(let i=0;i<4;i++)c.fillRect(-w/2+i*w/4,-hh/2,w/8,hh);c.restore();c.globalAlpha=1;}
+  // karts (cada um na sua faixa para não ficarem uns por cima dos outros)
+  const tt=performance.now()/1000;
+  for(const kk of KARTS){if(kk.v<9)continue;const a=Math.min(0.6,(kk.v-9)/16);const sc=Math.max(1,px(kk.isPlayer?30:26)/6);c.save();c.translate(kk.x,kk.y);c.rotate(kk.h);c.translate(0,kk.lane*Math.min(1,1.4/sc));c.strokeStyle='rgba(255,255,255,'+a+')';c.lineWidth=Math.max(0.5,px(2));c.lineCap='round';
+    for(let i=-1;i<=1;i++){const off=(tt*40+i*7)%10;c.beginPath();c.moveTo(-3*sc-off*sc*0.3,i*1.2*sc);c.lineTo(-3*sc-(4+kk.v*0.35)*sc*0.5-off*sc*0.3,i*1.2*sc);c.stroke();}c.restore();}
+  for(let j=KARTS.length-1;j>=0;j--){const kk=KARTS[j];const sc=Math.max(1,px(kk.isPlayer?36:32)/6);c.save();c.translate(kk.x,kk.y);c.rotate(kk.h);c.translate(0,kk.lane*Math.min(1,1.4/sc));c.scale(sc,sc);
+    c.fillStyle='rgba(0,0,0,.3)';c.fillRect(-2.6,-1.5,5.8,3.4);c.fillStyle='#1d1d1d';c.fillRect(-2.5,-2.1,1.5,0.9);c.fillRect(-2.5,1.2,1.5,0.9);c.fillRect(1.3,-2.1,1.5,0.9);c.fillRect(1.3,1.2,1.5,0.9);
+    c.fillStyle=kk.color;c.beginPath();c.moveTo(3.3,0);c.lineTo(1.6,-1.5);c.lineTo(-2.8,-1.5);c.lineTo(-2.8,1.5);c.lineTo(1.6,1.5);c.closePath();c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=0.25;c.stroke();
+    c.fillStyle='#fff';c.beginPath();c.arc(-0.5,0,0.95,0,7);c.fill();c.fillStyle=kk.color;c.beginPath();c.arc(-0.5,0,0.5,0,7);c.fill();
+    if(kk.stunT>0){c.rotate(tt*8);c.fillStyle='#fff1a0';c.fillRect(-0.3,-3.2,0.6,1.3);}c.restore();}
+  c.restore();
+  // ---- etiquetas em coordenadas de ecrã (sempre direitas) ----
+  const onS=(p,m)=>p[0]>-m&&p[0]<W+m&&p[1]>-m&&p[1]<H+m;
+  [RACE.from,RACE.to].forEach((s,j)=>{const n=NODES[s.node];const p=toScreen(n.x,n.y);if(!onS(p,80))return;flagS(c,p[0],p[1],j?'#2f8f88':'#555',j?'🏁 Meta: '+s.n:'Partida: '+s.n);});
+  for(const o of CONES){const p=toScreen(o.x,o.y);if(onS(p,40)&&z>1.6)labelS(c,p[0],p[1]-16,'Obras','#ff7a1a','#fff',11);}
+  for(const b of BLOCKS){const p=toScreen(b.x,b.y);if(onS(p,60))labelS(c,p[0],p[1]-22,'⛔ Cortada · '+Math.ceil(b.life)+' s','#d02828','#fff',12);}
+  for(const a of ARTS){if(a.got)continue;const p=toScreen(a.x,a.y);if(!onS(p,120))continue;const bob=Math.sin(tt*3+a.n)*3;
+    c.fillStyle='#f2b544';c.strokeStyle='#8a5a00';c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],11,0,7);c.fill();c.stroke();c.fillStyle='#5a3a00';c.font='800 12px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(a.n,p[0],p[1]+0.5);
+    labelS(c,p[0],p[1]-25+bob,'Art. '+a.n+' · '+ART[a.n][0],'#f2b544','#3a2600',12);}
+  for(const kk of KARTS){const p=toScreen(kk.x,kk.y);if(!onS(p,20))continue;labelS(c,p[0],p[1]+(kk.isPlayer?26:22),kk.isPlayer?'Tu':kk.name,kk.color,'#fff',kk.isPlayer?13:12);}
+  if(flash&&flash.t>0){flash.t-=dt;const p=toScreen(flash.x,flash.y);c.globalAlpha=Math.min(1,flash.t*2);c.strokeStyle='#f29614';c.lineWidth=3;c.beginPath();c.arc(p[0],p[1],14+(0.8-flash.t)*30,0,7);c.stroke();c.globalAlpha=1;}
+  if(!overview){
+    // setas na margem do ecrã para os adversários e para a meta quando estão fora de vista
+    for(const kk of KARTS){if(kk.isPlayer||kk.finished)continue;const p=toScreen(kk.x,kk.y);if(onS(p,-30))continue;edgeMarker(c,p,kk.color,kk.name[0],Math.round(Math.hypot(kk.x-pl.x,kk.y-pl.y))+' m');}
+    const tn=NODES[RACE.to.node];const p=toScreen(tn.x,tn.y);if(!onS(p,-30))edgeMarker(c,p,'#2f8f88','🏁',Math.round(Math.hypot(tn.x-pl.x,tn.y-pl.y))+' m');
+  }
+  if(nt)updStreet(pl,nt);
+}
+function edgeMarker(c,p,col,txt,sub){
+  const cxm=W/2,cym=H/2;const a=Math.atan2(p[1]-cym,p[0]-cxm);
+  const mx=W/2-64,my=H/2-(W<620?150:100);const t=Math.min(Math.abs(mx/Math.cos(a)||1e9),Math.abs(my/Math.sin(a)||1e9));
+  const x=cxm+Math.cos(a)*t,y=cym+Math.sin(a)*t+(W<620?20:0);
+  c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(26,0);c.lineTo(12,-9);c.lineTo(12,9);c.closePath();c.fill();c.restore();
+  c.fillStyle=col;c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(x,y,15,0,7);c.fill();c.stroke();
+  c.fillStyle='#fff';c.font='800 14px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+1);
+  c.font='700 11px system-ui';c.fillStyle='#1b2430';c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(sub,x,y+25);c.fillText(sub,x,y+25);
+}
+function labelS(c,x,y,t,bg,fg,fs){c.font=`700 ${fs}px system-ui,sans-serif`;const w=c.measureText(t).width+12,h=fs+8;c.fillStyle=bg;rr(c,x-w/2,y-h/2,w,h,6);c.fill();c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y+1);}
+function flagS(c,x,y,col,t){c.strokeStyle='#333';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-34);c.stroke();c.fillStyle=col;c.fillRect(x,y-34,20,13);labelS(c,x,y+14,t,col,'#fff',12);}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+
+// ---------- interface ----------
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function updateHud(){
+  if(!RACE)return;const st=standings();const pl=KARTS[0];const rp=remaining(pl);
+  const got=ARTS.filter(a=>a.got).length;
+  $('#hRace').innerHTML=`${esc(RACE.label)}<small>${esc(RACE.from.n)} → ${esc(RACE.to.n)}</small><div class="t">⏱ ${fmt(RACE.t)} · 📜 ${got}/${ARTS.length} artigos</div>`;
+  $('#hStats').innerHTML=st.map((k,j)=>{let gap='';if(!k.isPlayer){if(k.finished)gap='🏁';else if(!pl.finished){const d=Math.round(remaining(k)-rp);gap=d<0?(-d)+' m à frente':d+' m atrás';}}
+    return `<div class="row ${k.isPlayer?'me':''}"><span>${j+1}.º</span><span class="dot" style="background:${k.color}"></span><span>${k.isPlayer?'Tu':esc(k.name)}</span><span class="gap">${gap}</span></div>`;}).join('');
+}
+let lastStreet='';const SYM={L:'↰',S:'↑',R:'↱'};
+function updStreet(pl,nt){
+  let nx='';
+  if(nt.opts.length>1&&nt.sel){nx=`<span class="nx">A seguir: ${SYM[turnDir(pl,nt.sel)]} ${esc(nt.sel.e.name||'rua sem nome')} · ${Math.round(pl.e.len-pl.s)} m</span>`;}
+  const html=`${esc(pl.e.name||'Rua sem nome')} · ${Math.round(pl.v*3.6)} km/h${nx}`;
+  if(html!==lastStreet){$('#street').innerHTML=html;lastStreet=html;}
+}
+const fmt=t=>{const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');};
+let toastT=null;
+function toast(t,kind,dur){const e=$('#toast');e.textContent=t;e.className='on '+(kind||'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='',dur*1000);}
+let cardT=null;
+function showArt(n){$('#cardT').textContent='📜 Artigo '+n+' · '+ART[n][0];$('#cardP').textContent=ART[n][1];const c=$('#card');c.style.display='block';clearTimeout(cardT);cardT=setTimeout(()=>c.style.display='none',5500);}
+$('#card').addEventListener('pointerdown',()=>$('#card').style.display='none');
+// direção: ◀ e ▶ mudam a escolha para o próximo cruzamento (esquerda, em frente, direita)
+function setSteer(s){const pl=KARTS[0];if(pl)pl.steer=s;['L','S','R'].forEach(k=>$('#s'+k).classList.toggle('on',s===k));$('#bL').classList.toggle('sel',s==='L');$('#bR').classList.toggle('sel',s==='R');}
+function steerStep(d){const pl=KARTS[0];if(!pl)return;pl.choiceEdge=null;const o=['L','S','R'];let i=o.indexOf(pl.steer)+d;i=Math.max(0,Math.min(2,i));setSteer(o[i]);beep(660,0.04);}
+function doU(){const pl=KARTS[0];if(RACE&&RACE.state==='race'&&pl&&!pl.finished)uTurn(pl);}
+function brakeDown(){const pl=KARTS[0];if(pl&&RACE&&RACE.state==='race'&&pl.v<0.6&&!INPUT.brake){doU();return;}INPUT.brake=true;$('#bB').classList.add('on');}
+function brakeUp(){INPUT.brake=false;$('#bB').classList.remove('on');}
+function gasDown(){INPUT.gas=true;$('#bA').classList.add('on');}
+function gasUp(){INPUT.gas=false;$('#bA').classList.remove('on');}
+function hold(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(_){}down();});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up));}
+$('#bL').addEventListener('pointerdown',e=>{e.preventDefault();steerStep(-1);});
+$('#bR').addEventListener('pointerdown',e=>{e.preventDefault();steerStep(1);});
+$('#bU').addEventListener('pointerdown',e=>{e.preventDefault();doU();});
+hold($('#bA'),gasDown,gasUp);hold($('#bB'),brakeDown,brakeUp);
+$('#bIn').onclick=()=>{setOverview(false);zoom=Math.min(6,zoom*1.3);};
+$('#bOut').onclick=()=>{setOverview(false);zoom=Math.max(1,zoom/1.3);};
+function setOverview(v){overview=v;$('#bMap').classList.toggle('sel',v);$('#pause').style.display=v&&RACE&&RACE.state!=='done'?'block':'none';if(v){gasUp();brakeUp();}}
+$('#bMap').onclick=()=>setOverview(!overview);
+$('#bGps').onclick=()=>{gps=!gps;$('#bGps').classList.toggle('sel',gps);$('#sS').textContent=gps?'GPS':'↑';toast(gps?'Sem escolheres nada, o kart segue o GPS (artigos e meta)':'GPS desligado: sem escolheres nada, o kart segue em frente','info',2);};
+$('#bAuto').onclick=()=>{autoGas=!autoGas;$('#bAuto').classList.toggle('sel',autoGas);toast(autoGas?'O kart acelera sozinho':'Mantém ▲ premido para acelerar','info',1.6);};
+const KEYS={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowUp:'G',w:'G',W:'G',ArrowDown:'B',s:'B',S:'B'};
+addEventListener('keydown',e=>{
+  if(SCENE&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){SCENE.skip&&SCENE.skip();e.preventDefault();return;}
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(!document.body.classList.contains('racing')){if(e.key==='Enter'&&$('#ov').classList.contains('on')){const b=$('#ovBox .go');if(b){b.click();e.preventDefault();}}return;}
+  const k=KEYS[e.key];
+  if(k==='G'){gasDown();e.preventDefault();return;}
+  if(k==='B'){if(!e.repeat)brakeDown();e.preventDefault();return;}
+  if(e.repeat)return;
+  if(k==='L')steerStep(-1);else if(k==='R')steerStep(1);
+  else if(e.key===' '||e.key==='r'||e.key==='R')doU();
+  else if(e.key==='m'||e.key==='M')setOverview(!overview);
+  else if(e.key==='Enter'&&$('#ov').classList.contains('on')){const b=$('#ovBox .go');if(b)b.click();}
+  else return;e.preventDefault();});
+addEventListener('keyup',e=>{const k=KEYS[e.key];if(k==='G')gasUp();if(k==='B')brakeUp();});
+addEventListener('blur',()=>{gasUp();brakeUp();});
+// clicar ou tocar no mapa: escolhe a viragem do próximo cruzamento conforme o lado onde se clica
+cv.addEventListener('pointerdown',e=>{
+  if(overview){setOverview(false);return;}
+  const pl=KARTS[0];if(!RACE||!pl||pl.finished||RACE.state==='done')return;
+  const nt=nextTurn(pl);
+  if(nt.opts.length<2){toast('Não há cruzamento à frente: segue pela estrada','info',1.2);return;}
+  const [wx,wy]=fromScreen(e.clientX,e.clientY);
+  // 1) clicou mesmo em cima de uma das ruas do cruzamento?
+  let best=null,bd=Infinity;
+  for(const o of nt.opts){for(let d=4;d<=Math.min(80,o.e.len);d+=4){const p=posOn(o.e,o.dir,d);const dd=Math.hypot(p.x-wx,p.y-wy);if(dd<bd){bd=dd;best=o;}}}
+  let choice=null;
+  if(best&&bd*curZ<45)choice=best;
+  else{
+    // 2) senão, conta o lado do clique em relação ao kart: esquerda, frente ou direita
+    const rel=angDiff(pl.h,Math.atan2(wy-pl.y,wx-pl.x));
+    if(Math.abs(rel)>2.5){toast('Para voltar para trás usa ⟲ (ou ▼ com o kart parado)','info',1.6);return;}
+    const side=rel<-0.45?'L':rel>0.45?'R':'S';
+    choice=pickByChoice(nt.opts,inHeading(pl.e,pl.dir),side);
+    if(side!=='S'&&turnDir(pl,choice)==='S'){toast('Neste cruzamento não dá para virar '+(side==='L'?'à esquerda':'à direita'),'info',1.4);}
+  }
+  pl.choiceEdge=choice;const d=turnDir(pl,choice);setSteer(d);pl.choiceEdge=choice;
+  const p=posOn(choice.e,choice.dir,Math.min(25,choice.e.len));flash={x:p.x,y:p.y,t:0.8};
+  toast('Próximo cruzamento: '+SYM[d]+' '+(choice.e.name||'rua sem nome'),'info',1.2);beep(660,0.04);
+});
+// som
+let AC=null,sound=false;
+function initAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+function beep(f,d){if(!sound||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='square';g.gain.value=0.04;g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+0.02);}catch(e){}}
+$('#bSnd').onclick=()=>{initAudio();sound=!sound;$('#bSnd').textContent=sound?'🔊':'🔇';$('#bSnd').classList.toggle('sel',sound);};
+
+// ---------- cenas animadas: introdução, avião C-130, camião, cerimónia, animação dos locais ----------
+const scv=$('#sc'),sx=scv.getContext('2d');
+let VOICE=true,SW=0,SH=0,SDPR=1;
+function sResize(){SDPR=Math.min(2,window.devicePixelRatio||1);SW=innerWidth;SH=innerHeight;const maxPx=1.8e6;if(SW*SH*SDPR*SDPR>maxPx)SDPR=Math.max(0.8,Math.sqrt(maxPx/(SW*SH)));scv.width=Math.round(SW*SDPR);scv.height=Math.round(SH*SDPR);}
+// narração com a voz do sistema (português de Portugal quando existe)
+let ptVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();ptVoice=vs.find(v=>/pt[-_]PT/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null;}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
+function say(text){if(!VOICE)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';if(ptVoice)u.voice=ptVoice;u.rate=1.02;speechSynthesis.speak(u);}catch(e){}}
+function hush(){try{speechSynthesis.cancel();}catch(e){}}
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+// cena genérica: duração, legendas e função de desenho
+function playScene(def){
+  sResize();scv.style.display='block';$('#scUI').classList.add('on');document.body.classList.add('scn');$('#scCap').innerHTML='';
+  const S={t:0,def,cap:-1,done:false};
+  S.end=()=>{if(S.done)return;S.done=true;hush();SCENE=null;scv.style.display='none';$('#scUI').classList.remove('on');document.body.classList.remove('scn');def.onEnd&&def.onEnd();};
+  S.skip=()=>S.end();
+  S.tick=dt=>{
+    if(scv.width!==Math.round(innerWidth*SDPR)||SW!==innerWidth||SH!==innerHeight)sResize();
+    S.t+=dt;const t=S.t;
+    sx.setTransform(SDPR,0,0,SDPR,0,0);
+    def.draw(sx,t,SW,SH);
+    const caps=def.caps||[];let ci=-1;caps.forEach((c,i)=>{if(t>=c.t0)ci=i;});
+    if(ci!==S.cap){S.cap=ci;const c=caps[ci];if(c){$('#scCap').innerHTML=`<b>${esc(c.title||'')}</b><span>${esc(c.sub||'')}</span>`;if(c.say!==false)say((c.title||'')+' '+(c.sub||''));}}
+    $('#scBar').style.width=(100*Math.min(1,t/def.dur))+'%';
+    if(t>=def.dur)S.end();
+  };
+  $('#scSkip').onclick=()=>S.skip();
+  SCENE=S;
+}
+// ---------- desenho: peças reutilizáveis ----------
+function kartSide(c,x,y,s,col,num){ // kart visto de lado, a andar para a direita
+  c.save();c.translate(x,y);c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(0,1,24,4,0,0,7);c.fill();
+  c.fillStyle=col;c.beginPath();c.moveTo(-22,-6);c.lineTo(16,-6);c.quadraticCurveTo(24,-6,24,-2);c.lineTo(24,0);c.lineTo(-22,0);c.closePath();c.fill();
+  c.fillStyle='#1d1d1d';c.fillRect(-20,-10,8,4);c.fillRect(8,-9,10,3);
+  c.fillStyle='#f3d2b3';c.beginPath();c.arc(-4,-14,4,0,7);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.arc(-4,-16,6,Math.PI,2*Math.PI);c.fill();c.fillStyle=col;c.fillRect(-10,-17,12,3);
+  c.fillStyle='#222';for(const wx of [-15,15]){c.beginPath();c.arc(wx,0,5.5,0,7);c.fill();c.fillStyle='#888';c.beginPath();c.arc(wx,0,2,0,7);c.fill();c.fillStyle='#222';}
+  if(num!=null){c.fillStyle='#fff';c.font='bold 7px system-ui';c.textAlign='center';c.fillText(num,4,-1.5);}
+  c.restore();
+}
+function kartTop(c,x,y,h,s,col){c.save();c.translate(x,y);c.rotate(h);c.scale(s,s);c.fillStyle='rgba(0,0,0,.3)';c.fillRect(-2.6,-1.5,5.8,3.4);c.fillStyle='#1d1d1d';c.fillRect(-2.5,-2.1,1.5,0.9);c.fillRect(-2.5,1.2,1.5,0.9);c.fillRect(1.3,-2.1,1.5,0.9);c.fillRect(1.3,1.2,1.5,0.9);c.fillStyle=col;c.beginPath();c.moveTo(3.3,0);c.lineTo(1.6,-1.5);c.lineTo(-2.8,-1.5);c.lineTo(-2.8,1.5);c.lineTo(1.6,1.5);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(-0.5,0,0.95,0,7);c.fill();c.restore();}
+const KCOL=['#e8452a','#2f62d8','#13917f','#b23fa0'];
+// avião de carga C-130 visto de lado (nariz à direita). L = comprimento em píxeis; ramp = 0 (fechada) a 1 (aberta)
+function c130(c,x,y,L,ramp,prop,pitch){
+  c.save();c.translate(x,y);c.rotate(-(pitch||0));const u=L/100;
+  const body='#8b979c',dark='#5f6b70',light='#b7c2c6';
+  // rampa traseira (por baixo da cauda), articulada em (8,-4)
+  c.save();c.translate(10*u,-3*u);c.rotate(ramp*0.5);c.fillStyle=dark;c.fillRect(-16*u,-1.2*u,16*u,2.4*u);c.restore();
+  // fuselagem
+  c.fillStyle=body;c.beginPath();
+  c.moveTo(10*u,-3*u);c.lineTo(88*u,-3*u);c.quadraticCurveTo(100*u,-3*u,100*u,-9*u);c.quadraticCurveTo(99*u,-15*u,90*u,-17*u);
+  c.lineTo(22*u,-17*u);c.quadraticCurveTo(8*u,-17*u,0,-15*u);c.lineTo(0,-13*u);c.quadraticCurveTo(8*u,-9*u,10*u,-3*u);c.closePath();c.fill();
+  c.fillStyle=light;c.fillRect(22*u,-16.4*u,66*u,1.6*u);
+  // cauda
+  c.fillStyle=body;c.beginPath();c.moveTo(0,-15*u);c.lineTo(4*u,-33*u);c.lineTo(11*u,-33*u);c.lineTo(16*u,-17*u);c.closePath();c.fill();
+  c.fillStyle=dark;c.fillRect(-2*u,-17.5*u,16*u,1.6*u);
+  // asa alta (por cima da fuselagem) e dois motores visíveis, pendurados na asa, com as hélices à frente
+  c.fillStyle=dark;c.beginPath();c.moveTo(38*u,-17*u);c.lineTo(41*u,-19.6*u);c.lineTo(70*u,-19.6*u);c.lineTo(72*u,-17*u);c.closePath();c.fill();
+  for(const ex of [46,61]){c.fillStyle='#7c888d';c.beginPath();c.moveTo((ex-5)*u,-18.6*u);c.lineTo((ex+9)*u,-18.6*u);c.quadraticCurveTo((ex+12)*u,-18.6*u,(ex+12)*u,-16.6*u);c.quadraticCurveTo((ex+12)*u,-14.6*u,(ex+9)*u,-14.6*u);c.lineTo((ex-2)*u,-15.4*u);c.closePath();c.fill();
+    c.fillStyle='#4a5559';c.beginPath();c.arc((ex+12.3)*u,-16.6*u,0.9*u,0,7);c.fill();
+    c.fillStyle='rgba(40,40,40,.28)';c.beginPath();c.ellipse((ex+12.6)*u,-16.6*u,0.8*u,6.6*u,0,0,7);c.fill();
+    c.strokeStyle='rgba(30,30,30,.85)';c.lineWidth=0.8*u;c.lineCap='round';const a=prop*25+ex;c.beginPath();c.moveTo((ex+12.6)*u,-16.6*u+Math.sin(a)*6.4*u);c.lineTo((ex+12.6)*u,-16.6*u-Math.sin(a)*6.4*u);c.stroke();}
+  // cabine, janelas, rodas
+  c.fillStyle='#2d3b46';c.beginPath();c.moveTo(91*u,-15*u);c.lineTo(97*u,-12.5*u);c.lineTo(91*u,-12.3*u);c.closePath();c.fill();
+  c.fillStyle='#d9e4ea';for(let i=0;i<7;i++)c.fillRect((30+i*7)*u,-13*u,1.6*u,1.6*u);
+  c.fillStyle=dark;c.beginPath();c.ellipse(52*u,-3*u,11*u,3*u,0,0,7);c.fill();
+  c.fillStyle='#1d1d1d';for(const wx of [46,58,90]){c.beginPath();c.arc(wx*u,-0.6*u,2.4*u,0,7);c.fill();}
+  c.fillStyle='#fff';c.font=`bold ${3.2*u}px system-ui`;c.textAlign='left';c.fillText('ROTA DOS DIREITOS',30*u,-6.5*u);
+  c.restore();
+}
+// mapa simplificado do Atlântico Norte (lon, lat)
+const LANDS=[
+ [[-92,29],[-82,30],[-81,31.5],[-80.5,32.5],[-79,33.5],[-77,34.6],[-75.5,35.5],[-76,37],[-75,38.5],[-74,39.5],[-74,40.6],[-72,41],[-70,41.6],[-70.5,42.5],[-70.6,43.5],[-68,44.4],[-66,45],[-64,45.6],[-61,45.3],[-60,46],[-64,48],[-66,49.2],[-64.5,49.9],[-60,50.2],[-57,51.5],[-56,52.5],[-56,53.8],[-58,54.5],[-60.5,55.5],[-61.5,56.8],[-63,58.5],[-64.5,60.2],[-70,59],[-72,58.5],[-77,60],[-78,62],[-80,64],[-92,64]],
+ [[-59.3,47.6],[-56,47.6],[-53,46.7],[-52.7,48],[-53.5,49.3],[-55.5,49.9],[-56.2,51.5],[-57.5,50.7],[-59.3,48.5]],
+ [[-52,64],[-50,62],[-49,61],[-47,60.6],[-45,60.1],[-43.2,60],[-42,61.3],[-41,62.5],[-40,64]],
+ [[-24,64],[-22,63.8],[-19,63.4],[-15,64.3],[-14,64.8],[-13.5,65.2],[-24,65.5]],
+ [[-10,26],[-10,30],[-9.8,31.6],[-8.6,33.3],[-6.8,34],[-5.9,35.8],[-2,35.1],[1,36.5],[4,36.9],[8.5,36.9],[10.2,37.2],[11,36.8],[10.4,35.5],[11.1,33.3],[15,32.3],[20,31],[26,31],[26,26]],
+ [[-5.6,36],[-6.3,36.8],[-7.4,37.2],[-8.9,37],[-8.8,38.7],[-9.5,38.8],[-8.9,40],[-8.7,41.8],[-9.3,43],[-8,43.7],[-5,43.5],[-2,43.4],[-1.4,44.5],[-1.2,46],[-2.2,47.1],[-4.5,47.9],[-4.7,48.6],[-3,48.8],[-1.6,48.6],[-1.9,49.7],[-1.2,49.4],[0.2,49.5],[1.5,50.1],[1.6,51],[2.5,51.1],[3.6,51.4],[4.5,52.5],[5,53.3],[7,53.6],[8.6,53.9],[8.6,55.5],[8.1,56.8],[10.5,57.7],[10.5,56],[12.5,55.6],[11.9,54.2],[14,54],[20,54.5],[26,55],[26,40],[23,40],[22.5,38],[21,37],[19.5,41.8],[15.5,43.9],[13.7,45.6],[12.3,45.3],[12.5,44],[14,42.5],[16,41.5],[18.5,40.2],[17,40.3],[16.6,38.9],[15.7,38],[15.6,40],[14,40.8],[12.5,41.4],[11,42.4],[10.2,43.9],[8.7,44.4],[7.5,43.8],[6,43.1],[4.5,43.4],[3,43.1],[3.2,41.9],[1,41],[0.2,39.8],[-0.4,39],[0.2,38.7],[-0.7,37.6],[-2.1,36.7],[-4.4,36.7]],
+ [[-5.7,50],[-3.5,50.3],[0,50.8],[1.4,51.3],[1.7,52.6],[0.3,53.4],[-0.2,54.5],[-1.6,55.6],[-2.2,56.3],[-1.8,57.6],[-3.3,58.6],[-5,58.6],[-6.2,57.5],[-5.6,56.3],[-5.8,55.3],[-4.9,54.8],[-3.4,54.9],[-3.3,54.2],[-3,53.4],[-4.6,53.3],[-4.3,52.6],[-5.3,51.9],[-4.2,51.6],[-3.1,51.4],[-4.6,51.1]],
+ [[-6,52.2],[-6.2,53.3],[-6,54],[-5.6,54.6],[-6.2,55.2],[-7.4,55.4],[-8.3,55.2],[-8.7,54.3],[-10,54.2],[-9.9,53.4],[-10.3,52.1],[-9.6,51.6],[-8.2,51.8]],
+ [[5,58.8],[6,58.1],[7.5,58],[9.5,59],[10.6,59.8],[11.2,59.1],[12.4,56.5],[12.9,55.4],[14.3,55.5],[16,56.2],[16.6,57.5],[18.7,59.4],[17.6,61],[17.3,64],[12,65],[5,62.5],[5.2,61]],
+ [[9.4,43],[9.5,42],[9.2,41.4],[8.6,41.9],[8.7,42.6]],[[9.7,41],[9.8,39.4],[9,39],[8.4,39],[8.4,40.6],[9.2,41.2]],[[12.4,38],[15.6,38.2],[15.1,36.7],[12.6,37.6]]
+];
+function mapView(W,H,lon0,lon1,lat0,lat1){ // devolve projeção que cabe no ecrã
+  const kx=Math.cos(46*Math.PI/180);const ww=(lon1-lon0)*kx,hh=(lat1-lat0);const s=Math.min(W/ww,H/hh);
+  const ox=(W-ww*s)/2,oy=(H-hh*s)/2;return (lon,lat)=>[ox+(lon-lon0)*kx*s,oy+(lat1-lat)*s];
+}
+function drawWorld(c,W,H,P){
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a6f97');g.addColorStop(1,'#1d4e6e');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;for(let lo=-90;lo<=30;lo+=10){const a=P(lo,25),b=P(lo,66);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();}
+  for(let la=25;la<=66;la+=5){const a=P(-95,la),b=P(30,la);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();}
+  for(const poly of LANDS){c.beginPath();poly.forEach((q,i)=>{const p=P(q[0],q[1]);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);});c.closePath();c.fillStyle='#d9cfae';c.fill();c.strokeStyle='#b8ab83';c.lineWidth=1.2;c.stroke();}
+}
+function cityDot(c,P,lon,lat,name,col,big){const p=P(lon,lat);c.fillStyle=col;c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(p[0],p[1],big?9:6,0,7);c.fill();c.stroke();
+  c.font='800 15px system-ui';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.6)';c.fillStyle='#fff';c.textAlign='center';c.strokeText(name,p[0],p[1]-16);c.fillText(name,p[0],p[1]-16);}
+function arcPath(P,a,b,t){ // ponto ao longo de um arco entre duas cidades
+  const p0=P(a.lon,a.lat),p1=P(b.lon,b.lat);const mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2-Math.hypot(p1[0]-p0[0],p1[1]-p0[1])*0.22;
+  const u=1-t;return [u*u*p0[0]+2*u*t*mx+t*t*p1[0],u*u*p0[1]+2*u*t*my+t*t*p1[1]];
+}
+function planeTop(c,x,y,a,s){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);c.fillStyle='#eef2f4';c.strokeStyle='#4a565c';c.lineWidth=0.08;
+  c.beginPath();c.ellipse(0,0,1.6,0.22,0,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(0.3,-1.5);c.lineTo(0.55,-1.5);c.lineTo(0.5,1.5);c.lineTo(0.25,1.5);c.closePath();c.fill();c.stroke();
+  c.beginPath();c.moveTo(-1.35,-0.55);c.lineTo(-1.2,-0.55);c.lineTo(-1.2,0.55);c.lineTo(-1.35,0.55);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#4a565c';for(const yy of [-1.0,-0.55,0.55,1.0])c.fillRect(0.55,yy-0.07,0.25,0.14);c.restore();}
+function cloud(c,x,y,s,a){c.fillStyle=`rgba(255,255,255,${a})`;c.beginPath();c.arc(x,y,20*s,0,7);c.arc(x+22*s,y-8*s,26*s,0,7);c.arc(x+48*s,y,20*s,0,7);c.rect(x,y,48*s,20*s);c.fill();}
+function skyline(c,W,base,seed0,col,maxH,ruin){let s=seed0;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};c.fillStyle=col;let x=-20;
+  while(x<W+20){const w=30+r()*60,h=maxH*(0.3+r()*0.7);c.beginPath();c.moveTo(x,base);c.lineTo(x,base-h);if(ruin){c.lineTo(x+w*0.3,base-h+r()*30);c.lineTo(x+w*0.5,base-h-r()*12);c.lineTo(x+w*0.7,base-h+r()*40);}c.lineTo(x+w,base-h*(ruin?0.7:1));c.lineTo(x+w,base);c.closePath();c.fill();x+=w+2;}}
+// ---------- introdução (tipo vídeo) ----------
+function introScene(onEnd){
+  const D=[8,7.5,9.5,8,9.5,8];const T0=[];let acc=0;D.forEach(d=>{T0.push(acc);acc+=d;});
+  playScene({dur:acc,onEnd,caps:INTRO.map((s,i)=>({t0:T0[i],title:s.t,sub:s.s})),
+    draw(c,t,W,H){
+      let i=0;while(i<D.length-1&&t>=T0[i+1])i++;const lt=t-T0[i],d=D[i],f=Math.min(1,lt/0.8,(d-lt)/0.6+0.2);
+      const k=INTRO[i].k;c.save();
+      if(k==='war'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a2a2a');g.addColorStop(1,'#8a5a3a');c.fillStyle=g;c.fillRect(0,0,W,H);
+        c.save();c.translate(-lt*6,0);skyline(c,W+80,H*0.78,7,'#2a1d1a',H*0.35,true);c.restore();
+        c.fillStyle='#1a1210';c.fillRect(0,H*0.78,W,H);
+        for(let j=0;j<40;j++){const ph=(j*0.37+lt*0.07)%1;c.fillStyle=`rgba(90,80,75,${0.35*(1-ph)})`;c.beginPath();c.arc((j*97)%W+Math.sin(j+lt)*20,H*0.75-ph*H*0.6,20+ph*60,0,7);c.fill();}
+      } else if(k==='un'){c.fillStyle='#1f5f9e';c.fillRect(0,0,W,H);const R=Math.min(W,H)*0.2,cx0=W/2,cy0=H*0.4;
+        c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.beginPath();c.arc(cx0,cy0,R,0,7);c.stroke();
+        for(let m=0;m<6;m++){const ph=((m/6+lt*0.05)%1)*Math.PI;c.beginPath();c.ellipse(cx0,cy0,Math.abs(Math.cos(ph))*R,R,0,0,7);c.stroke();}
+        for(const la of [-0.6,-0.3,0,0.3,0.6]){const yy=cy0+la*R,ww=Math.sqrt(1-la*la)*R;c.beginPath();c.moveTo(cx0-ww,yy);c.lineTo(cx0+ww,yy);c.stroke();}
+        c.strokeStyle='#fff';c.fillStyle='#fff';for(const sd of [-1,1]){for(let l=0;l<9;l++){const a=Math.PI/2+sd*(0.35+l*0.25),rr2=R*1.28;const lx=cx0+Math.cos(a)*rr2*sd*-1*-1,ly=cy0+Math.sin(a)*rr2;c.save();c.translate(cx0+sd*Math.sin(l*0.25+0.35)*rr2,cy0+Math.cos(l*0.25+0.35)*rr2);c.rotate(-sd*(l*0.25+0.35)+(sd>0?0:Math.PI));c.beginPath();c.ellipse(0,0,R*0.12,R*0.045,0.6,0,7);c.fill();c.restore();}}
+        const n=Math.floor(clamp(lt/d,0,1)*24);for(let j=0;j<n;j++){const a=j/24*Math.PI*2+lt*0.2;const fx=cx0+Math.cos(a)*R*1.75,fy=cy0+Math.sin(a)*R*1.75*0.55+R*0.2;const cols=['#e8452a','#f2b544','#2f8f88','#ffffff','#3d6fd8','#c04fa0','#13917f'];c.fillStyle=cols[j%7];c.fillRect(fx-9,fy-6,18,12);c.strokeStyle='#333';c.lineWidth=1;c.beginPath();c.moveTo(fx-9,fy-6);c.lineTo(fx-9,fy+14);c.stroke();}
+      } else if(k==='table'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5a4636');g.addColorStop(1,'#2e241c');c.fillStyle=g;c.fillRect(0,0,W,H);
+        c.fillStyle='rgba(255,230,180,.12)';for(let j=0;j<5;j++){c.fillRect(W*(0.1+j*0.18),H*0.08,W*0.09,H*0.3);}
+        const ty=H*0.55;for(let j=0;j<9;j++){const px=W*(0.12+j*0.095),stand=j===4;const hy=stand?ty-H*0.22:ty-H*0.12;c.fillStyle=stand?'#3a2a4a':'#1f1a17';c.beginPath();c.arc(px,hy,H*0.035,0,7);c.fill();c.fillRect(px-H*0.04,hy+H*0.03,H*0.08,stand?H*0.2:H*0.1);}
+        c.fillStyle='#6b4a2e';c.beginPath();c.moveTo(W*0.05,ty);c.lineTo(W*0.95,ty);c.lineTo(W*1.02,ty+H*0.12);c.lineTo(-W*0.02,ty+H*0.12);c.closePath();c.fill();
+        c.fillStyle='#ffd27a';c.font='700 15px system-ui';c.textAlign='center';c.fillText('Eleanor Roosevelt',W*0.12+4*W*0.095,ty-H*0.3);
+        const pw=Math.min(W*0.6,520),px0=W/2-pw/2,py0=ty+H*0.02;c.fillStyle='#fbf6e8';c.save();c.translate(W/2,py0+40);c.rotate(-0.02);c.fillRect(-pw/2,-30,pw,110);c.restore();
+        const txt=ART[1][1];const nch=Math.floor(clamp((lt-0.8)/(d-2),0,1)*txt.length);c.fillStyle='#2a2a2a';c.font=`${Math.max(13,Math.min(18,pw/30))}px Georgia,serif`;c.textAlign='left';
+        wrapText(c,'Artigo 1.º — '+txt.slice(0,nch)+(nch<txt.length&&Math.floor(lt*3)%2?'|':''),px0+16,py0+30,pw-32,22);
+      } else if(k==='route'){const P=mapView(W,H*0.86,-82,16,32,58);drawWorld(c,W,H,P);
+        const A={lon:-73.97,lat:40.75},B={lon:6.14,lat:46.21},C={lon:2.29,lat:48.86};const p1=clamp((lt-0.6)/3.2,0,1),p2=clamp((lt-4.2)/2.2,0,1);
+        c.strokeStyle='#ffd27a';c.lineWidth=3;c.setLineDash([8,7]);c.beginPath();for(let s=0;s<=p1;s+=0.02){const q=arcPath(P,A,B,s);s?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);}c.stroke();
+        if(p2>0){c.beginPath();for(let s=0;s<=p2;s+=0.05){const q=arcPath(P,B,C,s);s?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);}c.stroke();}c.setLineDash([]);
+        cityDot(c,P,A.lon,A.lat,'Nova Iorque · 1947','#2f62d8',true);if(p1>0.95)cityDot(c,P,B.lon,B.lat,'Genebra · 1947','#c62f2f',true);if(p2>0.95)cityDot(c,P,C.lon,C.lat,'Paris · 1948','#22405e',true);
+      } else if(k==='paris'||k==='ceremony'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1a33');g.addColorStop(1,'#33406b');c.fillStyle=g;c.fillRect(0,0,W,H);
+        for(let j=0;j<70;j++){c.fillStyle=`rgba(255,255,255,${0.3+0.5*Math.abs(Math.sin(j*3.1+lt))})`;c.fillRect((j*137)%W,(j*71)%(H*0.5),2,2);}
+        eiffelSide(c,W*0.78,H*0.8,H*0.62);
+        c.fillStyle='#1b2236';c.beginPath();c.moveTo(0,H*0.8);c.lineTo(W*0.08,H*0.62);c.lineTo(W*0.34,H*0.6);c.lineTo(W*0.36,H*0.8);c.closePath();c.fill();
+        c.beginPath();c.moveTo(W*0.42,H*0.8);c.lineTo(W*0.44,H*0.6);c.lineTo(W*0.62,H*0.62);c.lineTo(W*0.66,H*0.8);c.closePath();c.fill();
+        c.fillStyle='rgba(255,220,150,.75)';for(let j=0;j<14;j++){c.fillRect(W*(0.04+j*0.022),H*0.67,4,9);c.fillRect(W*(0.45+j*0.014),H*0.67,4,9);}
+        c.fillStyle='#10141f';c.fillRect(0,H*0.8,W,H*0.2);
+        const u=ease((lt-1)/2.5);if(u>0){const sw=Math.min(W*0.5,430)*u,sh=Math.min(H*0.26,200);c.fillStyle='#f6ecd2';c.fillRect(W/2-sw/2,H*0.2,sw,sh);c.fillStyle='#c9a65a';c.fillRect(W/2-sw/2-8,H*0.2-6,8,sh+12);c.fillRect(W/2+sw/2,H*0.2-6,8,sh+12);
+          if(u>0.95){c.fillStyle='#22405e';c.textAlign='center';c.font=`800 ${Math.min(22,sw/18)}px Georgia,serif`;c.fillText('Declaração Universal',W/2,H*0.2+sh*0.3);c.fillText('dos Direitos Humanos',W/2,H*0.2+sh*0.3+26);
+            c.font='600 15px system-ui';c.fillStyle='#5a4a2a';c.fillText(k==='ceremony'?'10 de dezembro de 1948 · Paris':'48 a favor · 0 contra · 8 abstenções',W/2,H*0.2+sh*0.78);}}
+        if(lt>3){for(let j=0;j<5;j++){const ph=((lt*0.45+j*0.21)%1);const fx=W*(0.15+j*0.17),fy=H*0.45-ph*H*0.3;const cols=['#ffd27a','#e8684a','#7fd3c7','#fff','#c9a0ff'];c.strokeStyle=cols[j];c.globalAlpha=1-ph;c.lineWidth=2;for(let r=0;r<12;r++){const a=r/12*Math.PI*2;c.beginPath();c.moveTo(fx+Math.cos(a)*ph*30,fy+Math.sin(a)*ph*30);c.lineTo(fx+Math.cos(a)*ph*60,fy+Math.sin(a)*ph*60);c.stroke();}c.globalAlpha=1;}}
+      } else if(k==='karts'){c.fillStyle='#4a4f55';c.fillRect(0,0,W,H);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=4;c.setLineDash([30,24]);for(const yy of [0.35,0.65]){c.beginPath();c.moveTo(0,H*yy);c.lineTo(W,H*yy);c.stroke();}c.setLineDash([]);
+        for(let j=0;j<12;j++){c.fillStyle=j%2?'#fff':'#111';c.fillRect(W*0.62,H*0.2+j*H*0.05,16,H*0.05);}
+        const go=lt>4.6;const s=Math.min(W,H)/90;
+        for(let j=0;j<4;j++){const x0=W*0.5+(go?(lt-4.6)**2*W*0.25*(1+j*0.07):Math.sin(lt*40+j)*1.2);kartTop(c,x0,H*(0.28+j*0.15),0,s*1.6,KCOL[j]);}
+        const lights=Math.min(3,Math.floor(lt/1.2));for(let j=0;j<3;j++){c.fillStyle=go?'#2bd46b':(j<lights?'#e8452a':'#333');c.beginPath();c.arc(W*0.2+j*40,H*0.14,15,0,7);c.fill();}
+        c.textAlign='center';c.font=`900 ${Math.min(64,W/11)}px system-ui`;c.lineJoin='round';c.lineWidth=8;c.strokeStyle='rgba(20,24,30,.85)';c.strokeText('Rota dos Direitos',W/2,H*0.5+Math.min(64,W/11)*0.35);c.fillStyle='#fff';c.fillText('Rota dos Direitos',W/2,H*0.5+Math.min(64,W/11)*0.35);
+      }
+      c.restore();
+      c.fillStyle=`rgba(0,0,0,${1-clamp(f,0,1)})`;c.fillRect(0,0,W,H);
+      const vg=c.createLinearGradient(0,H*0.55,0,H);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.65)');c.fillStyle=vg;c.fillRect(0,H*0.55,W,H*0.45);
+    }});
+}
+function wrapText(c,t,x,y,w,lh){const ws=t.split(' ');let line='';for(const wd of ws){const tt=line?line+' '+wd:wd;if(c.measureText(tt).width>w&&line){c.fillText(line,x,y);y+=lh;line=wd;}else line=tt;}c.fillText(line,x,y);}
+function eiffelSide(c,x,base,h){c.save();c.strokeStyle='#2b2f45';c.fillStyle='#2b2f45';c.lineWidth=2;const w=h*0.38;
+  c.beginPath();c.moveTo(x-w/2,base);c.quadraticCurveTo(x-w*0.18,base-h*0.35,x-w*0.04,base-h*0.92);c.lineTo(x+w*0.04,base-h*0.92);c.quadraticCurveTo(x+w*0.18,base-h*0.35,x+w/2,base);c.lineTo(x+w*0.32,base);c.quadraticCurveTo(x,base-h*0.24,x-w*0.32,base);c.closePath();c.fill();
+  c.fillRect(x-w*0.3,base-h*0.2,w*0.6,h*0.025);c.fillRect(x-w*0.15,base-h*0.45,w*0.3,h*0.02);c.fillRect(x-2,base-h,4,h*0.1);
+  c.fillStyle='rgba(255,210,120,.9)';for(let j=0;j<16;j++){const yy=base-h*(j/16)*0.9,ww=w*0.5*(1-j/16)**1.6;if((j+Math.floor(performance.now()/300))%3===0){c.fillRect(x-ww,yy,2,2);c.fillRect(x+ww,yy,2,2);}}
+  c.restore();}
+// ---------- avião C-130 entre países ----------
+function c130Scene(fromC,toC,onEnd){
+  const km=Math.round(geoDist(fromC.lat,fromC.lon,toC.lat,toC.lon)/100)*100;const atl=fromC.id==='ny'||toC.id==='ny';
+  playScene({dur:19,onEnd,caps:[
+    {t0:0,title:'Os karts sobem para o avião',sub:'Um avião de carga C-130 Hercules leva os quatro karts de '+fromC.n+' para '+toC.n+'.'},
+    {t0:7,title:'Descolagem!',sub:'',say:false},
+    {t0:10,title:fromC.n+' → '+toC.n,sub:'Cerca de '+km.toLocaleString('pt-PT')+' km'+(atl?' sobre o oceano Atlântico.':' sobre a Europa.')},
+    {t0:15.5,title:'Bem-vindos a '+toC.n+'!',sub:toC.pais+' '+toC.flag}],
+    draw(c,t,W,H){
+      const L=Math.min(W*0.62,700),gy=H*0.72;
+      const ground=(off)=>{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8ec5e8');g.addColorStop(1,'#d8eef9');c.fillStyle=g;c.fillRect(0,0,W,H);
+        for(let j=0;j<6;j++)cloud(c,((j*230-off*0.2)%(W+300)+W+300)%(W+300)-150,H*(0.12+(j%3)*0.08),0.9+(j%2)*0.4,0.85);
+        c.fillStyle='#7b8b6b';c.fillRect(0,gy+18,W,H);c.fillStyle='#5d6166';c.fillRect(0,gy-4,W,30);c.fillStyle='#fff';for(let x=((-off)%80+80)%80-80;x<W;x+=80)c.fillRect(x,gy+9,40,4);};
+      if(t<10){
+        let px=W*0.32,py=gy,pitch=0,ramp=1,off=0;
+        if(t>5.5)ramp=1-clamp((t-5.5)/1.2,0,1);
+        if(t>7){const u=t-7;off=u*u*120;pitch=clamp((u-1.6)*0.25,0,0.22);py=gy-Math.max(0,u-1.6)**2*90;px+=Math.max(0,u-1.6)**2*40;}
+        ground(off);
+        // karts a entrar pela rampa (por trás do avião)
+        for(let j=0;j<4;j++){const start=0.6+j*1.05,u=clamp((t-start)/1.6,0,1);if(t>7)continue;const rx=px+10*L/100,hx=px-6*L/100;
+          let kx=-60+u*(hx+60),ky=gy-6;if(u>0.75){const v=(u-0.75)/0.25;kx=hx+v*(rx-hx+L*0.12);ky=gy-6-v*L*0.03;}if(u>=1)continue;kartSide(c,kx,ky,Math.max(0.9,L/420),KCOL[j],j+1);}
+        c130(c,px,py,L,ramp,t,pitch);
+      } else if(t<15.5){
+        const P=mapView(W,H*0.86,atl?-82:-6,atl?16:14,atl?32:40,atl?58:52);drawWorld(c,W,H,P);
+        const u=ease((t-10)/5);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2.5;c.setLineDash([7,7]);c.beginPath();for(let s=0;s<=u;s+=0.01){const q=arcPath(P,fromC,toC,s);s?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);}c.stroke();c.setLineDash([]);
+        cityDot(c,P,fromC.lon,fromC.lat,fromC.n,fromC.col,false);cityDot(c,P,toC.lon,toC.lat,toC.n,toC.col,true);
+        const q=arcPath(P,fromC,toC,u),q2=arcPath(P,fromC,toC,Math.min(1,u+0.01));planeTop(c,q[0],q[1],Math.atan2(q2[1]-q[1],q2[0]-q[0]),Math.min(W,H)/26);
+        for(let j=0;j<5;j++)cloud(c,((j*300-(t-10)*120)%(W+400)+W+400)%(W+400)-200,H*(0.15+j*0.15),1.4,0.25);
+      } else {
+        const u=t-15.5;ground(0);
+        const land=clamp(u/1.6,0,1);const px=W*0.32-(1-ease(land))*W*0.5,py=gy-(1-land)**2*H*0.35;const ramp=clamp((u-1.9)/0.8,0,1);
+        for(let j=0;j<4;j++){const v=clamp((u-2.4-j*0.15)/0.9,0,1);if(v<=0)continue;const hx=px-6*L/100;kartSide(c,hx-v*(W*0.35+j*60),gy-6,Math.max(0.9,L/420),KCOL[j],j+1);}
+        c130(c,px,py,L,ramp,t,(1-land)*0.08);
+      }
+    }});
+}
+function geoDist(a1,o1,a2,o2){const r=Math.PI/180,dl=(a2-a1)*r,dn=(o2-o1)*r;const h=Math.sin(dl/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h));}
+// ---------- camião (mudança de zona na mesma cidade) ----------
+function truckScene(title,sub,onEnd){
+  playScene({dur:6,onEnd,caps:[{t0:0,title,sub}],draw(c,t,W,H){
+    const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9fd0ee');g.addColorStop(1,'#e3f2fb');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.save();c.translate(-t*40,0);skyline(c,W+300,H*0.7,11,'#9aa9b3',H*0.3,false);c.restore();
+    c.save();c.translate(-t*90,0);skyline(c,W+600,H*0.72,23,'#6f8290',H*0.22,false);c.restore();
+    c.fillStyle='#55595e';c.fillRect(0,H*0.72,W,H);c.fillStyle='#fff';for(let x=-((t*300)%90);x<W;x+=90)c.fillRect(x,H*0.8,45,5);
+    const x=W*0.25+Math.sin(t*2)*4,y=H*0.75,s=Math.min(W,H)/360;c.save();c.translate(x,y);c.scale(s,s);
+    c.fillStyle='#e9ecef';c.fillRect(0,-40,220,8);c.fillStyle='#c62f2f';c.fillRect(220,-70,60,60);c.fillStyle='#bfe0f2';c.fillRect(250,-64,24,22);
+    c.fillStyle='#333';for(const wx of [30,90,250]){c.beginPath();c.arc(wx,-6,13,0,7);c.fill();}c.fillStyle='#6c757d';c.fillRect(0,-32,280,14);c.restore();
+    for(let j=0;j<4;j++)kartSide(c,x+(20+j*52)*s+24*s,y-44*s,s*0.95,KCOL[j],j+1);
+  }});
+}
+// ---------- cerimónia final ----------
+function ceremonyScene(onEnd){
+  playScene({dur:11,onEnd,caps:[{t0:0,title:'Chegaste ao Palais de Chaillot!',sub:'Foi aqui que, a 10 de dezembro de 1948, a Declaração Universal dos Direitos Humanos foi aprovada.'},
+    {t0:6,title:'Os 30 artigos são de todos.',sub:'Agora também os conheces. Conta a outras pessoas o que aprendeste!'}],
+    draw(c,t,W,H){introDrawOnly(c,t,W,H);}});
+}
+function introDrawOnly(c,t,W,H){ // reutiliza o desenho da cena de Paris
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1a33');g.addColorStop(1,'#33406b');c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let j=0;j<70;j++){c.fillStyle=`rgba(255,255,255,${0.3+0.5*Math.abs(Math.sin(j*3.1+t))})`;c.fillRect((j*137)%W,(j*71)%(H*0.5),2,2);}
+  eiffelSide(c,W*0.78,H*0.8,H*0.62);
+  c.fillStyle='#1b2236';c.beginPath();c.moveTo(0,H*0.8);c.lineTo(W*0.08,H*0.62);c.lineTo(W*0.34,H*0.6);c.lineTo(W*0.36,H*0.8);c.closePath();c.fill();
+  c.beginPath();c.moveTo(W*0.42,H*0.8);c.lineTo(W*0.44,H*0.6);c.lineTo(W*0.62,H*0.62);c.lineTo(W*0.66,H*0.8);c.closePath();c.fill();
+  c.fillStyle='rgba(255,220,150,.75)';for(let j=0;j<14;j++){c.fillRect(W*(0.04+j*0.022),H*0.67,4,9);c.fillRect(W*(0.45+j*0.014),H*0.67,4,9);}
+  c.fillStyle='#10141f';c.fillRect(0,H*0.8,W,H*0.2);
+  for(let j=0;j<4;j++)kartSide(c,W*(0.3+j*0.08),H*0.86,Math.min(W,H)/420,KCOL[j],j+1);
+  const n=Math.min(30,Math.floor(t*4));c.font='800 14px system-ui';c.textAlign='center';
+  for(let j=0;j<n;j++){const a=j/30*Math.PI*2+t*0.3,R=Math.min(W,H)*0.24;const x=W/2+Math.cos(a)*R*1.3,y=H*0.33+Math.sin(a)*R*0.7;c.fillStyle='#f2b544';c.beginPath();c.arc(x,y,13,0,7);c.fill();c.fillStyle='#3a2600';c.fillText(j+1,x,y+5);}
+  for(let j=0;j<6;j++){const ph=((t*0.45+j*0.17)%1);const fx=W*(0.1+j*0.16),fy=H*0.4-ph*H*0.3;const cols=['#ffd27a','#e8684a','#7fd3c7','#fff','#c9a0ff','#8fd16b'];c.strokeStyle=cols[j];c.globalAlpha=1-ph;c.lineWidth=2;for(let r=0;r<12;r++){const a=r/12*Math.PI*2;c.beginPath();c.moveTo(fx+Math.cos(a)*ph*30,fy+Math.sin(a)*ph*30);c.lineTo(fx+Math.cos(a)*ph*60,fy+Math.sin(a)*ph*60);c.stroke();}c.globalAlpha=1;}
+  const vg=c.createLinearGradient(0,H*0.55,0,H);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.65)');c.fillStyle=vg;c.fillRect(0,H*0.55,W,H*0.45);
+}
+// ---------- animação do local de chegada (edifícios reais do OpenStreetMap em 2,5D) ----------
+const acv=$('#arrCv'),ax=acv.getContext('2d');let ARR=null;
+function arrivalScene(place){
+  const d=MAPS[place.map];const [fx,fy]=llOn(d,place.focus[0],place.focus[1]);
+  let R=place.landmark==='eiffel'?260:place.landmark==='jet'?330:200;
+  const cen=p=>{let cx=0,cy=0,n=p.length/2;for(let k=0;k<p.length;k+=2){cx+=p[k];cy+=p[k+1];}return [cx/n,cy/n];};
+  const ext=p=>{const b=bboxOf(p);return Math.max(b[2]-b[0],b[3]-b[1]);};
+  // edifícios principais do lugar (pelo nome do OpenStreetMap, ou o mais perto do ponto em foco)
+  const kre=place.kb&&place.kb!=='near'?new RegExp(place.kb):null;
+  const keys=new Set();let near=null,nd=1e9;
+  for(const b of d.b){const c=cen(b[0]);const dd=Math.hypot(c[0]-fx,c[1]-fy);if(dd>R*1.5)continue;
+    if(kre&&b[2]>=0&&kre.test(d.names[b[2]]))keys.add(b);if(place.kb==='near'&&dd<nd){nd=dd;near=b;}}
+  if(near)keys.add(near);
+  for(const b of keys){const c=cen(b[0]);R=Math.max(R,Math.hypot(c[0]-fx,c[1]-fy)+ext(b[0])*0.62);}
+  R=Math.min(R,330);
+  const inR=p=>{for(let k=0;k<p.length;k+=2)if(Math.hypot(p[k]-fx,p[k+1]-fy)<R)return true;return false;};
+  const blds=[];for(const b of d.b){if(!inR(b[0]))continue;const p=b[0];
+    if(place.landmark==='eiffel'){const c=cen(p);if(Math.hypot(c[0]-fx,c[1]-fy)<68)continue;} // a torre é desenhada à parte
+    let a=0;for(let k=0;k<p.length-2;k+=2)a+=p[k]*p[k+3]-p[k+2]*p[k+1];
+    blds.push({p,h:Math.min(b[1],place.map==='un'?170:80),cw:a>0,name:b[2]>=0?d.names[b[2]]:'',key:keys.has(b)});}
+  const keyH=Math.max(0,...blds.filter(b=>b.key).map(b=>b.h));
+  const roads=d.edges.filter(e=>inR(e[2])).map(e=>({p:e[2],w:{primary:13,secondary:11,tertiary:10}[d.cls[e[4]]]||7}));
+  const water=d.w.filter(inR),green=d.g.filter(inR);
+  ARR={place,fx,fy,R,blds,keyH,roads,water,green,t:0};
+}
+function llOn(d,lat,lon){return [(lon-d.lon0)*111320*Math.cos(d.lat0*Math.PI/180),(d.lat0-lat)*111200];}
+function arrivalFrame(dt){
+  if(!ARR)return;ARR.t+=dt;const A=ARR,t=A.t;
+  const r=acv.getBoundingClientRect();const w=Math.max(10,r.width),h=Math.max(10,r.height);const dpr=Math.max(0.8,Math.min(2,window.devicePixelRatio||1,Math.sqrt(1.4e6/(w*h))));
+  if(acv.width!==Math.round(w*dpr)||acv.height!==Math.round(h*dpr)){acv.width=Math.round(w*dpr);acv.height=Math.round(h*dpr);}
+  const c=ax;c.setTransform(dpr,0,0,dpr,0,0);
+  const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#8fc3e6');sky.addColorStop(1,'#eaf4fb');c.fillStyle=sky;c.fillRect(0,0,w,h);
+  const th=-0.6+t*0.16,tilt=0.95-0.15*ease(t/4),cs=Math.cos(th),sn=Math.sin(th),ct=Math.cos(tilt),st=Math.sin(tilt);
+  const zoomIn=1.25-0.35*ease(t/5);const sc=Math.min(w,h*1.25)/(A.R*2*zoomIn)*0.95;const ox=w/2,oy=h*0.58;
+  const P=(x,y,z)=>{const dx=x-A.fx,dy=y-A.fy;const rx=dx*cs-dy*sn,ry=dx*sn+dy*cs;return [ox+rx*sc,oy+ry*sc*ct-z*sc*st,ry];};
+  const poly=(pts,z)=>{c.beginPath();for(let k=0;k<pts.length;k+=2){const q=P(pts[k],pts[k+1],z);k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);}c.closePath();};
+  // chão
+  c.save();c.beginPath();const g0=P(A.fx,A.fy,0);c.ellipse(g0[0],g0[1],A.R*sc,A.R*sc*ct,0,0,7);c.fillStyle='#e8e2d4';c.fill();c.clip();
+  c.fillStyle='#bfe0a3';for(const p of A.green){poly(p,0);c.fill();}
+  c.fillStyle='#8cc3e3';for(const p of A.water){poly(p,0);c.fill();}
+  c.lineCap='round';c.lineJoin='round';
+  for(const rd of A.roads){c.strokeStyle='#b9ad9a';c.lineWidth=(rd.w+2)*sc;c.beginPath();for(let k=0;k<rd.p.length;k+=2){const q=P(rd.p[k],rd.p[k+1],0);k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);}c.stroke();}
+  for(const rd of A.roads){c.strokeStyle='#fbfaf6';c.lineWidth=rd.w*sc;c.beginPath();for(let k=0;k<rd.p.length;k+=2){const q=P(rd.p[k],rd.p[k+1],0);k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);}c.stroke();}
+  c.restore();
+  // edifícios: ordenar do mais longe para o mais perto
+  const grow=ease(t/2.2);
+  const items=A.blds.map(b=>{let m=-1e9;for(let k=0;k<b.p.length;k+=2){const q=P(b.p[k],b.p[k+1],0);if(q[2]>m)m=q[2];}return {b,m};});
+  if(A.place.landmark)items.push({lm:A.place.landmark,m:0});
+  items.sort((a,b)=>a.m-b.m);
+  const L=[-0.5,-0.7];
+  for(const it of items){
+    if(it.lm){drawLandmark(c,it.lm,P,t,sc);continue;}
+    const b=it.b,p=b.p,hh=b.h*grow,isKey=b.key;const base=isKey?[232,178,70]:[214,203,187];
+    for(let k=0;k<p.length-2;k+=2){const x1=p[k],y1=p[k+1],x2=p[k+2],y2=p[k+3];let nx=y2-y1,ny=-(x2-x1);if(!b.cw){nx=-nx;ny=-ny;}
+      const rny=nx*sn+ny*cs;if(rny<=0)continue;const lum=0.62+0.38*Math.max(0,(nx*L[0]+ny*L[1])/(Math.hypot(nx,ny)||1));
+      const a=P(x1,y1,0),bq=P(x2,y2,0),c2=P(x2,y2,hh),d2=P(x1,y1,hh);c.fillStyle=`rgb(${base[0]*lum|0},${base[1]*lum|0},${base[2]*lum|0})`;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(bq[0],bq[1]);c.lineTo(c2[0],c2[1]);c.lineTo(d2[0],d2[1]);c.closePath();c.fill();}
+    poly(p,hh);c.fillStyle=isKey?'#f6d48b':'#e9e1d3';c.fill();c.strokeStyle='rgba(120,100,80,.35)';c.lineWidth=0.6;c.stroke();
+  }
+  // marcador e nome do local
+  const top=P(A.fx,A.fy,(A.place.landmark==='eiffel'?330:A.place.landmark==='jet'?140:A.keyH||30)*grow+18);
+  const bob=Math.sin(t*3)*4;c.fillStyle='#e8452a';c.beginPath();c.moveTo(top[0],top[1]+bob);c.lineTo(top[0]-9,top[1]-16+bob);c.lineTo(top[0]+9,top[1]-16+bob);c.closePath();c.fill();
+  c.font='800 15px system-ui';const tw=c.measureText(A.place.short).width+16;c.fillStyle='rgba(27,36,48,.88)';rr(c,top[0]-tw/2,top[1]-44+bob,tw,24,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(A.place.short,top[0],top[1]-31.5+bob);
+  // karts estacionados
+  for(let j=0;j<4;j++){const q=P(A.fx+(j-1.5)*7,A.fy+25,0);kartTop(c,q[0],q[1],-Math.PI/2,Math.max(1.4,sc*1.6),KCOL[j]);}
+}
+function drawLandmark(c,k,P,t,sc){
+  const [fx,fy]=[ARR.fx,ARR.fy];const g=ease(t/2.2);
+  if(k==='eiffel'){c.strokeStyle='#6b4f36';c.lineWidth=Math.max(1,sc*2.2);const b=62;const legs=[[-b,-b],[b,-b],[b,b],[-b,b]];
+    const lv=[0,57,115,276,300].map(z=>z*g);const wAt=z=>{const u=z/300;return b*(1-u)**1.9+3;};
+    for(const [lx,ly] of legs){c.beginPath();for(let z=0;z<=300*g;z+=12){const w=wAt(z)/b;const q=P(fx+lx*w,fy+ly*w,z);z?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);}c.stroke();}
+    for(const z of lv.slice(1,4)){const w=wAt(z)/b;c.beginPath();legs.forEach(([lx,ly],i)=>{const q=P(fx+lx*w,fy+ly*w,z);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);});c.closePath();c.fillStyle='rgba(107,79,54,.55)';c.fill();c.stroke();}
+    c.lineWidth=Math.max(0.6,sc*0.8);for(let z=0;z<270*g;z+=18){const w1=wAt(z)/b,w2=wAt(z+18)/b;for(let i=0;i<4;i++){const [ax1,ay1]=legs[i],[bx1,by1]=legs[(i+1)%4];const q1=P(fx+ax1*w1,fy+ay1*w1,z),q2=P(fx+bx1*w2,fy+by1*w2,z+18);c.beginPath();c.moveTo(q1[0],q1[1]);c.lineTo(q2[0],q2[1]);c.stroke();}}
+    const a=P(fx,fy,276*g),top=P(fx,fy,330*g);c.lineWidth=Math.max(1,sc*1.5);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(top[0],top[1]);c.stroke();
+  } else if(k==='jet'){const base=P(fx,fy,0),top=P(fx,fy,140*g);c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=Math.max(2,sc*3);c.beginPath();c.moveTo(base[0],base[1]);c.lineTo(top[0],top[1]);c.stroke();
+    for(let j=0;j<60;j++){const ph=(j/60+t*0.5)%1;const ang=j*2.4;const r=ph*35,z=140*g*(1-ph*ph)+ph*10;const q=P(fx+Math.cos(ang)*r,fy+Math.sin(ang)*r,z);c.fillStyle=`rgba(255,255,255,${0.8*(1-ph)})`;c.beginPath();c.arc(q[0],q[1],Math.max(1,sc*2*(1+ph)),0,7);c.fill();}}
+}
+
+// ---------- fluxo do jogo: menus, mapas, chegada, quiz, viagens e certificado ----------
+const BUILD='379b31da';
+const MAPS={};const COLLECTED=new Set();
+const LISBOA={id:'pt',n:'Lisboa',pais:'Portugal',flag:'🇵🇹',lat:38.72,lon:-9.14,col:'#1b7f3b'};
+const SAVEKEY='rotaDosDireitos.v1';
+const CINFO={
+  ny:{ano:'1947',txt:'Em 1946 a ONU instalou-se, à espera da sede definitiva, numa antiga fábrica em Lake Success, perto de Nova Iorque. Foi lá que, em janeiro de 1947, a Comissão dos Direitos Humanos começou a escrever a Declaração.'},
+  ge:{ano:'1947',txt:'Em dezembro de 1947 a Comissão dos Direitos Humanos reuniu-se no Palácio das Nações, em Genebra, e aprovou o primeiro projeto completo da Declaração.'},
+  pa:{ano:'1948',txt:'Em 1948 a Assembleia Geral da ONU reuniu-se em Paris, no Palais de Chaillot. A 10 de dezembro votou e aprovou a Declaração Universal dos Direitos Humanos.'}
+};
+const TRUCK={
+  un:['Os karts seguem de camião até Manhattan','De Lake Success até ao centro de Nova Iorque são cerca de 23 km. A próxima corrida acaba junto à sede da ONU.'],
+  palais:['Os karts seguem de camião até ao bairro das Nações','Do lago Léman até à zona internacional de Genebra são cerca de 2 km. A meta é o Palácio das Nações.']
+};
+let G=freshGame();
+function freshGame(){return {v:1,name:'',ci:0,ri:0,max:0,res:{},quiz:{},arts:[],done:false,opts:{auto:false,voice:true,snd:true}};}
+function save(){try{G.arts=[...COLLECTED];localStorage.setItem(SAVEKEY,JSON.stringify(G));}catch(e){}}
+function loadSave(){
+  try{const s=JSON.parse(localStorage.getItem(SAVEKEY)||'null');
+    if(s&&s.v===1&&s.ci>=0&&s.ci<3&&s.ri>=0&&s.ri<=3){const g=freshGame();Object.assign(g,s);g.opts=Object.assign(freshGame().opts,s.opts||{});return g;}
+  }catch(e){}
+  return null;
+}
+const raceIdx=(ci,ri)=>ci*3+ri;
+const keyOf=()=>G.ci+'-'+G.ri;
+const curC=()=>COUNTRIES[G.ci];
+const curR=()=>curC().races[Math.min(2,G.ri)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const starStr=(n,m)=>'★'.repeat(n)+'☆'.repeat(Math.max(0,m-n));
+
+// ---------- mapas (carregados um a um, só quando são precisos) ----------
+const mapWait={};
+window.ROTA_MAP=d=>{MAPS[d.id]=d;const w=mapWait[d.id];if(w)w.res(d);};
+function loadMap(id){
+  if(MAPS[id])return Promise.resolve(MAPS[id]);
+  if(mapWait[id])return mapWait[id].p;
+  const w={};w.p=new Promise((res,rej)=>{w.res=res;w.rej=rej;});mapWait[id]=w;
+  const s=document.createElement('script');s.src='data/'+id+'.js?v='+BUILD;s.async=true;
+  s.onerror=()=>{delete mapWait[id];s.remove();w.rej(new Error('mapa '+id));};
+  document.head.appendChild(s);return w.p;
+}
+
+// ---------- camada de ecrã ----------
+function showOv(html,acts){
+  const b=$('#ovBox');b.innerHTML=html;b.scrollTop=0;$('#ov').classList.add('on');
+  b.querySelectorAll('[data-a]').forEach(el=>{const f=acts&&acts[el.dataset.a];if(f)el.onclick=e=>{e.preventDefault();f(el);};});
+}
+function hideOv(){$('#ov').classList.remove('on');}
+function leaveRace(){document.body.classList.remove('racing');PAUSED=true;engineOff();gasUp();brakeUp();$('#count').style.display='none';$('#card').style.display='none';$('#pause').style.display='none';}
+const artTag=n=>`<span class="tag">Art. ${n} · ${esc(ART[n][0])}</span>`;
+const artCard=(n,got)=>`<div class="art ${got?'':'no'}"><b>${got?'📜':'○'} Artigo ${n}</b><span><b style="display:inline;color:#1b2430">${esc(ART[n][0])}.</b> ${got?esc(ART[n][1]):'Ainda não o apanhaste.'}</span></div>`;
+const RIVHTML='<div class="riv"><span><i style="background:#e8452a"></i>Tu</span>'+RIVALS.map(r=>`<span><i style="background:${r.c}"></i>${esc(r.n)}</span>`).join('')+'</div>';
+const HELP=`<div class="keys">
+<span><span class="k">▲</span></span><span>Acelerar: mantém premido (no teclado: W ou ↑). Também podes ligar <b>A auto</b> e o kart acelera sozinho.</span>
+<span><span class="k">▼</span></span><span>Travar (S ou ↓). Com o kart parado, ▼ dá a volta.</span>
+<span><span class="k">◀</span> <span class="k">▶</span></span><span>Escolher a viragem no <b>próximo cruzamento</b>: esquerda, em frente ou direita (A/D ou ←/→). Se não escolheres nada, o kart segue o GPS.</span>
+<span><span class="k">⟲</span></span><span>Inverter a marcha (tecla Espaço).</span>
+<span><span class="k">👆</span></span><span>Tocar ou clicar no mapa: toca na rua por onde queres seguir no próximo cruzamento, ou do lado para onde queres virar.</span>
+<span><span class="k">🗺</span></span><span>Ver o mapa todo e fazer pausa (tecla M). <span class="k">☰</span> faz pausa e abre o menu (Esc).</span>
+</div>
+<ul><li>A <b>linha azul</b> é o GPS: leva-te pelos artigos que ficam perto do caminho e depois até à 🏁. A <b>laranja</b> mostra para onde vais virar. Um dos artigos obriga sempre a um pequeno desvio: decide se vale a pena!</li>
+<li>📜 As <b>etiquetas amarelas</b> são artigos da Declaração: passa por cima delas para os apanhar.</li>
+<li>⛔ <b>Estradas cortadas</b> aparecem e desaparecem: dá a volta (⟲) ou espera. As obras e os carros também te atrasam.</li>
+<li>As setas coloridas na margem do ecrã mostram onde estão os adversários e a meta.</li></ul>`;
+
+// ---------- opções ----------
+function syncBtns(){
+  $('#bSnd').textContent=sound?'🔊':'🔇';$('#bSnd').classList.toggle('sel',sound);
+  $('#bAuto').classList.toggle('sel',autoGas);
+}
+function applyOpts(){
+  VOICE=!!G.opts.voice;autoGas=!!G.opts.auto;
+  if(G.opts.snd){initAudio();try{AC&&AC.resume&&AC.resume();}catch(e){}}
+  sound=!!G.opts.snd&&!!AC;syncBtns();
+  if(VOICE){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}}
+}
+$('#bSnd').onclick=()=>{initAudio();try{AC&&AC.resume&&AC.resume();}catch(e){}sound=!sound&&!!AC;G.opts.snd=sound;if(!sound)engineOff();syncBtns();save();};
+{const o=$('#bAuto').onclick;$('#bAuto').onclick=()=>{o();G.opts.auto=autoGas;save();};}
+
+// ---------- som do motor (muito baixo; acompanha a velocidade) ----------
+let ENG=null;
+function engineTick(pl){
+  if(!sound||!AC||!pl){if(ENG)engineOff();return;}
+  if(!ENG){try{const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=420;g.gain.value=0;o.connect(f).connect(g).connect(AC.destination);o.start();ENG={o,g};}catch(e){return;}}
+  const run=RACE&&RACE.state==='race'&&!PAUSED&&!overview&&!pl.finished;
+  try{ENG.o.frequency.setTargetAtTime(46+pl.v*5.2,AC.currentTime,0.08);ENG.g.gain.setTargetAtTime(run?0.012+Math.min(1,pl.v/21)*0.022:0,AC.currentTime,0.12);}catch(e){}
+}
+function engineOff(){if(!ENG)return;const e=ENG;ENG=null;try{e.g.gain.setTargetAtTime(0,AC.currentTime,0.04);setTimeout(()=>{try{e.o.stop();}catch(_){}},300);}catch(_){}}
+
+// ---------- ecrã inicial ----------
+function title(){
+  leaveRace();hideArrive();
+  const s=loadSave();const hasSave=s&&(s.max>0||s.ri>0||s.done);
+  const c=s?COUNTRIES[s.ci]:null;
+  const contTxt=s?(s.done?'Ver o certificado':s.ri>=3?c.n+': viagem seguinte':c.flag+' '+c.n+' · corrida '+(s.ri+1)+' de 3'):'';
+  const nm=(s&&s.name)||G.name||'';const op=(s&&s.opts)||G.opts;
+  showOv(`<h1>🏎️ Rota dos Direitos</h1>
+<p class="sub">Corrida de karts pelas ruas verdadeiras de Nova Iorque, Genebra e Paris</p>
+<p>Em 1947 e 1948, a <b>Declaração Universal dos Direitos Humanos</b> foi escrita e aprovada nestas três cidades. Conduz o teu kart nas <b>9 corridas</b>, apanha os <b>30 artigos</b> pelo caminho e descobre os lugares onde a história aconteceu.</p>
+<label for="pName"><b>Nome do piloto</b></label><input class="name" id="pName" maxlength="24" autocomplete="off" placeholder="Escreve o teu nome" value="${esc(nm)}">
+<div class="opt"><input type="checkbox" id="oVoice" ${op.voice?'checked':''}><label for="oVoice">Narração com voz (se o aparelho tiver voz em português)</label></div>
+<div class="opt"><input type="checkbox" id="oSnd" ${op.snd?'checked':''}><label for="oSnd">Sons do jogo</label></div>
+<div class="opt"><input type="checkbox" id="oAuto" ${op.auto?'checked':''}><label for="oAuto">O kart acelera sozinho (mais fácil em tablets e telemóveis)</label></div>
+${hasSave?`<button class="go" data-a="cont">▶ Continuar: ${esc(contTxt)}</button>`:''}
+<div class="row2"><button class="go ${hasSave?'alt':''}" data-a="new">${hasSave?'↺ Começar de novo':'▶ Começar'} (com introdução)</button><button class="go alt" data-a="skip">${hasSave?'↺ De novo, sem introdução':'Começar sem a introdução'}</button></div>
+${hasSave&&s.max>0?'<button class="go alt" data-a="pick">🏁 Escolher uma corrida já desbloqueada</button>':''}
+<h3>Como se joga</h3>${HELP}
+<p class="sub">Mapas reais: dados © colaboradores do OpenStreetMap (licença ODbL). Sem publicidade e sem recolha de dados: o progresso fica guardado só neste aparelho.</p>`,{
+    cont:()=>{takeOpts(s);resume();},
+    new:()=>{takeOpts(null);hideOv();introScene(()=>c130Scene(LISBOA,COUNTRIES[0],countryCard));},
+    skip:()=>{takeOpts(null);countryCard();},
+    pick:()=>{takeOpts(s);pickRace();}
+  });
+  const inp=$('#pName');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#ovBox .go');b&&b.click();}});
+}
+function takeOpts(s){
+  const name=($('#pName').value||'').trim().slice(0,24);
+  const opts={voice:$('#oVoice').checked,snd:$('#oSnd').checked,auto:$('#oAuto').checked};
+  if(s){G=s;COLLECTED.clear();(s.arts||[]).forEach(n=>COLLECTED.add(n));}
+  else{G=freshGame();COLLECTED.clear();}
+  G.name=name;G.opts=opts;applyOpts();save();
+}
+function resume(){
+  if(G.done){certificate();return;}
+  if(G.ri>=3){countryDone();return;}
+  if(G.ri===0)countryCard();else raceBrief();
+}
+function pickRace(){
+  let html='<h2>🏁 Escolher uma corrida</h2><p class="sub">Podes repetir uma corrida para apanhar os artigos que te escaparam ou para ganhar mais estrelas.</p>';
+  COUNTRIES.forEach((C,ci)=>{html+=`<h3>${C.flag} ${esc(C.n)}</h3>`;C.races.forEach((r,ri)=>{const i=raceIdx(ci,ri);const ok=i<=G.max;const res=G.res[ci+'-'+ri];
+    html+=`<button class="go ${ok?'alt':''}" ${ok?`data-a="r${i}"`:'disabled style="opacity:.4;cursor:default"'}>${ri+1}. ${esc(PLACES[r.from].short)} → ${esc(PLACES[r.to].short)} ${res?'· '+starStr(res.stars,3):ok?'':'🔒'}</button>`;});});
+  html+='<button class="go" data-a="back">☰ Voltar ao menu</button>';
+  const acts={back:title};for(let i=0;i<9;i++)acts['r'+i]=()=>{G.ci=Math.floor(i/3);G.ri=i%3;save();if(G.ri===0)countryCard();else raceBrief();};
+  showOv(html,acts);
+}
+
+// ---------- país e corridas ----------
+function tripHtml(){
+  return '<div class="trip">'+COUNTRIES.map((C,i)=>`<div class="${i===G.ci?'cur':i<G.ci||G.done?'done':''}"><b>${C.flag} ${esc(C.n)}</b><small>${CINFO[C.id].ano} · 3 corridas${i<G.ci||G.done?' · ✔':''}</small></div>`).join('')+'</div>';
+}
+function countryCard(){
+  leaveRace();
+  const C=curC(),r=C.races[0];
+  showOv(`<p class="sub">Etapa ${G.ci+1} de 3</p><h2>${C.flag} ${esc(C.n)} · ${esc(C.pais)}</h2>${tripHtml()}
+<p>${esc(CINFO[C.id].txt)}</p>
+<h3>As três corridas</h3><ul>${C.races.map((x,i)=>{const res=G.res[G.ci+'-'+i];return `<li><b>${i+1}.</b> ${esc(PLACES[x.from].short)} → <b>${esc(PLACES[x.to].short)}</b> · artigos ${x.arts[0]} a ${x.arts[x.arts.length-1]}${res?' · '+starStr(res.stars,3):''}</li>`;}).join('')}</ul>
+<button class="go" data-a="go">▶ Ir para a corrida 1</button><button class="go alt" data-a="menu">☰ Menu inicial</button>`,{go:()=>{G.ri=0;raceBrief();},menu:title});
+}
+function raceBrief(){
+  leaveRace();
+  const C=curC(),r=curR(),fp=PLACES[r.from],tp=PLACES[r.to];
+  const first=G.ci===0&&G.ri===0&&!G.res['0-0'];
+  showOv(`<p class="sub">${C.flag} ${esc(C.n)} · Corrida ${G.ri+1} de 3</p><h2>De ${esc(fp.short)} até ${esc(tp.n)}</h2>
+<p>Chega à 🏁 antes dos adversários e apanha pelo caminho os artigos:</p><div>${r.arts.map(n=>artTag(n)+(COLLECTED.has(n)?' ✔':'')).join(' ')}</div>
+<p>Adversários:</p>${RIVHTML}
+${first?'<h3>Como se joga</h3>'+HELP:'<details><summary><b>Como se joga</b></summary>'+HELP+'</details>'}
+<button class="go" data-a="go">▶ Partir!</button><button class="go alt" data-a="menu">☰ Menu inicial</button>`,{go:startRace,menu:title});
+}
+async function startRace(){
+  const C=curC(),r=curR();
+  showOv(`<h2>A preparar a corrida…</h2><p>A carregar o mapa de ${esc(PLACES[r.to].short)} (ruas e edifícios do OpenStreetMap).</p>`);
+  let d;
+  try{d=await loadMap(r.map);}catch(e){showOv(`<h2>Não foi possível carregar o mapa</h2><p>Verifica a ligação à Internet e tenta outra vez.</p><button class="go" data-a="go">↻ Tentar outra vez</button><button class="go alt" data-a="menu">☰ Menu inicial</button>`,{go:startRace,menu:title});return;}
+  useMap(d);
+  const fp=PLACES[r.from],tp=PLACES[r.to];
+  const rd={seed:r.seed,arts:r.arts,aiK:0.9+0.0125*raceIdx(G.ci,G.ri),label:C.n+' · Corrida '+(G.ri+1)+'/3',fromP:{n:fp.short,node:placeNode(fp)},toP:{n:tp.short,node:placeNode(tp)}};
+  hideOv();document.body.classList.add('racing');
+  setupRace(rd);syncBtns();PAUSED=false;
+  G.max=Math.max(G.max,raceIdx(G.ci,G.ri));save();
+  const nx=nextRace();if(nx)setTimeout(()=>loadMap(nx.map).catch(()=>{}),5000);
+}
+function placeNode(p){
+  const [x,y]=ll(p.ll[0],p.ll[1]);let f=null;
+  if(p.st){const set=new Set();EDGES.forEach(e=>{if(e.name===p.st){set.add(e.a);set.add(e.b);}});if(set.size)f=(n,i)=>set.has(i);}
+  return nearestNode(x,y,f);
+}
+function nextRace(){let ci=G.ci,ri=G.ri+1;if(ri>2){ci++;ri=0;}return ci<3?COUNTRIES[ci].races[ri]:null;}
+
+// ---------- pausa ----------
+$('#bMenu').addEventListener('click',e=>{e.preventDefault();pauseMenu();});
+function pauseMenu(){
+  if(!RACE||!document.body.classList.contains('racing')||RACE.state==='done')return;
+  PAUSED=true;gasUp();brakeUp();engineOff();
+  showOv(`<h2>⏸ Pausa</h2><p class="sub">${esc(RACE.label)} · ${esc(RACE.from.n)} → ${esc(RACE.to.n)}</p>
+<button class="go" data-a="go">▶ Continuar a corrida</button><div class="row2"><button class="go alt" data-a="again">↻ Recomeçar a corrida</button><button class="go alt" data-a="menu">☰ Menu inicial</button></div>
+<h3>Como se joga</h3>${HELP}`,{go:()=>{hideOv();PAUSED=false;},again:startRace,menu:title});
+}
+addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(document.body.classList.contains('racing')&&!$('#ov').classList.contains('on')&&(e.key==='Escape'||e.key==='p'||e.key==='P')){pauseMenu();e.preventDefault();return;}
+  if($('#ov').classList.contains('on')&&/^[1-4]$/.test(e.key)){const b=$('#ovBox .qopt[data-i="'+(+e.key-1)+'"]');if(b&&!b.disabled){b.click();e.preventDefault();}}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(RACE&&RACE.state==='race'&&!PAUSED&&!overview)pauseMenu();hush();engineOff();}});
+
+// ---------- fim da corrida: resultados ----------
+const FLOW={};
+FLOW.raceDone=()=>{
+  PAUSED=true;engineOff();gasUp();brakeUp();
+  const pl=KARTS[0],C=curC(),r=curR(),tp=PLACES[r.to];
+  const fin=RACE.finishOrder.slice();
+  const rest=KARTS.filter(k=>!k.finished).map(k=>({k,est:RACE.t+Math.max(0,remaining(k))/(k.vmax*0.8)})).sort((a,b)=>a.est-b.est);
+  const rows=fin.map(k=>({k,t:k.time,est:false})).concat(rest.map(o=>({k:o.k,t:o.est,est:true})));
+  const pos=rows.findIndex(o=>o.k===pl);
+  const got=ARTS.filter(a=>a.got).map(a=>a.n);
+  const stars=[3,2,1,1][pos]||1;
+  const prev=G.res[keyOf()];
+  G.res[keyOf()]={pos:pos+1,t:Math.round(pl.time),stars:Math.max(stars,prev?prev.stars:0)};save();
+  const msg=pos===0?'🏆 Ganhaste a corrida!':pos===1?'🥈 Segundo lugar!':pos===2?'🥉 Terceiro lugar!':'🏁 Chegaste à meta!';
+  leaveRace();
+  showOv(`<p class="sub">${C.flag} ${esc(C.n)} · Corrida ${G.ri+1} de 3</p><h2>${msg}</h2><div class="stars">${starStr(stars,3)}</div>
+<table>${rows.map((o,i)=>`<tr class="${o.k===pl?'me':''}"><td>${i+1}.º</td><td><span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${o.k.color};margin-right:6px"></span>${o.k.isPlayer?esc(G.name||'Tu'):esc(o.k.name)}</td><td>${o.est?'≈ ':''}${fmt(o.t)}</td></tr>`).join('')}</table>
+<p>📜 Apanhaste <b>${got.length} de ${r.arts.length}</b> artigos nesta corrida.${got.length<r.arts.length?' Podes repetir a corrida para apanhar os que faltam.':''}</p>
+<button class="go" data-a="go">📍 Conhecer ${esc(tp.short)} ▶</button><button class="go alt" data-a="again">↻ Repetir a corrida</button>`,{go:()=>showArrival(got),again:startRace});
+};
+
+// ---------- chegada: animação do local, para que serve e direitos recolhidos ----------
+function showArrival(got){
+  hideOv();leaveRace();
+  const C=curC(),r=curR(),tp=PLACES[r.to];
+  try{arrivalScene(tp);}catch(e){console.error(e);ARR=null;}
+  $('#arrTitle').textContent='📍 '+tp.short+' · '+C.n+', '+C.pais+' '+C.flag;
+  $('#arrInfo').innerHTML=`<p class="sub">Chegada da corrida ${G.ri+1} de 3${tp.key?' · lugar-chave da Declaração':''}</p><h2>${esc(tp.n)}</h2>
+<h3>O que é e para que serve</h3><p>${esc(tp.what)}</p>
+<h3>Um pouco de história</h3><p>${esc(tp.hist)}</p>
+<h3>Direitos recolhidos nesta corrida (${got.length}/${r.arts.length})</h3><div class="arts">${r.arts.map(n=>artCard(n,got.includes(n))).join('')}</div>
+<button class="go" id="toQuiz">🧠 Desafio: quiz ▶</button><button class="go alt" id="sayAgain">🔈 Ouvir o texto</button>`;
+  $('#arrInfo').scrollTop=0;
+  document.body.classList.add('arr');$('#arrive').classList.add('on');
+  const go=()=>{hideArrive();quiz();};
+  $('#toQuiz').onclick=go;$('#sayAgain').onclick=()=>{const v=VOICE;VOICE=true;say(tp.n+'. '+tp.what+' '+tp.hist);VOICE=v;};
+  $('#sayAgain').style.display=('speechSynthesis' in window)?'':'none';
+  SCENE={tick:dt=>arrivalFrame(dt),skip:go};
+  say(tp.n+'. '+tp.what+' '+tp.hist);
+}
+function hideArrive(){if(SCENE&&SCENE.tick&&!SCENE.def)SCENE=null;ARR=null;hush();$('#arrive').classList.remove('on');document.body.classList.remove('arr');}
+
+// ---------- quiz aleatório ----------
+function quiz(){
+  const C=curC(),r=curR(),tp=PLACES[r.to];
+  const Q=[];
+  const pq=shuffle(tp.q);const nPlace=pq.length>=3&&Math.random()<0.5?2:1;
+  for(let i=0;i<nPlace;i++)Q.push({q:pq[i][0],o:pq[i][1].slice(),ex:''});
+  // perguntas sobre os artigos desta corrida (ou de outros já apanhados)
+  const pool=shuffle(r.arts.concat(shuffle([...COLLECTED].filter(n=>!r.arts.includes(n))).slice(0,2)));
+  const others=n=>shuffle(Object.keys(ART).map(Number).filter(m=>m!==n)).slice(0,3);
+  for(let i=0;Q.length<3;i++){const n=pool[i%pool.length];const t=Math.random()<0.5?'a':'b';
+    if(t==='a')Q.push({q:`De que fala o artigo ${n} da Declaração Universal?`,o:[ART[n][0]].concat(others(n).map(m=>ART[m][0])),ex:`Artigo ${n}: ${ART[n][1]}`});
+    else Q.push({q:`Que direito está escrito aqui? «${ART[n][1]}»`,o:[`Artigo ${n} · ${ART[n][0]}`].concat(others(n).map(m=>`Artigo ${m} · ${ART[m][0]}`)),ex:''});}
+  const qs=shuffle(Q).map(q=>{const idx=shuffle(q.o.map((_,i)=>i));return {q:q.q,o:idx.map(i=>q.o[i]),ok:idx.indexOf(0),ex:q.ex};});
+  let k=0,score=0;
+  const show=()=>{
+    const q=qs[k];
+    showOv(`<div class="qprog">${qs.map((_,i)=>`<i class="${i<=k?'d':''}"></i>`).join('')}</div><p class="sub">🧠 Desafio · ${esc(tp.short)} · pergunta ${k+1} de ${qs.length}</p><h2>${esc(q.q)}</h2>
+<div class="qopts">${q.o.map((o,i)=>`<button class="qopt" data-i="${i}">${i+1}. ${esc(o)}</button>`).join('')}</div><div id="qfb"></div>`);
+    $('#ovBox').querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,right=i===q.ok;if(right)score++;
+      $('#ovBox').querySelectorAll('.qopt').forEach(x=>{x.disabled=true;x.style.cursor='default';const j=+x.dataset.i;if(j===q.ok)x.classList.add('ok');else if(j===i)x.classList.add('bad');});
+      beep(right?990:220,0.15);
+      $('#qfb').innerHTML=`<p><b>${right?'✔ Certo!':'✘ Não é essa.'}</b> ${right?'':'A resposta certa é: <b>'+esc(q.o[q.ok])+'</b>.'}</p>${q.ex?'<p class="sub">'+esc(q.ex)+'</p>':''}<button class="go" id="qNext">${k<qs.length-1?'Pergunta seguinte ▶':'Ver o resultado ▶'}</button>`;
+      $('#qNext').onclick=()=>{k++;if(k<qs.length)show();else done();};
+      $('#qNext').scrollIntoView({block:'nearest'});
+    });
+  };
+  const done=()=>{
+    const prev=G.quiz[keyOf()]||0;G.quiz[keyOf()]=Math.max(prev,score);save();
+    const last=G.ri===2;const nx=last?(G.ci<2?COUNTRIES[G.ci+1]:null):null;
+    showOv(`<h2>${score===qs.length?'🎉 Todas certas!':score>0?'👍 Bom trabalho!':'💪 Para a próxima corre melhor!'}</h2><div class="stars">${starStr(score,qs.length)}</div>
+<p>Acertaste <b>${score} de ${qs.length}</b> perguntas sobre ${esc(tp.short)} e os direitos humanos.</p>
+<button class="go" data-a="go">${last?(nx?'Continuar ▶':'🎉 Continuar para a cerimónia ▶'):'▶ Próxima corrida'}</button><button class="go alt" data-a="again">↻ Repetir o desafio (perguntas novas)</button>`,{go:advance,again:quiz});
+  };
+  show();
+}
+
+// ---------- avançar: camião, avião C-130, cerimónia ----------
+function advance(){
+  const C=curC();const prevMap=curR().map;
+  G.ri++;
+  if(G.ri<3){G.max=Math.max(G.max,raceIdx(G.ci,G.ri));save();const nm=C.races[G.ri].map;
+    if(nm!==prevMap&&TRUCK[nm]){hideOv();loadMap(nm).catch(()=>{});truckScene(TRUCK[nm][0],TRUCK[nm][1],raceBrief);}else raceBrief();return;}
+  save();countryDone();
+}
+function countryDone(){
+  leaveRace();
+  const C=curC();const all=C.races.flatMap(r=>r.arts);const got=all.filter(n=>COLLECTED.has(n)).length;
+  const st=C.races.reduce((s,_,i)=>s+((G.res[G.ci+'-'+i]||{}).stars||0)+(G.quiz[G.ci+'-'+i]||0),0);
+  const nx=G.ci<2?COUNTRIES[G.ci+1]:null;
+  showOv(`<p class="sub">Etapa ${G.ci+1} de 3 concluída</p><h2>${C.flag} ${esc(C.n)}: missão cumprida!</h2>${tripHtml()}
+<p>Recolheste <b>${got} dos ${all.length}</b> artigos desta cidade e ganhaste <b>${st}</b> estrelas (corridas e desafios).</p>
+<div class="arts">${all.map(n=>artCard(n,COLLECTED.has(n))).join('')}</div>
+${nx?`<p><b>Próximo destino: ${esc(nx.n)} (${esc(nx.pais)}).</b> ${esc(CINFO[nx.id].txt)}</p><button class="go" data-a="go">✈️ Embarcar os karts no C-130 para ${esc(nx.n)}</button>`:'<button class="go gold" data-a="go">🎉 Cerimónia final no Palais de Chaillot</button>'}
+<button class="go alt" data-a="pick">↻ Repetir uma corrida</button>`,{
+    go:()=>{hideOv();if(nx){const from=C;G.ci++;G.ri=0;G.max=Math.max(G.max,raceIdx(G.ci,0));save();loadMap(nx.races[0].map).catch(()=>{});c130Scene(from,nx,countryCard);}else{G.done=true;save();ceremonyScene(certificate);}},
+    pick:pickRace});
+}
+
+// ---------- certificado ----------
+function certificate(){
+  leaveRace();
+  const got=COLLECTED.size;let st=0;for(let ci=0;ci<3;ci++)for(let ri=0;ri<3;ri++)st+=((G.res[ci+'-'+ri]||{}).stars||0)+(G.quiz[ci+'-'+ri]||0);
+  const date=new Date().toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'});
+  showOv(`<div class="cert"><p class="sub">Clube Europeu · Rota dos Direitos</p><h1>Certificado de Piloto dos Direitos Humanos</h1>
+<p>Certifica-se que</p><div class="nm">${esc(G.name||'Piloto sem nome')}</div>
+<p>conduziu pelas ruas de Nova Iorque, Genebra e Paris, terminou as 9 corridas da Rota dos Direitos e recolheu <b>${got} dos 30 artigos</b> da Declaração Universal dos Direitos Humanos.</p>
+<div class="stars">⭐ ${st} / 54</div><p class="sub">${esc(date)}</p></div>
+<h3>Os 30 artigos da Declaração</h3><div class="arts">${Object.keys(ART).map(n=>artCard(+n,COLLECTED.has(+n))).join('')}</div>
+<button class="go gold" data-a="print">🖨️ Imprimir o certificado</button><div class="row2"><button class="go alt" data-a="pick">↻ Repetir uma corrida</button><button class="go alt" data-a="menu">☰ Menu inicial</button></div>`,{print:()=>window.print(),pick:pickRace,menu:title});
+}
+
+// ---------- ganchos para testes automáticos ----------
+window.__K={G:()=>G,FLOW,MAPS,COUNTRIES,race:()=>RACE,karts:()=>KARTS,collected:()=>[...COLLECTED],
+  sim(maxS){autoGas=true;gps=true;let n=0;const lim=(maxS||900)*20;while(RACE&&!RACE.shown&&n<lim){step(0.05);n++;}return {t:RACE&&RACE.t,state:RACE&&RACE.state,shown:RACE&&!!RACE.shown,steps:n};},
+  title,countryCard,raceBrief,startRace,quiz,advance,countryDone,certificate,showArrival,loadMap,
+  set(ci,ri){G.ci=ci;G.ri=ri;}};
+
+// ---------- arranque ----------
+requestAnimationFrame(loop);
+title();
+loadMap('lake').catch(()=>{});
+
+</script>
+</body>
+</html>
