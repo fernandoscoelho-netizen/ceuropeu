@@ -140,6 +140,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
 @media(max-width:700px){#start{background:rgba(10,14,20,.45);justify-content:center}.trip{grid-template-columns:minmax(0,1fr)}.tk{min-height:0}.artBig{flex-direction:column;gap:8px}.num{font-size:48px;border:0;text-align:left;padding:0}#dTx{font-size:15.5px}.card{padding:20px 18px}#hudR .btn{padding:6px 9px;font-size:13px}#help{display:none!important}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}.bub{animation:none}#fade{transition:none}}
 .endBar{justify-content:flex-end;margin-top:14px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.fg label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink2)}.fg .w{grid-column:1/-1}
+.fg input,.fg select,.fg textarea{font:inherit;font-weight:400;font-size:15px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+.folC{display:block;width:min(420px,100%);margin:14px auto 0;box-shadow:0 10px 30px rgba(0,0,0,.25);border-radius:2px}
+#folPrintArea{display:none}
+@media(max-width:700px){.fg{grid-template-columns:1fr}}
+@media print{body>*:not(#folPrintArea){display:none!important}#folPrintArea{display:block!important}#folPrintArea img{max-width:100%;max-height:100vh;width:auto;height:auto;display:block;margin:0 auto}@page{margin:0}html,body{background:#fff!important;overflow:visible!important;height:auto!important}}
 </style>
 </head>
 <body>
@@ -223,8 +229,20 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
 </div></div>
 <div class="ovl" id="intro"><div id="inImg"></div><div id="inBox" class="dk"><div id="inBub"></div><div class="kick" id="inK"></div><h2 id="inH"></h2><p id="inP"></p></div>
  <button class="btn dk" id="inSkip">Saltar introdução ▸</button><div id="inProg"><div id="inBar"></div></div></div>
+<div class="ovl" id="folha"><div class="card">
+ <button class="x" id="folX" aria-label="Fechar">✕</button>
+ <div class="kick">Folha da turma</div><h2 data-st="margin:2px 0 6px">A resolução da nossa turma</h2>
+ <p data-st="margin:0 0 12px;color:var(--ink2)">Escrevam juntos um compromisso inspirado num dos 30 artigos. A folha fica com o aspeto de uma página da Declaração, com a vossa resolução ao centro.</p>
+ <div class="fg"><label>Escola<input id="fEsc" maxlength="70" placeholder="Ex.: Escola Básica de …"></label><label>Turma<input id="fTur" maxlength="20" placeholder="Ex.: 7.º B"></label><label>Ano letivo<input id="fAno" maxlength="12"></label>
+ <label>Artigo que inspira<select id="fArt"></select></label><label>Título da resolução<input id="fTit" maxlength="60" placeholder="Ex.: Ninguém fica de fora"></label>
+ <label class="w">Resolução<textarea id="fTxt" maxlength="600" rows="5" placeholder="Nós, alunos da turma …, comprometemo-nos a …"></textarea></label>
+ <label>Formato<select id="fFmt"><option value="A4">A4</option><option value="A5">A5</option></select></label></div>
+ <div class="row endBar"><button class="btn" id="folPrev">Pré-visualizar</button><button class="btn" id="folPng">Guardar imagem</button><button class="btn" id="folPrint">Imprimir</button><button class="btn pri" id="folPdf">Guardar PDF</button></div>
+ <canvas id="folC" class="folC"></canvas>
+</div></div>
+<div id="folPrintArea"><img id="folImg" alt="Folha da turma"></div>
 <div id="fade"></div>
-<script src="three.min.js?v=2aadccf1"></script><script src="lib/GLTFLoader.js?v=2aadccf1"></script><script src="lib/SkeletonUtils.js?v=2aadccf1"></script><script src="lib/Sky.js?v=2aadccf1"></script><script src="lib/retarget.js?v=2aadccf1"></script>
+<script src="three.min.js?v=78e24524"></script><script src="lib/GLTFLoader.js?v=78e24524"></script><script src="lib/SkeletonUtils.js?v=78e24524"></script><script src="lib/Sky.js?v=78e24524"></script><script src="lib/retarget.js?v=78e24524"></script>
 <script>
 {
 'use strict';
@@ -561,7 +579,7 @@ function statueOf(key,mat,sc,i){const B=BASE[key];const root=THREE.SkeletonUtils
  const mx=new THREE.AnimationMixer(root);mx.clipAction(B.clips.idle).play();mx.update(.3+i*.41);return root;}
 // carregamento dos modelos, animações, texturas e iluminação
 const HT0={w:1.67,m:1.76,r:1.78,b:1.65};
-const MODELS={w:'m/l_s_avaturn.json?v=2aadccf1',m:'m/l_s_avatarsdk.json?v=2aadccf1',r:'m/s_readyplayer.me.json?v=2aadccf1',b:'m/s_brunette.json?v=2aadccf1',x:'m/x_anim.json?v=2aadccf1'};
+const MODELS={w:'m/l_s_avaturn.json?v=78e24524',m:'m/l_s_avatarsdk.json?v=78e24524',r:'m/s_readyplayer.me.json?v=78e24524',b:'m/s_brunette.json?v=78e24524',x:'m/x_anim.json?v=78e24524'};
 function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
  const keys=Object.keys(files);const fr={};const pr=()=>{let s=0;for(const k of keys)s+=fr[k]||0;onProg&&onProg(s/keys.length);};
  return Promise.all(keys.map(k=>new Promise((res,rej)=>L.load(files[k],g=>{fr[k]=1;pr();res([k,g]);},e=>{if(e.total)fr[k]=e.loaded/e.total*.95;pr();},rej)))).then(list=>{
@@ -571,10 +589,10 @@ function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
    const hb=new THREE.Box3().setFromObject(g.scene);const HT=HT0;BASE[k]={scene:g.scene,scale:HT[k]/Math.max(1,hb.max.y-hb.min.y),clips:{idle:retargetWorld(src,xc.idle,null,tmp,null),walk:retargetWorld(src,xc.walk,null,tmp,null),run:retargetWorld(src,xc.run,null,tmp,null)}};}
  });}
 const TX={};
-function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=2aadccf1',wood:'t/hardwood2_diffuse.jpg?v=2aadccf1',woodB:'t/hardwood2_bump.jpg?v=2aadccf1',woodR:'t/hardwood2_roughness.jpg?v=2aadccf1'};
+function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=78e24524',wood:'t/hardwood2_diffuse.jpg?v=78e24524',woodB:'t/hardwood2_bump.jpg?v=78e24524',woodR:'t/hardwood2_roughness.jpg?v=78e24524'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();if(k==='wood')t.encoding=THREE.sRGBEncoding;TX[k]=t;res();},undefined,()=>{TX[k]=new THREE.Texture();res();}))));}
 const HDR={};
-function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=2aadccf1',sunrise:'t/spruit_sunrise_1k.hdr?v=2aadccf1'};
+function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=78e24524',sunrise:'t/spruit_sunrise_1k.hdr?v=78e24524'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{HDR[k]=pmrem.fromEquirectangular(t).texture;t.dispose();res();},undefined,()=>res()))));}
 function loadAll(onProg){let a=0,b=0;const pr=()=>onProg&&onProg(a*.9+b*.1);
  return Promise.all([loadPeople(f=>{a=f;pr();}),loadTex().then(()=>{b=1;pr();})]);}
@@ -1265,7 +1283,7 @@ try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)Object.assign(st
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(st));}catch(e){}}
 let CUR=null,CS=null,PLAYER=null,inDlg=false,BUILT={};
 const LOADED={};
-function busy(){return inDlg||['start','map','cad','art','src','fim','intro'].some(i=>$(i).style.display==='flex');}
+function busy(){return inDlg||['start','map','cad','art','src','fim','intro','folha'].some(i=>$(i).style.display==='flex');}
 function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2600);}
 const BUBS=[];
 function say(P,html,ms=2600){const el=document.createElement('div');el.className='bub';el.innerHTML=html;$('bubbles').appendChild(el);BUBS.push({el,P,until:performance.now()+ms});}
@@ -1385,9 +1403,75 @@ function renderSrc(){const T2=[['fontes','Fontes'],['lugares','Onde está a Decl
  <p><b>Desafios:</b> em cada lugar há 9 perguntas e cada desafio sorteia 3, por isso quem volta a jogar encontra perguntas diferentes. As opções também aparecem por outra ordem. Depois de cada resposta, o guia explica a resposta certa.</p>
  <p><b>Perguntas para a turma:</b></p><ol>${PROF_Q.map(q=>`<li data-st="margin-bottom:6px">${esc(q)}</li>`).join('')}</ol>
  <p><b>Personagens:</b> Eleanor Roosevelt, René Cassin, Hansa Mehta, P. C. Chang, Charles Malik e John Humphrey são figuras históricas representadas; as suas falas resumem factos conhecidos, e só as frases entre aspas são citações. Guias, visitantes e funcionários são inventados.</p>
- <div class="row"><button class="btn" id="resetB">Recomeçar do zero</button></div>`;
- $('srcC').innerHTML=h;const rb=$('resetB');if(rb)rb.onclick=()=>{try{localStorage.removeItem(SAVE);}catch(e){}location.reload();};}
+ <p><b>Folha da turma:</b> no fim, a turma pode escrever a sua resolução e imprimi-la em A4 ou A5, com o aspeto de uma página da Declaração.</p><div class="row"><button class="btn pri" id="folB3">Criar a folha da turma</button><button class="btn" id="resetB">Recomeçar do zero</button></div>`;
+ $('srcC').innerHTML=h;{const fb=$('folB3');if(fb)fb.onclick=()=>{$('src').style.display='none';openFolha(()=>{if(!CUR)$('start').style.display='flex';});};}const rb=$('resetB');if(rb)rb.onclick=()=>{try{localStorage.removeItem(SAVE);}catch(e){}location.reload();};}
 $('domeB').onclick=()=>{const upNow=C.g.pol>1.7;C.spin=0;C.g.pol=upNow?1.25:2.1;if(!upNow)C.g.dist=Math.min(C.g.dist,6);$('domeB').textContent=upNow?'Olhar para a cúpula':'Voltar à vista normal';};
+/* ---- folha da turma: a resolução ao centro de uma página ao estilo da Declaração ---- */
+let FOLDONE=null;
+function openFolha(after){FOLDONE=after||null;const F=st.folha||{};const y=new Date(),a0=y.getMonth()>=8?y.getFullYear():y.getFullYear()-1;
+ $('fEsc').value=F.esc||'';$('fTur').value=F.tur||'';$('fAno').value=F.ano||(a0+'/'+(a0+1));$('fTit').value=F.tit||'';$('fTxt').value=F.txt||'';$('fFmt').value=F.fmt||'A4';
+ $('fArt').innerHTML='<option value="0">(nenhum em especial)</option>'+Array.from({length:30},(_,i)=>`<option value="${i+1}">Artigo ${i+1}.º · ${esc(ART[i+1][0])}</option>`).join('');$('fArt').value=F.art||0;
+ $('folha').style.display='flex';drawFolha();}
+function folData(){const F={esc:$('fEsc').value.trim(),tur:$('fTur').value.trim(),ano:$('fAno').value.trim(),art:+$('fArt').value,tit:$('fTit').value.trim(),txt:$('fTxt').value.trim(),fmt:$('fFmt').value};st.folha=F;save();return F;}
+function drawFolha(){const F=folData(),c=$('folC'),W=1654,H=2339;c.width=W;c.height=H;const g=c.getContext('2d');
+ // grafismo inspirado no cartaz de 1949 da Declaração (sem emblemas oficiais)
+ const SER='Georgia, "Times New Roman", serif',M=110,CW=W-2*M;let sd=7;for(const ch of (F.esc+F.tur+F.txt))sd=(sd*31+ch.charCodeAt(0))%2147483647;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ g.fillStyle='#fbfaf6';g.fillRect(0,0,W,H);g.textBaseline='alphabetic';
+ const lab=(t,x,y,sz=22,inv=true)=>{g.font='bold '+sz+'px '+SER;const w=g.measureText(t).width+18;if(inv){g.fillStyle='#111';g.fillRect(x,y-sz-2,w,sz+10);g.fillStyle='#fff';}else{g.strokeStyle='#111';g.lineWidth=1.5;g.strokeRect(x,y-sz-2,w,sz+10);g.fillStyle='#111';}g.fillText(t,x+9,y);return w;};
+ // bloco do título: quadrado negro com a data, título em serifa grande
+ g.fillStyle='#111';g.fillRect(M,90,300,300);g.fillStyle='#fff';g.textAlign='center';g.font='bold 92px '+SER;g.fillText('10',M+150,215);g.font='bold 40px '+SER;g.fillText('XII · 1948',M+150,275);g.font='italic 26px '+SER;g.fillText('Paris',M+150,330);
+ g.fillStyle='#111';g.textAlign='left';const tx=M+340;g.font='bold 44px '+SER;g.fillText('A DECLARAÇÃO UNIVERSAL',tx,175,CW-340);g.font='bold 40px '+SER;g.fillText('DOS',tx,300);g.font='bold 106px '+SER;g.fillText('Direitos Humanos',tx+90,330,CW-430);
+ g.fillRect(M,420,CW,4);
+ // identificação da escola e da turma
+ g.textAlign='center';g.font='bold 46px '+SER;g.fillText(F.esc||'Escola',W/2,492,CW);g.font='italic 34px '+SER;g.fillStyle='#333';g.fillText([F.tur?'Turma '+F.tur:'Turma',F.ano?'Ano letivo '+F.ano:''].filter(Boolean).join('   ·   '),W/2,540);
+ g.fillStyle='#111';g.fillRect(M,568,CW,1.5);
+ // preâmbulo (texto oficial do primeiro considerando)
+ g.textAlign='left';let y=630;let lw=lab('CONSIDERANDO',M,y,22);g.font='italic 30px '+SER;g.fillStyle='#111';
+ const pre='que o reconhecimento da dignidade inerente a todos os membros da família humana e dos seus direitos iguais e inalienáveis constitui o fundamento da liberdade, da justiça e da paz no mundo;';
+ const PL=wrap(g,pre,CW-lw-14);g.fillText(PL[0],M+lw+12,y);const PL2=wrap(g,PL.slice(1).join(' '),CW);PL2.forEach((l,i)=>g.fillText(l,M,y+42*(i+1)));y+=42*PL2.length+70;
+ // proclamação da turma
+ lw=lab('POR ISSO',M,y,22);g.font='bold 22px '+SER;g.fillStyle='#111';g.fillText((F.tur?'A TURMA '+F.tur.toUpperCase():'A TURMA')+' PROCLAMA',M+lw+12,y);y+=30;
+ // caixa central com a resolução
+ let fs=52,L;const body=F.txt||'Escrevam aqui a resolução da turma.';g.font=fs+'px '+SER;L=wrap(g,body,CW-200);while(L.length>12&&fs>32){fs-=2;g.font=fs+'px '+SER;L=wrap(g,body,CW-200);}
+ g.font='bold 70px '+SER;const TL=F.tit?wrap(g,'«'+F.tit+'»',CW-200):[];
+ const bh=Math.max(560,90+(F.art?60:0)+TL.length*84+(TL.length?30:0)+L.length*fs*1.42+80);const by=y;
+ g.fillStyle='#fff';g.fillRect(M,by,CW,bh);g.strokeStyle='#111';g.lineWidth=6;g.strokeRect(M,by,CW,bh);g.lineWidth=1.5;g.strokeRect(M+16,by+16,CW-32,bh-32);
+ g.textAlign='center';let ty=by+90;if(F.art){g.font='italic 32px '+SER;g.fillStyle='#444';g.fillText('Inspirada no Artigo '+F.art+'.º · '+ART[F.art][0],W/2,ty);ty+=60;}
+ g.fillStyle='#111';if(TL.length){g.font='bold 70px '+SER;for(const l of TL){g.fillText(l,W/2,ty+10);ty+=84;}ty+=30;}
+ g.font=fs+'px '+SER;g.fillStyle=F.txt?'#111':'#999';for(const l of L){g.fillText(l,W/2,ty+fs*.4);ty+=fs*1.42;}
+ // colunas de artigos, como no cartaz (só o título de cada artigo)
+ y=by+bh+60;const bandY=H-330,sigY=bandY-120,colW=(CW-80)/3;g.textAlign='left';let col=0,cy2=y,n=1;
+ const ch2=Math.min(sigY-80-y,10*Math.max(26,Math.min(40,(sigY-90-y)/10))+10);g.fillStyle='#111';g.fillRect(M+colW+16,y-20,5,ch2);g.fillRect(M+2*colW+56,y-20,5,ch2);
+ const rows=10,rh=Math.max(26,Math.min(40,(sigY-90-y)/rows));const fz=Math.max(14,Math.min(18,rh*.55));
+ for(n=1;n<=30;n++){const ci=Math.floor((n-1)/rows),x=M+ci*(colW+40),yy=y+((n-1)%rows)*rh+fz;const w2=lab('ARTIGO '+n,x,yy,fz,false);g.font=fz+'px '+SER;g.fillStyle='#222';g.fillText(ART[n][0],x+w2+10,yy,colW-w2-12);}
+ // assinaturas
+ g.strokeStyle='#111';g.lineWidth=2;g.fillStyle='#333';g.textAlign='center';g.font='italic 28px '+SER;
+ for(const [x,t] of[[W*.3,'Pela turma'],[W*.7,'O(a) professor(a)']]){g.beginPath();g.moveTo(x-250,sigY);g.lineTo(x+250,sigY);g.stroke();g.fillText(t,x,sigY+40);}
+ // faixa negra final com o nome da escola
+ const bw=CW*.64;g.fillStyle='#111';g.fillRect(M,bandY,bw,150);g.fillStyle='#fff';g.font='bold 50px '+SER;g.fillText((F.esc||'ESCOLA').toUpperCase(),M+bw/2,bandY+95,bw-60);
+ const d=new Date();g.fillStyle='#333';g.textAlign='left';g.font='19px '+SER;['Resolução aprovada pela turma'+(F.tur?' '+F.tur:''),'em '+d.toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'})+'.','Inspirada na Declaração Universal','dos Direitos Humanos, Paris, 1948.','A Viagem da Declaração'].forEach((t,i)=>g.fillText(t,M+bw+30,bandY+30+i*27));
+ $('folImg').src=c.toDataURL('image/png');}
+['fEsc','fTur','fAno','fArt','fTit','fTxt','fFmt'].forEach(i=>{$(i).addEventListener('input',()=>{clearTimeout(window.__folT);window.__folT=setTimeout(drawFolha,250);});});
+$('folPrev').onclick=drawFolha;
+$('folX').onclick=()=>{$('folha').style.display='none';const f=FOLDONE;FOLDONE=null;f&&f();};
+// guardar: no artefacto usa a capacidade «downloads»; fora dele, uma ligação normal
+let DLNS;const dlNS=()=>DLNS!==undefined?Promise.resolve(DLNS):(window.claude&&claude.use?claude.use('downloads').then(n=>DLNS=n,()=>DLNS=null):Promise.resolve(DLNS=null));
+async function saveFile(name,blob){const ns=await dlNS();if(ns){try{await ns.save({filename:name,data:blob});toast('Ficheiro guardado.');}catch(e){if(e&&e.code!=='declined')toast('Não foi possível guardar aqui.');}return;}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.download=name;a.href=u;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Ficheiro guardado.');}
+// PDF de uma página com a imagem da folha (JPEG), no tamanho A4 ou A5
+function folPDF(fmt){const jp=atob($('folC').toDataURL('image/jpeg',.92).split(',')[1]);const img=new Uint8Array(jp.length);for(let i=0;i<jp.length;i++)img[i]=jp.charCodeAt(i);
+ const [pw,ph]=fmt==='A5'?[419.53,595.28]:[595.28,841.89];const enc=new TextEncoder();const parts=[];let len=0;const offs=[];const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;};
+ const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;push('%PDF-1.4\n');
+ const obj=(n,body,stream)=>{offs[n]=len;push(n+' 0 obj\n'+body);if(stream){push('stream\n');push(stream);push('\nendstream');}push('\nendobj\n');};
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+ obj(4,`<< /Type /XObject /Subtype /Image /Width 1654 /Height 2339 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\n`,img);
+ obj(5,`<< /Length ${cs.length} >>\n`,enc.encode(cs));const xr=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join(''));
+ push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'});}
+const folName=ext=>('folha-da-turma'+(st.folha&&st.folha.tur?'-'+st.folha.tur:'')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\-]+/g,'-').replace(/-+/g,'-')+'.'+ext;
+$('folPng').onclick=()=>{drawFolha();$('folC').toBlob(b=>saveFile(folName('png'),b),'image/png');};
+$('folPdf').onclick=()=>{drawFolha();saveFile(folName('pdf'),folPDF(st.folha.fmt));};
+$('folPrint').onclick=()=>{drawFolha();const F=st.folha;let ps=document.getElementById('pgSize');if(!ps){ps=document.createElement('style');ps.id='pgSize';document.head.appendChild(ps);}ps.textContent='@page{size:'+(F.fmt||'A4')+' portrait;margin:0}';setTimeout(()=>{try{window.print();}catch(e){toast('Não foi possível imprimir aqui. Usa «Guardar PDF».');}},200);};
 $('srcOK').onclick=()=>$('srcX').onclick();
 $('srcB').onclick=()=>{if(!inDlg)openSrc('fontes');};$('srcX').onclick=()=>$('src').style.display='none';
 $('profB').onclick=()=>{$('start').style.display='none';openSrc('prof');$('srcX').onclick=()=>{$('src').style.display='none';if(!CUR)$('start').style.display='flex';};};
@@ -1396,9 +1480,9 @@ $('profB').onclick=()=>{$('start').style.display='none';openSrc('prof');$('srcX'
 function fim(peek){const S=ORDER.map(id=>`<div class="stamp${st.stamps.includes(id)?'':' off'}" data-st="border-color:${PLACES[id].cor};color:${PLACES[id].cor}">${esc(PLACES[id].nome)}<br><small data-st="font-size:12px">${id==='paris'?'10.12.1948':'Visitado'}</small></div>`).join('');
  const done=st.stamps.length>=3;
  $('fimC').innerHTML=`<div class="pass"><h2>Passaporte dos Direitos</h2><p data-st="margin:2px 0 0"><b>${esc(st.nome||'Viajante')}</b> · ${st.got.length} de 30 artigos · ${st.stamps.length} de 3 carimbos</p><div class="stamps">${S}</div>
- ${done?`<p data-st="font-size:17px">Percorreste o caminho da Declaração: de Paris, onde foi aprovada, a Nova Iorque, onde se guarda a sua memória, e a Genebra, onde se defende todos os dias.</p><p class="quote" data-st="font-size:17px">«Onde começam, afinal, os direitos humanos universais? Em pequenos lugares, perto de casa.»</p><p class="src" data-st="margin-top:-6px">Eleanor Roosevelt, Nações Unidas, 1958 (tradução)</p><div class="think">E agora? Escolhe um dos 30 artigos e escreve uma coisa que podes fazer esta semana, na escola ou em casa, para o cumprir.</div>`:'<p>Ainda faltam carimbos. Abre o mapa e continua a viagem!</p>'}
+ ${done?`<p data-st="font-size:17px">Percorreste o caminho da Declaração: de Paris, onde foi aprovada, a Nova Iorque, onde se guarda a sua memória, e a Genebra, onde se defende todos os dias.</p><p class="quote" data-st="font-size:17px">«Onde começam, afinal, os direitos humanos universais? Em pequenos lugares, perto de casa.»</p><p class="src" data-st="margin-top:-6px">Eleanor Roosevelt, Nações Unidas, 1958 (tradução)</p><div class="think">E agora? Escolhe um dos 30 artigos e escreve uma coisa que podes fazer esta semana, na escola ou em casa, para o cumprir. Em turma, podem transformar isso numa resolução: <button class="btn pri" id="folB2" data-st="margin-top:8px">Criar a folha da turma</button></div>`:'<p>Ainda faltam carimbos. Abre o mapa e continua a viagem!</p>'}
  </div><div class="row" data-st="justify-content:flex-end;margin-top:12px"><button class="btn" id="copyB">Copiar resumo</button><button class="btn pri" id="fimMap">${done?'Rever os lugares':'Continuar a viagem'}</button></div>`;
- $('fim').style.display='flex';$('fimMap').onclick=()=>{$('fim').style.display='none';openMap();};
+ $('fim').style.display='flex';{const b=$('folB2');if(b)b.onclick=()=>{$('fim').style.display='none';openFolha();};}$('fimMap').onclick=()=>{$('fim').style.display='none';openMap();};
  $('copyB').onclick=()=>{const t=`Passaporte dos Direitos · ${st.nome||'Viajante'}\nArtigos encontrados: ${st.got.length}/30\nCarimbos: ${st.stamps.map(id=>PLACES[id].nome).join(', ')||'nenhum'}\nArtigos: ${st.got.slice().sort((a,b)=>a-b).map(n=>n+'. '+ART[n][0]).join('; ')}`;
   try{navigator.clipboard.writeText(t).then(()=>toast('Resumo copiado!'),()=>toast('Não foi possível copiar.'));}catch(e){toast('Não foi possível copiar.');}};}
 $('fimX').onclick=()=>$('fim').style.display='none';
@@ -1422,13 +1506,14 @@ const INTRO=[
  {d:3.6,k:'O documento',h:'30 artigos para todas as pessoas',p:'Dizem que direitos tem cada ser humano, em qualquer lugar do mundo.',img:1,cam:[[0,70,-430],[0,10,-40],[0,30,-170],[0,4,-15]]},
  {d:3.4,k:'A tua missão',h:'Encontra as 30 folhas dos artigos',p:'Viaja de Paris a Nova Iorque e a Genebra. As folhas brilham à tua espera.',cam:[[0,14,42],[0,2,-10],[10,3.6,15],[0,1.5,-20]]},
  {d:3.8,k:'Como jogar',h:'Fala com as pessoas',p:'Quem tem um balão por cima tem algo para te contar: toca nessa pessoa ou aproxima-te. No fim, responde ao desafio e ganha o carimbo do passaporte.',bub:1,cam:[[7,2.3,6],[-2,1.6,-14],[3,1.9,-4],[-6,1.4,-22]]}];
-function docCanvas(){return canv(360,470,(g,w,h)=>{g.fillStyle='#f3ead6';g.fillRect(0,0,w,h);blot(g,w,h,.05,40,60);g.strokeStyle='#a8792b';g.lineWidth=3;g.strokeRect(12,12,w-24,h-24);g.lineWidth=1;g.strokeRect(19,19,w-38,h-38);
- g.fillStyle='#1c232b';g.textAlign='center';g.font='700 21px Georgia, serif';['DECLARAÇÃO UNIVERSAL','DOS DIREITOS HUMANOS'].forEach((t,i)=>g.fillText(t,w/2,62+i*26));
- g.font='italic 12.5px Georgia, serif';g.fillStyle='#5a4a3a';wrap(g,'Adoptada e proclamada pela Assembleia Geral na sua Resolução 217 A (III) de 10 de Dezembro de 1948',w-80).forEach((t,i)=>g.fillText(t,w/2,124+i*16));
- g.textAlign='left';g.fillStyle='#8c3b2e';g.font='700 15px Georgia, serif';g.fillText('Artigo 1.º',40,182);g.fillStyle='#1c232b';g.font='14px Georgia, serif';
- wrap(g,ART1_OFICIAL.replace(/[«»]/g,''),w-80).forEach((t,i)=>g.fillText(t,40,204+i*19));
- for(let a=2;a<=4;a++){const y=290+(a-2)*54;g.fillStyle='#8c3b2e';g.font='700 13px Georgia, serif';g.fillText('Artigo '+a+'.º',40,y);g.fillStyle='rgba(28,35,43,.35)';for(let k=0;k<3;k++)g.fillRect(40,y+10+k*11,(k===2?.55:1)*(w-80),4);}
- g.fillStyle='#7a6a5a';g.font='italic 11px Arial';g.textAlign='center';g.fillText('ilustração do documento',w/2,h-26);grain(g,w,h,.05,6000,2);});}
+function docCanvas(){return canv(360,470,(g,w,h)=>{const S='Georgia, serif';g.fillStyle='#fbfaf6';g.fillRect(0,0,w,h);
+ g.fillStyle='#111';g.fillRect(18,18,70,70);g.fillStyle='#fff';g.textAlign='center';g.font='bold 26px '+S;g.fillText('10',53,52);g.font='bold 10px '+S;g.fillText('XII · 1948',53,72);
+ g.fillStyle='#111';g.textAlign='left';g.font='bold 12px '+S;g.fillText('A DECLARAÇÃO UNIVERSAL',98,38);g.font='bold 9px '+S;g.fillText('DOS',98,80);g.font='bold 30px '+S;g.fillText('Direitos Humanos',118,84,w-136);g.fillRect(18,98,w-36,2);
+ const lab=(t,x,y)=>{g.font='bold 7px '+S;const ww=g.measureText(t).width+6;g.fillStyle='#111';g.fillRect(x,y-7,ww,10);g.fillStyle='#fff';g.fillText(t,x+3,y);return ww;};
+ g.font='italic 8.5px '+S;for(let i=0;i<4;i++){const col=i%2,x=18+col*(w-36)/2+(col?6:0),y=116+Math.floor(i/2)*44;lab('CONSIDERANDO',x,y);g.fillStyle='rgba(0,0,0,.35)';for(let k=0;k<3;k++)g.fillRect(x,y+8+k*9,(w-48)/2*(k===2?.6:1),3);}
+ g.fillStyle='#111';g.font='bold 9px '+S;g.fillText('ARTIGO 1.º',18,222);g.font='9.5px '+S;wrap(g,ART1_OFICIAL.replace(/[«»]/g,''),w-36).forEach((t,i)=>g.fillText(t,18,236+i*12));
+ const cw=(w-48)/3;for(let c2=0;c2<3;c2++){const x=18+c2*(cw+6);for(let n=0;n<6;n++){const y=300+n*22;g.strokeStyle='#111';g.lineWidth=.8;g.strokeRect(x,y-7,30,9);g.font='bold 6px '+S;g.fillStyle='#111';g.fillText('ART. '+(2+c2*6+n),x+2,y);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x+34,y-4,cw-34,3);g.fillRect(x,y+5,cw*.8,3);}}
+ g.fillStyle='#111';g.fillRect(18,h-56,w*.6,36);g.fillStyle='#fff';g.font='bold 13px '+S;g.textAlign='center';g.fillText('PARIS · 1948',18+w*.3,h-33);g.fillStyle='#555';g.textAlign='left';g.font='italic 8px '+S;g.fillText('ilustração',w*.6+28,h-34);});}
 let INTROON=0;
 function playIntro(done){const ov=$('intro');INTROON=1;st.introSeen=1;save();
  build('paris');['hud','help','acts','pad'].forEach(i=>$(i).style.display='none');PLAYER.g.visible=false;
