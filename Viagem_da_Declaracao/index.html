@@ -67,9 +67,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
 #qFb p{color:#e6e1d6}
 .ovl{position:fixed;inset:0;background:rgba(12,16,22,.55);display:none;align-items:center;justify-content:center;z-index:10;padding:14px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .card{background:var(--paper);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:min(820px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:26px 28px;position:relative;border-top:3px solid var(--gold)}
+@supports(height:100dvh){.ovl{height:100dvh}.card{max-height:calc(100dvh - 28px)}}
+.ovl{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#fim .card .row,.endBar{position:sticky;bottom:0;background:var(--paper);padding:12px 0 14px;margin-bottom:-12px;box-shadow:0 -8px 14px rgba(247,245,240,.95)}
+.btn.talk{background:#a8792b;border-color:#a8792b;color:#fff;font-weight:700;box-shadow:0 0 0 0 rgba(168,121,43,.7);animation:tk 1.6s infinite}@keyframes tk{0%{box-shadow:0 0 0 0 rgba(168,121,43,.6)}70%{box-shadow:0 0 0 12px rgba(168,121,43,0)}100%{box-shadow:0 0 0 0 rgba(168,121,43,0)}}
 .card h2{font-size:clamp(24px,3.4vw,32px);margin:4px 0 8px}
 .card p{font-size:15.5px;line-height:1.6;margin:8px 0;color:var(--ink2)}
-.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:#fff;font-size:16px;color:var(--ink2)}
+.x{position:sticky;top:0;float:right;margin:-12px -14px 4px 8px;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.18);width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:#fff;font-size:16px;color:var(--ink2)}
 .x:hover{background:var(--paper2)}
 /* ecrã inicial: ficha à esquerda, Paris em 3D à direita */
 #start{justify-content:flex-start;background:linear-gradient(90deg,rgba(10,14,20,.62) 0%,rgba(10,14,20,.35) 48%,rgba(10,14,20,0) 75%);-webkit-backdrop-filter:none;backdrop-filter:none;padding:clamp(10px,3vw,40px)}
@@ -122,11 +126,20 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
 #startBar{margin-top:18px;justify-content:space-between;position:sticky;bottom:0;background:var(--paper);padding:14px 0 18px;border-top:1px solid var(--rule)}
 .fine{font-size:12px!important;color:var(--soft)!important;line-height:1.5!important}
 #toast{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:9;border-radius:8px;padding:9px 16px;font-size:14.5px;display:none;max-width:calc(100% - 24px);text-align:center}
+#intro{background:linear-gradient(180deg,rgba(10,14,20,.1),rgba(10,14,20,0) 40%,rgba(10,14,20,.55));-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-end;justify-content:flex-start;z-index:12;padding:18px}
+#inBox{max-width:560px;border-radius:12px;padding:16px 20px 18px;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s;border-top:3px solid var(--gold);margin-bottom:26px}
+#inBox.on{opacity:1;transform:none}#inBox h2{font-family:var(--serif);font-size:clamp(22px,3.2vw,30px);margin:4px 0 6px;color:#fff;line-height:1.15}#inBox p{margin:0;font-size:clamp(15px,1.9vw,17px);line-height:1.45;color:#e6e1d6}#inBox .kick{color:#d9b36a}
+#inBub{float:right;margin:0 0 6px 12px}#inBub canvas{width:58px;height:58px}
+#inImg{position:absolute;right:4%;top:50%;transform:translateY(-50%) rotate(2deg);display:none;animation:dc 3.6s ease-out}#inImg .doc{width:min(30vw,300px);height:auto;box-shadow:0 18px 50px rgba(0,0,0,.45);border-radius:3px;display:block}
+@keyframes dc{from{transform:translateY(-44%) rotate(-3deg) scale(.92);opacity:0}25%{opacity:1}to{transform:translateY(-50%) rotate(2deg)}}
+#inSkip{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top))}#inProg{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.15)}#inBar{height:100%;width:0;background:var(--gold)}
+@media(max-width:700px){#inImg{right:50%;top:20%;transform:translate(50%,0) rotate(2deg);animation:none}#inImg .doc{width:46vw}#inBox{margin-bottom:max(18px,env(safe-area-inset-bottom))}}
 #fade{position:fixed;inset:0;background:#0d1117;z-index:20;opacity:0;pointer-events:none;transition:opacity .6s;display:grid;place-items:center;color:#f1ede4;font-family:var(--serif);font-size:clamp(22px,3vw,30px);text-align:center;padding:20px;letter-spacing:.01em}
 #fade.on{opacity:1;pointer-events:auto}
 @media(max-height:640px){.ans{font-size:13.5px;padding:8px 12px;margin:10px 0}.logo{font-size:28px}.card{padding:16px 18px}#start .card{padding:18px 20px 0}.sw button{width:28px;height:28px}}
 @media(max-width:700px){#start{background:rgba(10,14,20,.45);justify-content:center}.trip{grid-template-columns:minmax(0,1fr)}.tk{min-height:0}.artBig{flex-direction:column;gap:8px}.num{font-size:48px;border:0;text-align:left;padding:0}#dTx{font-size:15.5px}.card{padding:20px 18px}#hudR .btn{padding:6px 9px;font-size:13px}#help{display:none!important}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}.bub{animation:none}#fade{transition:none}}
+.endBar{justify-content:flex-end;margin-top:14px}
 </style>
 </head>
 <body>
@@ -141,9 +154,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
   <button class="btn dk" id="muteB" aria-label="Som">Som</button>
  </div>
 </div>
-<div id="help" class="dk">Arrasta para olhar à volta (360º) · roda do rato ou dois dedos para aproximar · toca no chão ou usa as setas para andar · toca nas pessoas e nas folhas iluminadas</div>
+<div id="help" class="dk">Arrasta para olhar à volta (360º) · roda do rato ou dois dedos para aproximar · toca no chão ou usa as setas para andar · toca nas folhas iluminadas · fala com as pessoas que têm um balão por cima</div>
 <div id="pad"><button class="btn dk pb" data-k="w" data-st="grid-area:u" aria-label="Andar em frente">▲</button><button class="btn dk pb" data-k="a" data-st="grid-area:l" aria-label="Rodar para a esquerda">◀</button><button class="btn dk pb" data-k="d" data-st="grid-area:r" aria-label="Rodar para a direita">▶</button><button class="btn dk pb" data-k="s" data-st="grid-area:d" aria-label="Andar para trás">▼</button></div>
-<div id="acts"><button class="btn dk pri" id="nextB">Ir à próxima folha</button><button class="btn dk" id="spinB">Volta de 360º</button></div>
+<div id="acts"><button class="btn pri talk" id="talkB">Falar</button><button class="btn dk pri" id="nextB">Ir à próxima folha</button><button class="btn dk" id="domeB">Olhar para a cúpula</button><button class="btn dk" id="spinB">Volta de 360º</button></div>
 <div id="toast" class="dk"></div>
 <div id="dlg" class="dk">
  <div class="who"><div class="av" id="dAv"></div><div><div class="nm" id="dNm"></div><div class="rl" id="dRl"></div></div></div>
@@ -163,6 +176,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
  <p id="loadT" class="loadT"><span class="lb"><i id="loadI"></i></span><span id="loadS">A preparar as pessoas e os lugares em 3D…</span></p>
  <div class="row" id="startBar">
   <button class="btn" id="profB">Para o professor</button>
+  <button class="btn" id="introB" disabled>Ver introdução</button>
   <button class="btn pri" id="goB">Começar a viagem</button>
  </div>
  <p class="fine" data-st="margin:0 0 16px">Lugares recriados para fins educativos, com base em fotografias e mapas. As figuras históricas são representações; guias e visitantes são inventados. Sem símbolos oficiais da ONU.</p>
@@ -173,7 +187,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
  <h2>Para onde vais?</h2>
  <p>Encontra os 10 artigos de cada lugar, conversa com as pessoas e responde ao desafio do guia para ganhar o carimbo no teu passaporte. Sugerimos a ordem da história.</p>
  <div class="trip" id="trip"></div>
- <div class="row" data-st="justify-content:flex-end"><button class="btn" id="passB">Ver o meu passaporte</button></div>
+ <div class="row endBar"><button class="btn" id="passB">Ver o meu passaporte</button></div>
 </div></div>
 
 <div class="ovl" id="cad"><div class="card">
@@ -200,14 +214,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
  <h2 id="srcH">Fontes e factos</h2>
  <div class="tabs" id="srcT"></div>
  <div id="srcC"></div>
+ <div class="row endBar"><button class="btn pri" id="srcOK">Fechar</button></div>
 </div></div>
 
 <div class="ovl" id="fim"><div class="card">
  <button class="x" id="fimX" aria-label="Fechar">✕</button>
  <div id="fimC"></div>
 </div></div>
+<div class="ovl" id="intro"><div id="inImg"></div><div id="inBox" class="dk"><div id="inBub"></div><div class="kick" id="inK"></div><h2 id="inH"></h2><p id="inP"></p></div>
+ <button class="btn dk" id="inSkip">Saltar introdução ▸</button><div id="inProg"><div id="inBar"></div></div></div>
 <div id="fade"></div>
-<script src="three.min.js?v=f4f5a4ec"></script><script src="lib/GLTFLoader.js?v=f4f5a4ec"></script><script src="lib/SkeletonUtils.js?v=f4f5a4ec"></script><script src="lib/Sky.js?v=f4f5a4ec"></script><script src="lib/retarget.js?v=f4f5a4ec"></script>
+<script src="three.min.js?v=2aadccf1"></script><script src="lib/GLTFLoader.js?v=2aadccf1"></script><script src="lib/SkeletonUtils.js?v=2aadccf1"></script><script src="lib/Sky.js?v=2aadccf1"></script><script src="lib/retarget.js?v=2aadccf1"></script>
 <script>
 {
 'use strict';
@@ -358,13 +375,31 @@ tiago:[['Também sou de Portugal! Vim com a minha escola.'],['Contei 30 artigos 
 const QUIZ={
 paris:[{q:'Em que dia foi aprovada a Declaração Universal dos Direitos Humanos?',o:['10 de dezembro de 1948','25 de abril de 1974','1 de janeiro de 1950'],a:0,e:'Foi aprovada em Paris, a 10 de dezembro de 1948. Por isso esse dia é o Dia dos Direitos Humanos.'},
  {q:'Quantos países votaram contra a Declaração?',o:['Oito','Nenhum','Quarenta e oito'],a:1,e:'Nenhum. Houve 48 votos a favor e 8 abstenções.'},
- {q:'O que mudou Hansa Mehta no artigo 1?',o:['«Livres» passou a «felizes»','«Países» passou a «nações»','«Todos os homens» passou a «todos os seres humanos»'],a:2,e:'Ela insistiu em «todos os seres humanos», para que as mulheres não ficassem de fora.'}],
+ {q:'O que mudou Hansa Mehta no artigo 1?',o:['«Livres» passou a «felizes»','«Países» passou a «nações»','«Todos os homens» passou a «todos os seres humanos»'],a:2,e:'Ela insistiu em «todos os seres humanos», para que as mulheres não ficassem de fora.'},
+ {q:'Quem presidiu à Comissão dos Direitos Humanos que preparou a Declaração?',o:['Eleanor Roosevelt','Hansa Mehta','Charles Malik'],a:0,e:'Eleanor Roosevelt presidiu à Comissão; René Cassin, P. C. Chang, Charles Malik e Hansa Mehta foram alguns dos seus membros.'},
+ {q:'Em que edifício de Paris foi aprovada a Declaração?',o:['No Palácio do Eliseu','No Palais de Chaillot','Na Torre Eiffel'],a:1,e:'No Palais de Chaillot, onde a Assembleia Geral da ONU se reuniu em 1948.'},
+ {q:'Quantos artigos tem a Declaração Universal?',o:['10','30','100'],a:1,e:'Tem 30 artigos, antecedidos de um preâmbulo.'},
+ {q:'Quantos países se abstiveram na votação?',o:['Nenhum','Oito','Trinta'],a:1,e:'Oito abstiveram-se, 48 votaram a favor e nenhum votou contra.'},
+ {q:'Que artigo diz que ninguém pode ser mantido em escravatura?',o:['O artigo 4','O artigo 9','O artigo 1'],a:0,e:'O artigo 4 proíbe a escravatura e o trato dos escravos, sob todas as formas.'},
+ {q:'O que proíbe o artigo 5?',o:['As viagens ao estrangeiro','A tortura e as penas cruéis ou degradantes','O trabalho ao domingo'],a:1,e:'Ninguém pode ser submetido a tortura, nem a penas ou tratamentos cruéis, desumanos ou degradantes.'}],
 ny:[{q:'Afinal, o que é a Declaração Universal?',o:['Uma resolução da Assembleia Geral, sem assinaturas','Um tratado assinado por reis e presidentes','Uma lei aprovada só nos Estados Unidos'],a:0,e:'É a resolução 217 A (III) da Assembleia Geral. Eleanor Roosevelt disse: «Não é um tratado».'},
  {q:'Que documento destes arquivos entrou em 2025 no registo Memória do Mundo da UNESCO?',o:['A caneta de Eleanor Roosevelt','O rascunho escrito à mão por René Cassin','A primeira bandeira da ONU'],a:1,e:'O manuscrito de 22 páginas de René Cassin foi inscrito a 17 de abril de 2025.'},
- {q:'Em quantas línguas está disponível a Declaração?',o:['Seis','Trinta','Mais de 500'],a:2,e:'Mais de 500: é o documento mais traduzido do mundo.'}],
+ {q:'Em quantas línguas está disponível a Declaração?',o:['Seis','Trinta','Mais de 500'],a:2,e:'Mais de 500: é o documento mais traduzido do mundo.'},
+ {q:'Que número tem a resolução que aprovou a Declaração?',o:['217 A (III)','1 (I)','2000'],a:0,e:'É a resolução 217 A (III) da Assembleia Geral, de 10 de dezembro de 1948.'},
+ {q:'Que direito garante o artigo 15?',o:['O direito a férias','O direito a uma nacionalidade','O direito a votar aos 16 anos'],a:1,e:'Todo o indivíduo tem direito a ter uma nacionalidade, e ninguém pode ser arbitrariamente privado dela.'},
+ {q:'Sobre que liberdade é o artigo 19?',o:['Liberdade de opinião e de expressão','Liberdade de conduzir','Liberdade de comércio'],a:0,e:'O artigo 19 protege a liberdade de opinião e de expressão, incluindo procurar e transmitir informações.'},
+ {q:'O que protege o artigo 18?',o:['A propriedade','A liberdade de pensamento, de consciência e de religião','O direito ao trabalho'],a:1,e:'O artigo 18 protege a liberdade de pensamento, de consciência e de religião.'},
+ {q:'O artigo 13 diz que toda a pessoa pode…',o:['…sair de qualquer país, incluindo o seu, e regressar','…escolher o seu juiz','…mudar de nome todos os anos'],a:0,e:'Toda a pessoa tem o direito de abandonar o país em que se encontra, incluindo o seu, e o direito de regressar ao seu país.'},
+ {q:'De que trata o artigo 16?',o:['Do direito de casar e constituir família','Do direito a ter um telemóvel','Do direito a não ir à escola'],a:0,e:'O artigo 16 trata do casamento, que só pode ser celebrado com o livre e pleno consentimento dos futuros esposos, e da proteção da família.'}],
 gen:[{q:'Quem se reúne na Sala dos Direitos Humanos e da Aliança das Civilizações?',o:['O Conselho dos Direitos Humanos','O Parlamento Europeu','A Assembleia da República'],a:0,e:'É a sala do Conselho dos Direitos Humanos, criado em 2006.'},
  {q:'Quantas línguas oficiais tem a ONU?',o:['Duas','Seis','193'],a:1,e:'Seis: árabe, chinês, espanhol, francês, inglês e russo.'},
- {q:'Quem criou a cúpula colorida da sala?',o:['Pablo Picasso','Paula Rego','Miquel Barceló'],a:2,e:'O artista espanhol Miquel Barceló.'}]
+ {q:'Quem criou a cúpula colorida da sala?',o:['Pablo Picasso','Paula Rego','Miquel Barceló'],a:2,e:'O artista espanhol Miquel Barceló.'},
+ {q:'Em que ano foi criado o Conselho dos Direitos Humanos?',o:['1948','2006','1990'],a:1,e:'Foi criado em 2006 pela Assembleia Geral, substituindo a antiga Comissão dos Direitos Humanos.'},
+ {q:'Quantos Estados-membros tem o Conselho dos Direitos Humanos?',o:['47','193','15'],a:0,e:'Tem 47 Estados-membros, eleitos pela Assembleia Geral.'},
+ {q:'Em que ano foi inaugurada a cúpula de Miquel Barceló?',o:['1948','2008','2020'],a:1,e:'Foi inaugurada em novembro de 2008.'},
+ {q:'Que direito garante o artigo 26?',o:['O direito à educação','O direito a ter carro','O direito a ser famoso'],a:0,e:'Toda a pessoa tem direito à educação, e o ensino elementar deve ser gratuito e obrigatório.'},
+ {q:'O artigo 24 dá a todas as pessoas direito…',o:['…a ganhar a lotaria','…ao repouso e aos lazeres','…a não pagar impostos'],a:1,e:'Toda a pessoa tem direito ao repouso e aos lazeres, incluindo férias periódicas pagas.'},
+ {q:'Que direito garante o artigo 23?',o:['O direito ao trabalho e a salário igual por trabalho igual','O direito a não trabalhar nunca','O direito a escolher o patrão de outra pessoa'],a:0,e:'O artigo 23 garante o direito ao trabalho, a condições justas e a salário igual por trabalho igual, sem discriminação.'}]
 };
 const PROF_Q=[
  'Porque é que a Declaração foi escrita logo depois da Segunda Guerra Mundial?',
@@ -487,6 +522,11 @@ function human(o){const L=o.L||{};const P={o,id:o.id||'',name:o.nm||'',role:o.rl
  g.traverse(m=>{m.userData.P=P;});
  const ring=new THREE.Mesh(new THREE.RingGeometry(.4,.48,48),new THREE.MeshBasicMaterial({color:'#d9b36a',transparent:true,opacity:0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;g.add(ring);P.ring=ring;
  (o.par||WORLD).add(g);PEOPLE.push(P);if(!o.player&&!o.amb)PICK.push(hit);
+ // balão de conversa por cima de quem ainda tem algo a dizer
+ if(!o.player&&!o.amb){if(!window.BUBT)window.BUBT=T(canv(128,128,(c,w,h)=>{c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(66,58,52,40,0,0,TAU);c.fill();
+   c.fillStyle='#fff';c.strokeStyle='#a8792b';c.lineWidth=7;c.beginPath();c.ellipse(64,54,50,38,0,0,TAU);c.fill();c.stroke();c.beginPath();c.moveTo(44,84);c.lineTo(36,114);c.lineTo(68,90);c.closePath();c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(42,80,26,9);
+   c.fillStyle='#22506e';for(const x of[40,64,88]){c.beginPath();c.arc(x,54,8,0,TAU);c.fill();}}));
+  const bub=new THREE.Sprite(new THREE.SpriteMaterial({map:BUBT,depthTest:false,transparent:true}));bub.scale.set(.42,.42,1);bub.renderOrder=5;P.bubY=(HT0[key]||1.7)*(o.kid?.8:1)*(L.h||1)+.42;bub.position.y=P.bubY;g.add(bub);P.bub=bub;}
  return P;}
 function face(P,x,z){P.g.rotation.y=Math.atan2(x-P.g.position.x,z-P.g.position.z);}
 function play(P,type){P.anim={type,a:0,d:{wave:1.4,nod:1.1,cheer:1.6}[type]||1.2};}
@@ -495,7 +535,8 @@ function updP(P,dt){P.t+=dt;let moving=false;
  if(P.path){const p=P.g.position,dx=P.path.x-p.x,dz=P.path.z-p.z,d=Math.hypot(dx,dz);
   if(d<.06){const cb=P.path.cb;P.path=null;cb&&cb();}
   else{moving=true;const spd=P.path.fast?3.4:P.speed;const st=Math.min(d,spd*dt*(.35+.65*Math.min(1,P.walkW+P.runW+.2)));let nx=p.x+dx/d*st,nz=p.z+dz/d*st;[nx,nz]=collide(nx,nz,P);
-   if(Math.hypot(nx-p.x,nz-p.z)<st*.15){P.stuck=(P.stuck||0)+dt;if(P.stuck>.6){P.stuck=0;const cb=P.path.cb;P.path=null;cb&&cb();}}else P.stuck=0;
+   // ao tocar num obstáculo pára logo: deixa de andar no mesmo instante e, ao fim de um instante, larga o destino
+   if(Math.hypot(nx-p.x,nz-p.z)<st*.4){moving=false;P.stuck=(P.stuck||0)+dt;if(P.stuck>.12){P.stuck=0;const cb=P.path.cb;P.path=null;cb&&cb();}}else P.stuck=0;
    p.x=nx;p.z=nz;const tr=Math.atan2(dx,dz);let dr=tr-P.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.g.rotation.y+=dr*Math.min(1,dt*8);
    if(P.o.player&&P.walkW+P.runW>.5){P.stepT=(P.stepT||0)+dt;if(P.stepT>(P.runW>.5?.3:.5)){P.stepT=0;SFX.step&&SFX.step(P.runW>.5?1.3:1);}}}}
  // mistura suave entre parado e a andar
@@ -519,20 +560,21 @@ function statueOf(key,mat,sc,i){const B=BASE[key];const root=THREE.SkeletonUtils
  root.traverse(m=>{if(!m.isMesh)return;const mats=Array.isArray(m.material)?m.material:[m.material];if(mats.some(mt=>/headwear|glasses/i.test(mt.name||'')))m.visible=false;m.material=mat;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;});
  const mx=new THREE.AnimationMixer(root);mx.clipAction(B.clips.idle).play();mx.update(.3+i*.41);return root;}
 // carregamento dos modelos, animações, texturas e iluminação
-const MODELS={w:'m/l_s_avaturn.json?v=f4f5a4ec',m:'m/l_s_avatarsdk.json?v=f4f5a4ec',r:'m/s_readyplayer.me.json?v=f4f5a4ec',b:'m/s_brunette.json?v=f4f5a4ec',x:'m/x_anim.json?v=f4f5a4ec'};
+const HT0={w:1.67,m:1.76,r:1.78,b:1.65};
+const MODELS={w:'m/l_s_avaturn.json?v=2aadccf1',m:'m/l_s_avatarsdk.json?v=2aadccf1',r:'m/s_readyplayer.me.json?v=2aadccf1',b:'m/s_brunette.json?v=2aadccf1',x:'m/x_anim.json?v=2aadccf1'};
 function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
  const keys=Object.keys(files);const fr={};const pr=()=>{let s=0;for(const k of keys)s+=fr[k]||0;onProg&&onProg(s/keys.length);};
  return Promise.all(keys.map(k=>new Promise((res,rej)=>L.load(files[k],g=>{fr[k]=1;pr();res([k,g]);},e=>{if(e.total)fr[k]=e.loaded/e.total*.95;pr();},rej)))).then(list=>{
   const G={};list.forEach(([k,g])=>G[k]=g);const X=G.x;const xc={};X.animations.forEach(a=>xc[a.name]=a);
   const src=THREE.SkeletonUtils.clone(X.scene);
   for(const k of['w','m','r','b']){const g=G[k];const tmp=THREE.SkeletonUtils.clone(g.scene);
-   const hb=new THREE.Box3().setFromObject(g.scene);const HT={w:1.67,m:1.76,r:1.78,b:1.65};BASE[k]={scene:g.scene,scale:HT[k]/Math.max(1,hb.max.y-hb.min.y),clips:{idle:retargetWorld(src,xc.idle,null,tmp,null),walk:retargetWorld(src,xc.walk,null,tmp,null),run:retargetWorld(src,xc.run,null,tmp,null)}};}
+   const hb=new THREE.Box3().setFromObject(g.scene);const HT=HT0;BASE[k]={scene:g.scene,scale:HT[k]/Math.max(1,hb.max.y-hb.min.y),clips:{idle:retargetWorld(src,xc.idle,null,tmp,null),walk:retargetWorld(src,xc.walk,null,tmp,null),run:retargetWorld(src,xc.run,null,tmp,null)}};}
  });}
 const TX={};
-function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=f4f5a4ec',wood:'t/hardwood2_diffuse.jpg?v=f4f5a4ec',woodB:'t/hardwood2_bump.jpg?v=f4f5a4ec',woodR:'t/hardwood2_roughness.jpg?v=f4f5a4ec'};
+function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=2aadccf1',wood:'t/hardwood2_diffuse.jpg?v=2aadccf1',woodB:'t/hardwood2_bump.jpg?v=2aadccf1',woodR:'t/hardwood2_roughness.jpg?v=2aadccf1'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();if(k==='wood')t.encoding=THREE.sRGBEncoding;TX[k]=t;res();},undefined,()=>{TX[k]=new THREE.Texture();res();}))));}
 const HDR={};
-function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=f4f5a4ec',sunrise:'t/spruit_sunrise_1k.hdr?v=f4f5a4ec'};
+function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=2aadccf1',sunrise:'t/spruit_sunrise_1k.hdr?v=2aadccf1'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{HDR[k]=pmrem.fromEquirectangular(t).texture;t.dispose();res();},undefined,()=>res()))));}
 function loadAll(onProg){let a=0,b=0;const pr=()=>onProg&&onProg(a*.9+b*.1);
  return Promise.all([loadPeople(f=>{a=f;pr();}),loadTex().then(()=>{b=1;pr();})]);}
@@ -542,7 +584,8 @@ let COL=[],BOUND=[-20,20,-20,20];
 let CIRC=null;
 function collide(x,z,P){x=Math.max(BOUND[0],Math.min(BOUND[1],x));z=Math.max(BOUND[2],Math.min(BOUND[3],z));
  if(CIRC){const dx=x-CIRC.x,dz=z-CIRC.z,d=Math.hypot(dx,dz);if(d>CIRC.r){x=CIRC.x+dx/d*CIRC.r;z=CIRC.z+dz/d*CIRC.r;}}
- for(const c of COL){if(c.r){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz),r=c.r+.25;if(d<r&&d>0){x=c.x+dx/d*r;z=c.z+dz/d*r;}}
+ for(const c of COL){if(c.ax!==undefined){const ux=c.bx-c.ax,uz=c.bz-c.az,L2=ux*ux+uz*uz;let t=((x-c.ax)*ux+(z-c.az)*uz)/L2;t=Math.max(0,Math.min(1,t));const qx=c.ax+ux*t,qz=c.az+uz*t,dx=x-qx,dz=z-qz,d=Math.hypot(dx,dz),r=c.cr+.25;if(d<r&&d>0){x=qx+dx/d*r;z=qz+dz/d*r;}continue;}
+  if(c.r){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz),r=c.r+.25;if(d<r&&d>0){x=c.x+dx/d*r;z=c.z+dz/d*r;}}
   else{const x0=c.x0-.25,x1=c.x1+.25,z0=c.z0-.25,z1=c.z1+.25;if(x>x0&&x<x1&&z>z0&&z<z1){const m=[x-x0,x1-x,z-z0,z1-z],i=m.indexOf(Math.min(...m));if(i===0)x=x0;else if(i===1)x=x1;else if(i===2)z=z0;else z=z1;}}}
  // ninguém atravessa ninguém: cada pessoa ocupa um círculo de ~0,3 m
  if(P)for(const Q of PEOPLE){if(Q===P||!Q.g.visible||!Q.g.parent||Q.g.parent!==P.g.parent)continue;const q=Q.g.position,dx=x-q.x,dz=z-q.z,d=Math.hypot(dx,dz),r=(P.o.kid&&!P.o.player?.25:.3)+(Q.o.kid&&!Q.o.player?.25:.3);if(d<r){if(d<1e-4){x+=r;continue;}x=q.x+dx/d*r;z=q.z+dz/d*r;}}
@@ -576,9 +619,12 @@ function updCam(dt){if(window.__CAM){cam.position.fromArray(__CAM.p);cam.lookAt(
  const B=CAMB;x=Math.max(B[0],Math.min(B[1],x));z=Math.max(B[2],Math.min(B[3],z));y=Math.max(.4,Math.min(CAMROOF,y));
  // não deixa a câmara entrar nas paredes dos edifícios
  const tx=C.tgt.x,tz=C.tgt.z;for(let i=1;i<=24;i++){const k=i/24,px=tx+(x-tx)*k,pz=tz+(z-tz)*k;let inside=false;
-  for(const c of COL){if(c.r){if(c.r>2&&Math.hypot(px-c.x,pz-c.z)<c.r+.2)inside=true;}else if(c.x1-c.x0>2&&px>c.x0-.2&&px<c.x1+.2&&pz>c.z0-.2&&pz<c.z1+.2)inside=true;if(inside)break;}
+  for(const c of COL){if(c.ax!==undefined)continue;if(c.r){if(c.r>2&&Math.hypot(px-c.x,pz-c.z)<c.r+.2)inside=true;}else if(c.x1-c.x0>2&&px>c.x0-.2&&px<c.x1+.2&&pz>c.z0-.2&&pz<c.z1+.2)inside=true;if(inside)break;}
   if(inside){const kk=Math.max(0,(i-1.5)/24);x=tx+(x-tx)*kk;z=tz+(z-tz)*kk;y=C.tgt.y+(y-C.tgt.y)*Math.max(kk,.3);break;}}
- cam.position.set(x,y,z);cam.lookAt(C.tgt);}
+ // olhar para cima (Genebra): abaixo do horizonte a câmara aproxima-se e o olhar sobe até à cúpula
+ const up=Math.max(0,C.pol-1.55);const fov=50+(window.CAMFOV||0)+up*14;if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix();}
+ cam.position.set(x,y,z);if(up>0){_lk.copy(C.tgt);_lk.y+=Math.tan(Math.min(1.35,up*1.5))*Math.hypot(x-C.tgt.x,z-C.tgt.z)+up*2;cam.lookAt(_lk);}else cam.lookAt(C.tgt);}
+const _lk=new V3();
 let CAMB=[-99,99,-99,99];
 const ptrs=new Map();let drag=null,pinch=null;
 cv.addEventListener('pointerdown',e=>{ac();cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -588,7 +634,7 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)){hover(e.clientX
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);C.g.dist=Math.max(C.min,Math.min(C.max,pinch.dist*pinch.d/d));return;}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>7)drag.moved=true;
- if(drag.moved){C.spin=0;C.g.az-=dx*.006;C.g.pol=Math.max(.35,Math.min(1.62,C.g.pol-dy*.005));}});
+ if(drag.moved){C.spin=0;C.g.az-=dx*.006;C.g.pol=Math.max(.35,Math.min(window.CAMPOLMAX||1.62,C.g.pol-dy*.005));}});
 function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
  if(drag&&!drag.moved&&performance.now()-drag.t<600)tap(e.clientX,e.clientY);drag=null;}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -695,7 +741,8 @@ function pigeons(par,n,Bd){const list=[];
    let dr=B.hd-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*Math.min(1,dt*4);
    if(B.mode==='walk'&&!B.perch){const sp2=.32;p.x+=Math.sin(g.rotation.y)*sp2*dt;p.z+=Math.cos(g.rotation.y)*sp2*dt;
     if(p.x<Bd[0]||p.x>Bd[1]||p.z<Bd[2]||p.z>Bd[3]){B.hd=Math.atan2(-p.x,-p.z+(Bd[2]+Bd[3])/2);}
-    for(const c of COL){if(c.r){if(Math.hypot(p.x-c.x,p.z-c.z)<c.r+.1)B.hd+=Math.PI*.5;}else if(p.x>c.x0-.1&&p.x<c.x1+.1&&p.z>c.z0-.1&&p.z<c.z1+.1){B.hd+=Math.PI*.6;p.x-=Math.sin(g.rotation.y)*sp2*dt*2;p.z-=Math.cos(g.rotation.y)*sp2*dt*2;}}
+    for(const c of COL){if(c.ax!==undefined){const ux=c.bx-c.ax,uz=c.bz-c.az,L2=ux*ux+uz*uz;let t=((x-c.ax)*ux+(z-c.az)*uz)/L2;t=Math.max(0,Math.min(1,t));const qx=c.ax+ux*t,qz=c.az+uz*t,dx=x-qx,dz=z-qz,d=Math.hypot(dx,dz),r=c.cr+.25;if(d<r&&d>0){x=qx+dx/d*r;z=qz+dz/d*r;}continue;}
+  if(c.r){if(Math.hypot(p.x-c.x,p.z-c.z)<c.r+.1)B.hd+=Math.PI*.5;}else if(p.x>c.x0-.1&&p.x<c.x1+.1&&p.z>c.z0-.1&&p.z<c.z1+.1){B.hd+=Math.PI*.6;p.x-=Math.sin(g.rotation.y)*sp2*dt*2;p.z-=Math.cos(g.rotation.y)*sp2*dt*2;}}
     const ph=(B.t*3.2)%1;B.head.position.z=.1+(ph<.5?ph*.06:.03-(ph-.5)*.06);B.head.position.y=.235;B.head.rotation.x=0;g.position.y=B.perch?p.y:Math.abs(Math.sin(B.t*6.4*Math.PI))*.004;}
    else if(B.mode==='peck'){const k=(B.t*2.2)%1;const dn=k<.25?k/.25:k<.4?1:Math.max(0,1-(k-.4)/.3);B.head.position.set(0,.235-dn*.17,.1+dn*.06);B.head.rotation.x=dn*1.2;}
    else{B.head.position.set(0,.235,.1);B.head.rotation.x=Math.sin(B.t*.7)*.1;B.head.rotation.y=Math.sin(B.t*.4)*.6;}}}};}
@@ -1201,14 +1248,14 @@ SC.gen=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  const HC=dz+.4;
  for(let row=0;row<5;row++){const r=5+row*2.1;for(let a=-1.15;a<=1.151;a+=.13){if(Math.abs(a)<.12||Math.abs(Math.abs(a)-.7)<.08)continue;const x=Math.sin(a)*r,z=HC+Math.cos(a)*r;
    desks.push([x,.78,z,0,a,0,.13*r+.04,1,1]);seats.push([x+Math.sin(a)*.55,.47,z+Math.cos(a)*.55,0,a,0]);mics.push([x-Math.sin(a)*.05,1.0,z-Math.cos(a)*.05,-.4*Math.cos(0),a,0]);
-   if(row<5)COL.push({x:x+Math.sin(a)*.2,z:z+Math.cos(a)*.2,r:.42});}}
+   {const w=(.13*r+.04)/2,cx=x+Math.sin(a)*.25,cz=z+Math.cos(a)*.25,tx=Math.cos(a),tz=-Math.sin(a);COL.push({ax:cx-tx*w,az:cz-tz*w,bx:cx+tx*w,bz:cz+tz*w,cr:.55});}}}
  inst(G,bx(1,.06,.6),deskM,desks);inst(G,bx(1,.72,.06),M('#cfae7e',.55,0),desks.map(d=>[d[0]-Math.sin(d[4])*.27,.42,d[2]-Math.cos(d[4])*.27,0,d[4],0,d[6],1,1]));
  inst(G,bx(.07,.22,.45),deskM,seats.flatMap(s=>[-1,1].map(k=>[s[0]+Math.cos(s[4])*.27*k,.62,s[2]-Math.sin(s[4])*.27*k,0,s[4],0])),{cast:false});
  inst(G,bx(.5,.08,.48),seatM,seats);inst(G,bx(.5,.55,.07),seatM,seats.map(s=>[s[0]+Math.sin(s[4])*.22,.78,s[2]+Math.cos(s[4])*.22,0,s[4],0]));
  inst(G,cy(.008,.008,.32,6),BLACK,mics.map(m=>[m[0],m[1],m[2],-.6,m[4],0]),{cast:false});
  // cadeiras para as personagens sentadas
  for(const p of CAST.gen)if(p.seat)COL.push({x:p.x,z:p.z,r:.3});
- const pages=[[21,-6.5,1.4,-8.5],[22,7.4,1.4,-5],[23,-12,1.4,-3],[24,12.5,1.4,1],[25,-7,1.4,-12.4],[26,7,1.4,-12.4],[27,-11.6,1.4,5.5],[28,0,1.8,-12.6],[29,11,1.4,7],[30,0,1.4,3.8]];
+ const pages=[[21,-6.5,1.4,-8.5],[22,6,1.4,-5],[23,-12,1.4,-3],[24,12.5,1.4,1],[25,-7,1.4,-12.4],[26,7,1.4,-12.4],[27,-11.6,1.4,5.5],[28,0,1.8,-12.6],[29,11,1.4,7],[30,0,1.4,3.8]];
  return {G,env,fog,sun,floor,surface:'carpet',bound:[-15.6,15.6,-13,13.5],camb:[-15,15,-16,13.2],roof:HH+1.2,spawn:[0,11.8,Math.PI],pages,circle:{x:0,z:CZ,r:RAD-1.2},upd:(dt,t)=>{}};
 };
 /* ================= JOGO ================= */
@@ -1218,7 +1265,7 @@ try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)Object.assign(st
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(st));}catch(e){}}
 let CUR=null,CS=null,PLAYER=null,inDlg=false,BUILT={};
 const LOADED={};
-function busy(){return inDlg||['start','map','cad','art','src','fim'].some(i=>$(i).style.display==='flex');}
+function busy(){return inDlg||['start','map','cad','art','src','fim','intro'].some(i=>$(i).style.display==='flex');}
 function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2600);}
 const BUBS=[];
 function say(P,html,ms=2600){const el=document.createElement('div');el.className='bub';el.innerHTML=html;$('bubbles').appendChild(el);BUBS.push({el,P,until:performance.now()+ms});}
@@ -1244,11 +1291,11 @@ function build(id){for(const k in BUILT)BUILT[k].G.visible=false;
  if(!PLAYER)PLAYER=human({id:'eu',nm:st.nome,player:1,kid:1,par:scene,L:{mdl:st.av.mdl||'m',skin:st.av.skin,coat:st.av.shirt,pants:'#2f3e5c'}});
  if(PLAYER.g.parent!==CS.G)CS.G.add(PLAYER.g);
  const [sx,sz,sr]=CS.spawn;PLAYER.g.position.set(sx,0,sz);PLAYER.g.rotation.y=sr;PLAYER.path=null;
- C.tgt.set(sx,1.3,sz);C.g.tgt.set(sx,1.3,sz);C.az=C.g.az=0;C.pol=C.g.pol=1.25;C.dist=C.g.dist=6.5;C.max=CS.roof<10?9:20;
+ C.tgt.set(sx,1.3,sz);C.g.tgt.set(sx,1.3,sz);C.az=C.g.az=0;C.pol=C.g.pol=1.25;C.dist=C.g.dist=6.5;C.max=CS.roof<10?9:20;window.CAMPOLMAX=id==='gen'?2.45:1.62;window.CAMFOV=id==='gen'?8:0;$('domeB').style.display=id==='gen'?'':'none';$('domeB').textContent='Olhar para a cúpula';
  $('hud').style.display='flex';$('help').style.display='block';$('acts').style.display='flex';$('pad').style.display='grid';refreshObj();}
 function placeArts(id){return PLACES[id].arts.filter(n=>st.got.includes(n)).length;}
 function refreshObj(){if(!CUR)return;const n=placeArts(CUR),P=PLACES[CUR];let o;
- if(st.stamps.includes(CUR))o='Carimbo ganho! Abre o mapa e segue viagem.';else if(n<10)o=`Encontra as folhas dos artigos ${P.arts[0]} a ${P.arts[9]} (${n}/10) e conversa com as pessoas.`;else o=`Tens os 10 artigos! Volta a falar com ${CS.guide.name.split(' ')[0]} para o desafio.`;
+ if(st.stamps.includes(CUR))o='Carimbo ganho! Abre o mapa e segue viagem.';else if(n<10){const ppl=PEOPLE.filter(q=>q.bub&&q.g.parent===CS.G),k=ppl.filter(q=>st.talked.includes(q.id)).length;o=`Encontra as folhas dos artigos ${P.arts[0]} a ${P.arts[9]} (${n}/10) e fala com as pessoas que têm um balão por cima (${k}/${ppl.length}): toca nelas ou aproxima-te.`;}else o=`Tens os 10 artigos! Volta a falar com ${CS.guide.name.split(' ')[0]} para o desafio.`;
  $('obj').innerHTML=`<span class="pl">${esc(P.nome)}</span> · ${o}<small>${esc(P.sub)}</small>`;$('artN').textContent=st.got.length+'/30';
  for(const P2 of PEOPLE)P2.hi=false;if(n>=10&&!st.stamps.includes(CUR))CS.guide.hi=true;
  $('mapB').classList.toggle('pulse',st.stamps.includes(CUR)&&st.stamps.length<3);}
@@ -1271,7 +1318,7 @@ function avHTML(P){const ini=(P.name||'?').split(' ').map(s=>s[0]).slice(0,2).jo
 function talkTo(P){SPK=P;face(P,PLAYER.g.position.x,PLAYER.g.position.z);P.look=PLAYER.g.position;play(P,'wave');
  const mid=new V3().addVectors(P.g.position,PLAYER.g.position).multiplyScalar(.5);mid.y=1.35;
  const az=Math.atan2(PLAYER.g.position.x-P.g.position.x,PLAYER.g.position.z-P.g.position.z)+.9;camGoal(mid,3.6,az,1.38);
- if(!st.talked.includes(P.id)){st.talked.push(P.id);save();}
+ if(!st.talked.includes(P.id)){st.talked.push(P.id);save();refreshObj();}
  const guideReady=P===CS.guide&&placeArts(CUR)>=10&&!st.stamps.includes(CUR);
  const lines=guideReady?[['Fantástico! Encontraste os 10 artigos deste lugar. Agora, o desafio: três perguntas sobre o que viste e ouviste aqui.']]:(TALK[P.id]||[['Olá!']]);
  Q=lines.slice();qDone=guideReady?()=>quiz(0):()=>{if(P===CS.guide&&st.stamps.includes(CUR)){}};
@@ -1280,7 +1327,8 @@ function next(){if(!Q.length){inDlg=false;$('dlg').style.display='none';if(SPK){
  const [t,src]=Q.shift();const P=SPK;$('dAv').outerHTML=avHTML(P).replace('class="av"','class="av" id="dAv"');$('dNm').textContent=P.name;$('dRl').textContent=P.role;
  $('dTx').innerHTML=t+(src?S_(src):'');$('dNx').innerHTML='<button class="btn pri" id="dGo">'+(Q.length?'Continuar':'Obrigado!')+'</button>';$('dGo').onclick=next;P.talking=3.5;SFX.talk();}
 function camBack(){const p=PLAYER.g.position;camGoal(new V3(p.x,1.3,p.z),6.5,null,1.25);}
-function quiz(i){const qs=QUIZ[CUR];if(i>=qs.length){return stamp();}const q=qs[i];SPK=CS.guide;inDlg=true;$('dlg').style.display='block';CS.guide.talking=3;
+let QSET=null;// sorteia 3 perguntas diferentes em cada tentativa
+function quiz(i){if(i===0){const pool=QUIZ[CUR].slice();for(let k=pool.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[pool[k],pool[r]]=[pool[r],pool[k]];}QSET=pool.slice(0,3);}const qs=QSET;if(i>=qs.length){return stamp();}const q=qs[i];SPK=CS.guide;inDlg=true;$('dlg').style.display='block';CS.guide.talking=3;
  $('dAv').outerHTML=avHTML(SPK).replace('class="av"','class="av" id="dAv"');$('dNm').textContent=SPK.name;$('dRl').textContent='Desafio do carimbo · pergunta '+(i+1)+' de 3';
  const ord=q.o.map((o,j)=>j);for(let k=ord.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[ord[k],ord[r]]=[ord[r],ord[k]];}
  $('dTx').innerHTML=esc(q.q)+'<div class="opts">'+ord.map(j=>`<button class="opt" data-j="${j}">${esc(q.o[j])}</button>`).join('')+'</div><div id="qFb"></div>';$('dNx').innerHTML='';
@@ -1334,11 +1382,13 @@ function renderSrc(){const T2=[['fontes','Fontes'],['lugares','Onde está a Decl
  <p><b>Em Portugal.</b> O texto oficial em português foi publicado no Diário da República, I Série, n.º 57/78, de 9 de março de 1978.${S_(6)}</p>`;
  if(srcTab==='prof')h=`<p><b>Duração:</b> 35 a 50 minutos para os três lugares. Funciona em computador, tablet e telemóvel; o progresso fica guardado neste navegador.</p>
  <p><b>Como se joga:</b> arrastar roda a câmara 360º, a roda do rato ou dois dedos aproximam, tocar no chão faz andar (ou teclas W, A, S, D). Em cada lugar há 10 folhas de artigos e um desafio de 3 perguntas com o guia.</p>
- <p><b>Respostas dos desafios:</b> Paris: 10 de dezembro de 1948; nenhum; «todos os seres humanos». Nova Iorque: uma resolução sem assinaturas; o rascunho de Cassin; mais de 500. Genebra: o Conselho dos Direitos Humanos; seis; Miquel Barceló.</p>
+ <p><b>Desafios:</b> em cada lugar há 9 perguntas e cada desafio sorteia 3, por isso quem volta a jogar encontra perguntas diferentes. As opções também aparecem por outra ordem. Depois de cada resposta, o guia explica a resposta certa.</p>
  <p><b>Perguntas para a turma:</b></p><ol>${PROF_Q.map(q=>`<li data-st="margin-bottom:6px">${esc(q)}</li>`).join('')}</ol>
  <p><b>Personagens:</b> Eleanor Roosevelt, René Cassin, Hansa Mehta, P. C. Chang, Charles Malik e John Humphrey são figuras históricas representadas; as suas falas resumem factos conhecidos, e só as frases entre aspas são citações. Guias, visitantes e funcionários são inventados.</p>
  <div class="row"><button class="btn" id="resetB">Recomeçar do zero</button></div>`;
  $('srcC').innerHTML=h;const rb=$('resetB');if(rb)rb.onclick=()=>{try{localStorage.removeItem(SAVE);}catch(e){}location.reload();};}
+$('domeB').onclick=()=>{const upNow=C.g.pol>1.7;C.spin=0;C.g.pol=upNow?1.25:2.1;if(!upNow)C.g.dist=Math.min(C.g.dist,6);$('domeB').textContent=upNow?'Olhar para a cúpula':'Voltar à vista normal';};
+$('srcOK').onclick=()=>$('srcX').onclick();
 $('srcB').onclick=()=>{if(!inDlg)openSrc('fontes');};$('srcX').onclick=()=>$('src').style.display='none';
 $('profB').onclick=()=>{$('start').style.display='none';openSrc('prof');$('srcX').onclick=()=>{$('src').style.display='none';if(!CUR)$('start').style.display='flex';};};
 
@@ -1362,11 +1412,43 @@ $('nextB').onclick=()=>{if(busy()||!CS)return;const p=PLAYER.g.position;const le
  const pg=left[0];marker(pg.g.position);goTo(pg.g.position,()=>openArt(pg),.9);};
 $('muteB').onclick=()=>{setMute(!muted);$('muteB').textContent=muted?'Sem som':'Som';};
 $('spinB').onclick=()=>{C.spin=.7;C.spinLeft=TAU;};
-$('goB').onclick=()=>{st.nome=($('nome').value||'').trim().slice(0,18)||'Viajante';save();ac();$('start').style.display='none';if(PLAYER){/* reconstrói o avatar */PLAYER.g.parent&&PLAYER.g.parent.remove(PLAYER.g);PEOPLE.splice(PEOPLE.indexOf(PLAYER),1);PLAYER=null;}CS=null;CUR=null;openMap();};
+$('goB').onclick=()=>{st.nome=($('nome').value||'').trim().slice(0,18)||'Viajante';save();ac();$('start').style.display='none';if(PLAYER){/* reconstrói o avatar */PLAYER.g.parent&&PLAYER.g.parent.remove(PLAYER.g);PEOPLE.splice(PEOPLE.indexOf(PLAYER),1);PLAYER=null;}CS=null;CUR=null;
+ if(!st.introSeen)playIntro(openMap);else openMap();};
+$('introB').onclick=()=>{$('start').style.display='none';playIntro(()=>{$('start').style.display='flex';});};
+
+/* ---- introdução animada (cerca de 14 s): o que foi a Declaração e o que vais fazer ---- */
+const INTRO=[
+ {d:3.4,k:'Paris · 10 de dezembro de 1948',h:'Nasce a Declaração Universal dos Direitos Humanos',p:'No Palais de Chaillot, a Assembleia Geral das Nações Unidas aprova-a com 48 votos a favor e nenhum contra.',cam:[[-260,170,-1150],[0,120,-600],[-90,95,-800],[0,60,-260]]},
+ {d:3.6,k:'O documento',h:'30 artigos para todas as pessoas',p:'Dizem que direitos tem cada ser humano, em qualquer lugar do mundo.',img:1,cam:[[0,70,-430],[0,10,-40],[0,30,-170],[0,4,-15]]},
+ {d:3.4,k:'A tua missão',h:'Encontra as 30 folhas dos artigos',p:'Viaja de Paris a Nova Iorque e a Genebra. As folhas brilham à tua espera.',cam:[[0,14,42],[0,2,-10],[10,3.6,15],[0,1.5,-20]]},
+ {d:3.8,k:'Como jogar',h:'Fala com as pessoas',p:'Quem tem um balão por cima tem algo para te contar: toca nessa pessoa ou aproxima-te. No fim, responde ao desafio e ganha o carimbo do passaporte.',bub:1,cam:[[7,2.3,6],[-2,1.6,-14],[3,1.9,-4],[-6,1.4,-22]]}];
+function docCanvas(){return canv(360,470,(g,w,h)=>{g.fillStyle='#f3ead6';g.fillRect(0,0,w,h);blot(g,w,h,.05,40,60);g.strokeStyle='#a8792b';g.lineWidth=3;g.strokeRect(12,12,w-24,h-24);g.lineWidth=1;g.strokeRect(19,19,w-38,h-38);
+ g.fillStyle='#1c232b';g.textAlign='center';g.font='700 21px Georgia, serif';['DECLARAÇÃO UNIVERSAL','DOS DIREITOS HUMANOS'].forEach((t,i)=>g.fillText(t,w/2,62+i*26));
+ g.font='italic 12.5px Georgia, serif';g.fillStyle='#5a4a3a';wrap(g,'Adoptada e proclamada pela Assembleia Geral na sua Resolução 217 A (III) de 10 de Dezembro de 1948',w-80).forEach((t,i)=>g.fillText(t,w/2,124+i*16));
+ g.textAlign='left';g.fillStyle='#8c3b2e';g.font='700 15px Georgia, serif';g.fillText('Artigo 1.º',40,182);g.fillStyle='#1c232b';g.font='14px Georgia, serif';
+ wrap(g,ART1_OFICIAL.replace(/[«»]/g,''),w-80).forEach((t,i)=>g.fillText(t,40,204+i*19));
+ for(let a=2;a<=4;a++){const y=290+(a-2)*54;g.fillStyle='#8c3b2e';g.font='700 13px Georgia, serif';g.fillText('Artigo '+a+'.º',40,y);g.fillStyle='rgba(28,35,43,.35)';for(let k=0;k<3;k++)g.fillRect(40,y+10+k*11,(k===2?.55:1)*(w-80),4);}
+ g.fillStyle='#7a6a5a';g.font='italic 11px Arial';g.textAlign='center';g.fillText('ilustração do documento',w/2,h-26);grain(g,w,h,.05,6000,2);});}
+let INTROON=0;
+function playIntro(done){const ov=$('intro');INTROON=1;st.introSeen=1;save();
+ build('paris');['hud','help','acts','pad'].forEach(i=>$(i).style.display='none');PLAYER.g.visible=false;
+ const box=$('inBox'),imgW=$('inImg'),bar=$('inBar');imgW.innerHTML='';const dc=docCanvas();dc.className='doc';imgW.appendChild(dc);
+ ov.style.display='flex';let t0=performance.now(),seg=-1,fin=false;const total=INTRO.reduce((a,b)=>a+b.d,0);
+ const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,lerp=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
+ const end=()=>{if(fin)return;fin=true;INTROON=0;window.__CAM=null;ov.style.display='none';PLAYER.g.visible=true;const f=$('fade');f.textContent='';f.classList.add('on');
+  setTimeout(()=>{CS.G.visible=false;CS=null;CUR=null;done&&done();f.classList.remove('on');},450);};
+ $('inSkip').onclick=end;
+ const step=()=>{if(fin)return;const t=(performance.now()-t0)/1000;if(t>=total){end();return;}
+  let acc=0,i=0;while(i<INTRO.length-1&&t>acc+INTRO[i].d){acc+=INTRO[i].d;i++;}const S=INTRO[i],u=ease(Math.min(1,(t-acc)/S.d));
+  window.__CAM={p:lerp(S.cam[0],S.cam[2],u),l:lerp(S.cam[1],S.cam[3],u)};bar.style.width=(t/total*100)+'%';
+  if(i!==seg){seg=i;box.classList.remove('on');setTimeout(()=>{$('inK').textContent=S.k;$('inH').textContent=S.h;$('inP').textContent=S.p;imgW.style.display=S.img?'block':'none';
+    const bb=$('inBub');bb.innerHTML='';if(S.bub&&window.BUBT){const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(BUBT.image,0,0);bb.appendChild(c);}bb.style.display=S.bub?'block':'none';box.classList.add('on');},seg?220:0);}
+  requestAnimationFrame(step);};
+ requestAnimationFrame(step);}
 
 /* ---- ciclo principal ---- */
 const clock=new THREE.Clock();let TT=0;const fw=new V3(),rt=new V3();
-let fpsT=0,fpsN=0;
+let fpsT=0,fpsN=0,TALKP=null;$('talkB').style.display='none';$('talkB').onclick=()=>{if(TALKP&&!busy()){const P=TALKP;TALKP=null;$('talkB').style.display='none';talkTo(P);}};
 function loop(){const raw=clock.getDelta(),dt=Math.min(.1,raw);TT+=dt;
  // resolução adaptativa: se o computador for lento, baixa a resolução
  fpsT+=raw;fpsN++;if(fpsT>2){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(fps<28&&PR>.6){PR=Math.max(.6,PR-.2);R.setPixelRatio(PR);resize();if(PR<=.8&&R.shadowMap.enabled&&fps<18){R.shadowMap.type=THREE.PCFShadowMap;}}}
@@ -1375,6 +1457,11 @@ function loop(){const raw=clock.getDelta(),dt=Math.min(.1,raw);TT+=dt;
   if(kx&&!kz&&!busy()){C.g.az-=kx*dt*1.6;kx=0;}
   if((kx||kz)&&!busy()){const f=new V3(Math.sin(C.az),0,Math.cos(C.az));const r=new V3(f.z,0,-f.x);const d=f.multiplyScalar(kz).add(r.multiplyScalar(-kx)).normalize();const p=PLAYER.g.position;PLAYER.path={x:p.x+d.x*.6,z:p.z+d.z*.6};}
   for(const P of PEOPLE)if(P.g.parent&&P.g.parent.visible)updP(P,dt);
+  // balões de conversa e botão «Falar com…» quando há alguém perto
+  {let best=null,bd=2.8;const pp=PLAYER.g.position;for(const P of PEOPLE){if(!P.bub)continue;const vis=P.g.parent===CS.G&&!st.talked.includes(P.id)&&!(inDlg&&SPK===P);P.bub.visible=vis;
+    if(vis){P.bub.position.y=P.bubY+Math.sin(TT*2.6+P.t)*.07;const s2=.42*(1+.08*Math.sin(TT*5+P.t));P.bub.scale.set(s2,s2,1);}
+    if(P.g.parent===CS.G&&!inDlg&&!busy()){const d=P.g.position.distanceTo(pp);if(d<bd&&(!st.talked.includes(P.id)||d<1.8)){bd=d;best=P;}}}
+   const tb=$('talkB');if(best){if(TALKP!==best){TALKP=best;tb.textContent='Falar com '+best.name.split(' ')[0];}tb.style.display='inline-flex';}else if(TALKP){TALKP=null;tb.style.display='none';}}
   if(window.__FOCUS)C.g.tgt.copy(window.__FOCUS);else if(!inDlg){const p=PLAYER.g.position;C.g.tgt.set(p.x,1.3,p.z);}
   updPages(dt);CS.upd(dt,TT);if(MK){MK.material.opacity=Math.max(0,MK.material.opacity-dt*.9);MK.scale.setScalar(1+(.9-MK.material.opacity));}
   // sombra acompanha o jogador
@@ -1386,12 +1473,12 @@ function loop(){const raw=clock.getDelta(),dt=Math.min(.1,raw);TT+=dt;
 // ecrã inicial: Paris ao fundo, a rodar devagar
 $('goB').disabled=true;
 loadAll(f=>{$('loadI').style.width=Math.round(f*100)+'%';$('loadS').textContent='A carregar as pessoas e os lugares em 3D… '+Math.round(f*100)+'%';}).then(()=>{
- $('loadI').style.width='100%';$('loadS').textContent='Pronto. Escolhe a tua figura e começa a viagem.';$('goB').disabled=false;
+ $('loadI').style.width='100%';$('loadS').textContent='Pronto. Escolhe a tua figura e começa a viagem.';$('goB').disabled=false;$('introB').disabled=false;
  build('paris');$('hud').style.display='none';$('help').style.display='none';$('acts').style.display='none';$('pad').style.display='none';C.g.dist=C.dist=11;C.g.pol=C.pol=1.36;C.min=1.6;
 }).catch(e=>{console.error(e);$('loadS').textContent='Não foi possível carregar os modelos 3D: '+(e&&e.message||e);});
 const idle=()=>{if($('start').style.display==='flex'){C.g.az+=.0016;}requestAnimationFrame(idle);};idle();
 if(st.stamps.length||st.got.length){$('goB').textContent='Continuar a viagem';}
-window.__T={R,BASE,statueOf,cam,st,enter,openMap,C,PAGES,openArt,closeArt,talkTo,PEOPLE,quiz,fim,BUILT,get CUR(){return CUR;},next};
+window.__T={R,BASE,statueOf,cam,st,enter,openMap,openSrc,fimTest:()=>{st.stamps=['paris','ny','gen'];fim();},get PLAYER(){return PLAYER;},C,PAGES,openArt,closeArt,talkTo,PEOPLE,quiz,fim,BUILT,get CUR(){return CUR;},next};
 loop();
 }
 </script>
