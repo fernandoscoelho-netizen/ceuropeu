@@ -86,6 +86,15 @@ button{font:inherit;cursor:pointer}
 input[type=text],textarea{width:100%;font:inherit;font-size:17px;padding:9px 12px;border:2.5px solid var(--ink);border-radius:12px;background:#fff}
 #duplaBox{margin-top:16px;padding:12px;border:2.5px dashed var(--ink);border-radius:14px;background:#fff;display:none}
 #duplaBox .nmd{font-size:22px;font-weight:900}
+@media (max-height:700px){#start .quote,#start .card>p{display:none}}
+#start .card{width:min(540px,100%);padding:14px 20px 16px}#start .logo{font-size:30px}#start #duplaBox>div:nth-child(4){display:none}#start #duplaBox .row{margin-top:8px}#start .sub{margin:4px 0 8px;font-size:13px}#start .quote{font-size:12.5px;padding:6px 10px;line-height:1.35}
+#start .card>p{font-size:13px!important;line-height:1.38!important;margin:8px 0 4px}
+#start .fl{margin:8px 0 3px;font-size:13px}#start input[type=text]{font-size:15px;padding:6px 10px}
+.cfg{display:grid;grid-template-columns:76px 1fr;gap:6px 8px;align-items:center;margin-top:10px}.cfg .fl{margin:0!important}
+#start .sw{gap:5px}#start .sw button{min-width:26px;height:26px;border-radius:8px;border-width:2px;font-size:12px;padding:0 7px}#start .sw button.on{outline-width:2.5px;outline-offset:1px}
+#start .row{margin-top:10px}#start .btn{padding:8px 14px;font-size:15px}
+#capsBox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#capsBox .fl{width:100%;margin:2px 0 0}#capsBox .caps{margin:0!important}
+#start #duplaBox{margin-top:10px;padding:10px 12px}#start #duplaBox .nmd{font-size:19px}#start #dupDs{font-size:13px!important}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 #fim .card{width:min(900px,100%)}
 .jornal{background:#fdfbf6;border:2.5px solid var(--ink);border-radius:12px;padding:12px 16px;font-family:Georgia,serif}
@@ -166,12 +175,14 @@ body.dl .help{display:none}
   <p style="font-size:15px;line-height:1.45">És o novo repórter do jornal da Escola do Alto da Fonte. Faltam poucos dias para a Noite dos Direitos, a 10 de dezembro, e o 7.º 1 vai escrever a sua Carta da Turma. Primeiro, cria o teu Guardião.</p>
   <div class="fl">O nome que vai aparecer na Carta</div>
   <input type="text" id="nome" maxlength="24" placeholder="Escreve um nome ou alcunha" autocomplete="off">
-  <div class="fl">Pele</div><div class="sw" id="swSkin"></div>
-  <div class="fl">Cabelo</div><div class="sw" id="swHairS"></div><div class="sw" id="swHairC" style="margin-top:7px"></div>
-  <div class="fl">Camisola</div><div class="sw" id="swShirt"></div>
-  <div class="fl">Acessório</div><div class="sw" id="swAcc"></div>
+  <div class="cfg">
+   <div class="fl">Pele</div><div class="sw" id="swSkin"></div>
+   <div class="fl">Cabelo</div><div class="sw" id="swHairS"></div>
+   <div class="fl">Cor</div><div class="sw" id="swHairC"></div>
+   <div class="fl">Camisola</div><div class="sw" id="swShirt"></div>
+   <div class="fl">Acessório</div><div class="sw" id="swAcc"></div>
+  </div>
   <div class="row"><button class="btn teal" id="sortB">🎲 Sortear a minha dupla</button></div>
-  <div id="capsBox"></div>
   <div id="duplaBox">
    <div style="font-size:13px;font-weight:800;color:var(--soft)">A TUA DUPLA NESTA PARTIDA</div>
    <div class="nmd" id="dupNm">…</div>
@@ -179,6 +190,7 @@ body.dl .help{display:none}
    <div style="font-size:12.5px;color:var(--soft);margin-top:6px">Cada partida sorteia outra pessoa, e a história conta-se de outro ponto de vista.</div>
    <div class="row"><button class="btn pri" id="goB">Começar ▸</button></div>
   </div>
+  <div id="capsBox"></div>
  </div>
 </div>
 
@@ -191,7 +203,7 @@ body.dl .help{display:none}
 <div class="ovl" id="urnaO"><div class="card" id="urnaC"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>window.THREE||document.write('<script src="three.min.js?v=e5167b36"><\/script>')</script>
+<script>window.THREE||document.write('<script src="three.min.js?v=d9b97fc7"><\/script>')</script>
 <script>
 (()=>{
 'use strict';
@@ -945,7 +957,7 @@ function setSeat(P,on){P.seated=on;P.seatRy0=on?P.g.rotation.y:null;P.body.posit
 function setGlow(P,on){if(P)P.glow.visible=on;}
 function face(P,x,z){P.tr=null;P.g.rotation.y=Math.atan2(x-P.g.position.x,z-P.g.position.z);}
 function moveTo(P,x,z,cb){if(P.seated&&!P.wheel)setSeat(P,false);P.tr=null;P.headGoal=null;const p=P.g.position;walkPts(P,findPath(p.x,p.z,x,z),cb);}
-function play(P,type,dur){P.anim={type,a:0,d:dur||({wave:1.4,sneeze:1.1,jump:.7,spin:.9,laugh:1.2,nod:.9,stretch:1.4,drop:1.3,cheer:1.6,shrug:1,talk:1.2,cross:9e9}[type]||1),r0:P.g.rotation.y};
+function play(P,type,dur){P.anim={type,a:0,d:dur||({wave:1.4,sneeze:1.1,jump:.7,spin:.9,laugh:1.2,nod:.9,stretch:1.4,drop:1.3,cheer:1.6,shrug:1,talk:1.2,cross:9e9}[type]||1),r0:(type==='spin'&&P.tr!=null)?P.tr:P.g.rotation.y};if(type==='spin')P.tr=null;
  if(type==='drop'){const b=blk(W,.22,.06,.3,pick(['#6c63b5','#e8684a','#2f8f88']),0,0,0);const wp=new V3();P.armR.getWorldPosition(wp);b.position.copy(wp);b.position.y-=.5*P.root.scale.y;falling.push({m:b,v:2,life:4});}}
 const falling=[];
 function ease(k){return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;}
@@ -980,21 +992,34 @@ function updP(P,dt){P.t+=dt;const b=P.body;
 
 /* ---------- dog ---------- */
 const dog={g:new THREE.Group(),t:0,tgt:null,wait:0,hasSeed:true,pts:[],spd:0};
-{const g=dog.g;g.position.set(3,0,6);W.add(g);const fur=pbr('#8a5530',texMalha(),3,3,{roughness:.95}),furL=pbr('#d2b08a',texMalha(),3,3,{roughness:.95}),dark=new THREE.MeshStandardMaterial({color:'#1b1414',roughness:.35});
- const B=new THREE.Group();B.position.y=.42;g.add(B);dog.B=B;
- const tr=mesh(B,capsule(.15,.125,.36,18),fur,0,0,.17);tr.rotation.x=Math.PI/2;mesh(B,sph(.14,18,14),furL,0,-.05,.2,.85,.85,1);mesh(B,sph(.15,18,14),fur,0,.02,.22,.95,.95,.9);// tronco e peito
- const N=new THREE.Group();N.position.set(0,.06,.24);B.add(N);dog.N=N;const nk=mesh(N,capsule(.075,.085,.16,14),fur,0,0,0);nk.rotation.x=-.9;
- const H=new THREE.Group();H.position.set(0,.13,.1);N.add(H);dog.H=H;mesh(H,sph(.1,20,16),fur,0,0,0,1,.95,1.05);const sn=mesh(H,capsule(.055,.045,.11,14),furL,0,-.03,.06);sn.rotation.x=-Math.PI/2;
- mesh(H,sph(.026,12,10),dark,0,-.025,.18,1.2,.9,1);for(const x of[-1,1]){mesh(H,sph(.017,12,10),dark,x*.045,.03,.085);dog['ear'+x]=new THREE.Group();dog['ear'+x].position.set(x*.065,.07,-.01);H.add(dog['ear'+x]);mesh(dog['ear'+x],sph(.05,12,10),new THREE.MeshStandardMaterial({color:'#7a4d2a',roughness:.95}),0,-.04,0,.45,1.1,.8);}
- mesh(H,new THREE.TorusGeometry(.085,.012,8,22),new THREE.MeshStandardMaterial({color:'#c0392b',roughness:.5}),0,-.11,-.04).rotation.x=Math.PI/2+.5;
- dog.legs=[];for(const [x,z,f] of[[-.08,.33,1],[.08,.33,1],[-.08,-.15,0],[.08,-.15,0]]){const L=new THREE.Group();L.position.set(x,-.05,z+.05);B.add(L);mesh(L,capsule(.055,.04,.15,12),fur,0,0,0);const K=new THREE.Group();K.position.set(0,-.16,0);L.add(K);mesh(K,capsule(.035,.03,.15,12),fur,0,0,0);mesh(K,sph(.035,12,8),furL,0,-.165,.02,1,.6,1.3);L.knee=K;L.front=f;dog.legs.push(L);}
- const T=new THREE.Group();T.position.set(0,.06,-.24);B.add(T);dog.tail=T;const t1=mesh(T,capsule(.026,.014,.22,10),fur,0,0,0);T.rotation.x=-2.2;
- dog.seed=new THREE.Group();dog.seed.position.set(0,-.07,.17);dog.seed.scale.setScalar(.55);H.add(dog.seed);
+{const g=dog.g;g.position.set(3,0,6);W.add(g);
+ const fm=c=>new THREE.MeshStandardMaterial({color:c,roughness:.78});
+ const fur=fm('#b8743f'),furD=fm('#7a4524'),furL=fm('#f3e6d3'),dark=new THREE.MeshStandardMaterial({color:'#15100f',roughness:.15}),pinkM=new THREE.MeshStandardMaterial({color:'#e57b84',roughness:.4});
+ const B=new THREE.Group();B.position.y=.4;g.add(B);dog.B=B;
+ mesh(B,sph(.16,26,20),fur,0,0,.02,.95,.92,1.55);// corpo
+ mesh(B,sph(.12,20,16),furL,0,-.05,.13,.85,.85,1.1);// peito e barriga claros
+ mesh(B,sph(.11,20,14),furD,0,.07,-.02,1,.45,1.25);// manta mais escura no dorso
+ const N=new THREE.Group();N.position.set(0,.08,.2);B.add(N);dog.N=N;const nk=mesh(N,capsule(.08,.09,.12,16),fur,0,0,0);nk.rotation.x=-.7;
+ const H=new THREE.Group();H.position.set(0,.14,.07);N.add(H);dog.H=H;
+ mesh(H,sph(.12,28,22),fur,0,0,0,1,.95,1);// cabeça grande e redonda
+ mesh(H,sph(.07,22,16),furL,0,-.04,.085,1,.78,1.05);// focinho
+ mesh(H,sph(.026,14,10),dark,0,-.012,.165,1.25,.9,1);// nariz brilhante
+ const tg=mesh(H,sph(.02,12,8),pinkM,0,-.088,.12,.9,.35,1.1);dog.tongue=tg;
+ for(const x of[-1,1]){const e=new THREE.Group();e.position.set(x*.05,.035,.098);H.add(e);mesh(e,sph(.025,16,12),dark,0,0,0,1,1.1,.7);mesh(e,sph(.007,8,6),new THREE.MeshBasicMaterial({color:'#ffffff'}),.007,.01,.016);
+  mesh(H,sph(.013,10,8),fm('#e0b27a'),x*.05,.075,.1,1.3,.6,.6);// pintas por cima dos olhos
+  const ear=new THREE.Group();ear.position.set(x*.1,.07,-.01);H.add(ear);dog['ear'+x]=ear;const em=mesh(ear,capsule(.045,.035,.13,12),furD,0,-.05,0,1,1,.35);em.rotation.z=x*.25;}
+ const col=mesh(N,new THREE.TorusGeometry(.078,.014,10,24),new THREE.MeshStandardMaterial({color:'#d64541',roughness:.45}),0,.03,.02);col.rotation.x=Math.PI/2+.7;
+ const tagM=new THREE.MeshStandardMaterial({color:'#e9b949',roughness:.25,metalness:.8});mesh(N,cyl(.022,.022,.006,16),tagM,0,-.04,.1).rotation.x=Math.PI/2-.2;
+ dog.legs=[];for(const [x,z,f] of[[-.075,.15,1],[.075,.15,1],[-.075,-.17,0],[.075,-.17,0]]){const L=new THREE.Group();L.position.set(x,-.07,z);B.add(L);
+  mesh(L,capsule(.05,.038,.12,14),f?fur:furD,0,0,0);const K=new THREE.Group();K.position.set(0,-.14,0);L.add(K);mesh(K,capsule(.03,.027,.13,12),fur,0,0,0);
+  mesh(K,cyl(.031,.029,.06,12),furL,0,-.12,0);mesh(K,sph(.036,14,10),furL,0,-.165,.022,1,.55,1.35);L.knee=K;L.front=f;dog.legs.push(L);}
+ const T=new THREE.Group();T.position.set(0,.08,-.22);B.add(T);dog.tail=T;const t1=mesh(T,capsule(.03,.018,.16,10),fur,0,0,0);mesh(T,sph(.022,10,8),furL,0,.19,0);T.rotation.x=-2.3;
+ dog.seed=new THREE.Group();dog.seed.position.set(0,-.07,.19);dog.seed.scale.setScalar(.55);H.add(dog.seed);
  g.traverse(m=>m.userData.dog=true);PICK.push(g);}
 function updDog(dt){dog.t+=dt;const tw=dog.spd>.1?10:6;dog.tail.rotation.z=Math.sin(dog.t*tw)*.55;
  const anim=sp=>{dog.spd=sp;const ph=dog.t*(sp>.1?9:0);dog.legs.forEach((L,i)=>{const o=(i===0||i===3)?0:Math.PI;const a=sp>.1?Math.sin(ph+o)*.55:0;L.rotation.x+=(a-L.rotation.x)*Math.min(1,dt*12);
   const kb=sp>.1?(L.front?Math.max(0,-Math.sin(ph+o))*-.6:Math.max(0,Math.sin(ph+o))*.7):0;L.knee.rotation.x+=(kb-L.knee.rotation.x)*Math.min(1,dt*12);});
-  dog.B.position.y=.42+(sp>.1?Math.abs(Math.sin(ph))*.025:Math.sin(dog.t*2)*.006);dog.H.rotation.x=sp>.1?Math.sin(ph*2)*.05:Math.sin(dog.t*.8)*.12;dog.H.rotation.y=sp>.1?0:Math.sin(dog.t*.37)*.35;
+  if(dog.tongue){dog.tongue.scale.y=sp>.1?.55+Math.abs(Math.sin(dog.t*12))*.25:.3;dog.tongue.position.y=-.085-(sp>.1?.01:0);}dog.B.position.y=.4+(sp>.1?Math.abs(Math.sin(ph))*.025:Math.sin(dog.t*2)*.006);dog.H.rotation.x=sp>.1?Math.sin(ph*2)*.05:Math.sin(dog.t*.8)*.12;dog.H.rotation.y=sp>.1?0:Math.sin(dog.t*.37)*.35;
   for(const x of[-1,1])dog['ear'+x].rotation.z=x*(.15+Math.sin(dog.t*(sp>.1?18:3))*.08);};
  if(state.phase==='noite'||state.phase==='declarar'){dog.g.position.set(JAR.x+3,0,JAR.z+3.6);dog.g.rotation.y=-2;anim(0);return;}
  if(dog.wait>0){dog.wait-=dt;anim(0);return;}
@@ -1082,7 +1107,7 @@ $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔈':'🔊';};
 
 /* ---------- bubbles ---------- */
 const BUBS=[];
-function say(obj,html,ms=2600,yOff=2.35){const el=document.createElement('div');el.className='bub';el.innerHTML=html;$('bubbles').appendChild(el);
+function say(obj,html,ms=2600,yOff=2.35){let SP=null;for(let q=obj;q;q=q.parent)if(q.userData&&q.userData.P){SP=q.userData.P;break;}if(SP&&G&&SP!==G&&SP.g.visible&&Math.hypot(SP.g.position.x-G.g.position.x,SP.g.position.z-G.g.position.z)<7){turnTo(SP,G.g.position.x,G.g.position.z);if(!G.path)turnTo(G,SP.g.position.x,SP.g.position.z);}const el=document.createElement('div');el.className='bub';el.innerHTML=html;$('bubbles').appendChild(el);
  for(const b of BUBS)if(b.obj===obj){b.until=0;}BUBS.push({el,obj,yOff,until:performance.now()+ms});}
 const tv=new V3();
 function updBubs(){const now=performance.now();for(let i=BUBS.length-1;i>=0;i--){const b=BUBS[i];if(now>b.until){b.el.remove();BUBS.splice(i,1);continue;}
@@ -1334,6 +1359,7 @@ function tapPerson(P){if(walkLock)return;if(P.orbit&&P!==G&&P!==DUP&&!P.fig&&sta
  if(P===DUP&&DUP.glow.visible&&state.phase!=='declarar'&&state.phase!=='fim'){story(state.dupla);return;}
  const far=!P._near&&P!==G&&Math.hypot(P.g.position.x-G.g.position.x,P.g.position.z-G.g.position.z)>2.6&&state.phase!=='declarar'&&state.phase!=='fim';
  if(far&&(P===DUP||P.fig||P.id==='joaquim'||P.id==='kiko'||P.id==='lua')){walkLock=true;approach(P,()=>{walkLock=false;P._near=1;tapPerson(P);P._near=0;});return;}
+ if(P!==G){turnTo(P,G.g.position.x,G.g.position.z);turnTo(G,P.g.position.x,P.g.position.z);}
  if(P===DUP){play(DUP,'nod');SFX.nod(DUP.pitch);const c=D().c[state.ch];say(DUP.head,'<b>'+D().nome+'</b><br>'+esc(c?c[0]:D().intro),3500,.6);return;}
  if(P.fig||P.id==='joaquim'||P.id==='kiko'||P.id==='lua'){const r=P.react;play(P,r==='whistle'?'nod':r);(SFX[r]||SFX.tap)(P.pitch);P.taps=(P.taps||0)+1;
   if(P.gift&&P.taps>=3&&!P.gave){P.gave=true;say(P.head,'<b>'+esc(P.name)+'</b><br>Toma, encontrei isto no chão!',2600,.6);state.seeds++;updSeeds();SFX.seed();return;}
@@ -1579,7 +1605,7 @@ function talkSpot(P,from,dist){const t=P.g.position;let best=null,bd=1e9;const a
 function freeNear(x,z){if(!NV.g||freeAt(x,z))return[x,z];const [cx,cz]=nearFree(...nc(x,z));return cw(cx,cz);}
 // virar suavemente para alguém
 function turnTo(P,x,z){if(!P||P.orbit)return;const a=Math.atan2(x-P.g.position.x,z-P.g.position.z);
- if(P.seated&&!P.wheel){const b0=P.seatRy0!=null?P.seatRy0:P.g.rotation.y;let d=a-b0;d=Math.atan2(Math.sin(d),Math.cos(d));const bt=Math.max(-.6,Math.min(.6,d));P.tr=b0+bt;P.headGoal=Math.max(-1.1,Math.min(1.1,d-bt));return;}P.tr=a;P.headGoal=null;}
+ if(P.seated&&!P.wheel){const b0=P.seatRy0!=null?P.seatRy0:P.g.rotation.y;let d=a-b0;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>1.6&&P!==G){const ry=b0,px=P.g.position.x,pz=P.g.position.z;setSeat(P,false);P._resit={ry,px,pz,t:performance.now()};P.tr=a;P.headGoal=null;return;}const bt=Math.max(-.6,Math.min(.6,d));P.tr=b0+bt;P.headGoal=Math.max(-1.1,Math.min(1.1,d-bt));return;}P.tr=a;P.headGoal=null;}
 let TALKP=null,CS=null,FR=null,FRS=1;
 function frameTalk(S){if(!S||!G||!S.g||C.cine||state.phase==='declarar'||state.phase==='fim')return;
  if(S!==G&&S!==DUP&&S.g.visible&&Math.hypot(S.g.position.x-G.g.position.x,S.g.position.z-G.g.position.z)<7)TALKP=S;
@@ -1619,7 +1645,7 @@ function tapGround(ray){if(ray.ray.intersectPlane(_gp,_gi))walkGround(_gi.x,_gi.
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();if('wasd'.includes(k)&&k.length===1){KEYS[k]=1;e.preventDefault();}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k.length===1)delete KEYS[k];});
 addEventListener('blur',()=>{for(const k in KEYS)delete KEYS[k];});
-let wlT=0;function updMove(dt){if(walkLock&&!G.path&&!inDlg){if((wlT+=dt)>3){walkLock=false;wlT=0;}}else wlT=0;if(MARK&&MARK.visible){MARK.userData.t-=dt;MARK.material.opacity=Math.max(0,MARK.userData.t/1.2)*.9;MARK.scale.setScalar(1+(1.2-MARK.userData.t)*.4);if(MARK.userData.t<=0)MARK.visible=false;}
+let wlT=0;function updMove(dt){for(const P of PEOPLE){const r=P._resit;if(!r)continue;if(P.seated||P.path||Math.hypot(P.g.position.x-r.px,P.g.position.z-r.pz)>.05){P._resit=null;continue;}if(!inDlg&&performance.now()-r.t>4500&&!(TALKP===P&&walkLock)){P.g.rotation.y=r.ry;P.tr=null;setSeat(P,true);P._resit=null;}}if(walkLock&&!G.path&&!inDlg){if((wlT+=dt)>3){walkLock=false;wlT=0;}}else wlT=0;if(MARK&&MARK.visible){MARK.userData.t-=dt;MARK.material.opacity=Math.max(0,MARK.userData.t/1.2)*.9;MARK.scale.setScalar(1+(1.2-MARK.userData.t)*.4);if(MARK.userData.t<=0)MARK.visible=false;}
  const f=(KEYS.w?1:0)-(KEYS.s?1:0),r=(KEYS.d?1:0)-(KEYS.a?1:0);
  if((f||r)&&canWalk()&&(kT-=dt)<=0){kT=.18;const fx=-Math.sin(C.az),fz=-Math.cos(C.az),rx=-fz,rz=fx;let dx=fx*f-rx*r,dz=fz*f-rz*r;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
   const p=G.g.position;for(const s of[1.1,.7,.4]){const x=p.x+dx*s,z=p.z+dz*s;if(freeAt(x,z)&&losFree(p.x,p.z,x,z)){if(G.seated&&!G.wheel)setSeat(G,false);TALKP=null;FREEW=true;G.tr=null;G.path={x,z,cb:()=>{}};break;}}}
@@ -2031,7 +2057,7 @@ function capsMenu(){const sv=load();let h='';
 capsMenu();
 $('sortB').onclick=()=>{const keys=Object.keys(DUPLAS);let i=0,n=14+Math.floor(Math.random()*6);$('duplaBox').style.display='block';$('goB').disabled=true;
  const spin=()=>{const k=keys[i%keys.length];$('dupNm').textContent=DUPLAS[k].nome;$('dupNm').style.color=DUPLAS[k].cor;tone(400+i*25,.06,'triangle',.07);i++;
-  if(i<n)setTimeout(spin,60+i*12);else{state.dupla=k;$('dupDs').textContent=DUPLAS[k].desc;$('goB').disabled=false;SFX.ok();$('sortB').textContent='🎲 Sortear outra vez';}};spin();};
+  if(i<n)setTimeout(spin,60+i*12);else{state.dupla=k;$('dupDs').textContent=DUPLAS[k].desc;$('goB').disabled=false;SFX.ok();$('sortB').textContent='🎲 Sortear outra vez';$('duplaBox').scrollIntoView({block:'nearest',behavior:'smooth'});}};spin();};
 $('goB').onclick=()=>{const nm=state.nome.trim();if(!nm){$('nome').focus();$('nome').style.borderColor='#e8684a';$('nome').placeholder='Escreve primeiro um nome!';return;}
  const low=nm.toLowerCase();if(BADWORDS.some(w=>low.includes(w))){$('nome').value='';state.nome='';$('nome').placeholder='Escolhe outro nome, por favor';return;}
  state.nome=nm;startCh=1;$('start').style.display='none';begin();};
