@@ -127,7 +127,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
 .fine{font-size:12px!important;color:var(--soft)!important;line-height:1.5!important}
 #toast{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:9;border-radius:8px;padding:9px 16px;font-size:14.5px;display:none;max-width:calc(100% - 24px);text-align:center}
 #intro{background:linear-gradient(180deg,rgba(10,14,20,.1),rgba(10,14,20,0) 40%,rgba(10,14,20,.55));-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-end;justify-content:flex-start;z-index:12;padding:18px}
-#inBox{max-width:560px;border-radius:12px;padding:16px 20px 18px;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s;border-top:3px solid var(--gold);margin-bottom:26px}
+#inLoad{position:absolute;inset:0;display:none;background:radial-gradient(circle at 50% 40%,#1d2733,#0b0f14);color:#f1ede4;text-align:center;padding:30vh 24px 0}
+#inLoad .logo{font-family:var(--serif);font-size:clamp(30px,6vw,52px);margin:10px 0 14px}#inLoad .kick{color:#d9b36a}#inLoad p{color:#c9c3b6;margin:0 0 16px}
+#inLoad .lb{display:block;width:min(360px,80%);height:6px;margin:0 auto;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}#inLoad .lb i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.inCtl{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px}.inCtl span{margin-right:auto;font-size:12.5px;color:#b9b2a4;letter-spacing:.06em}.inCtl .btn{padding:6px 12px;font-size:13.5px}
+#inBox{max-width:600px;border-radius:12px;padding:16px 20px 18px;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s;border-top:3px solid var(--gold);margin-bottom:26px}
 #inBox.on{opacity:1;transform:none}#inBox h2{font-family:var(--serif);font-size:clamp(22px,3.2vw,30px);margin:4px 0 6px;color:#fff;line-height:1.15}#inBox p{margin:0;font-size:clamp(15px,1.9vw,17px);line-height:1.45;color:#e6e1d6}#inBox .kick{color:#d9b36a}
 #inBub{float:right;margin:0 0 6px 12px}#inBub canvas{width:58px;height:58px}
 #inImg{position:absolute;right:4%;top:50%;transform:translateY(-50%) rotate(2deg);display:none;animation:dc 3.6s ease-out}#inImg .doc{width:min(30vw,300px);height:auto;box-shadow:0 18px 50px rgba(0,0,0,.45);border-radius:3px;display:block}
@@ -227,7 +231,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
  <button class="x" id="fimX" aria-label="Fechar">✕</button>
  <div id="fimC"></div>
 </div></div>
-<div class="ovl" id="intro"><div id="inImg"></div><div id="inBox" class="dk"><div id="inBub"></div><div class="kick" id="inK"></div><h2 id="inH"></h2><p id="inP"></p></div>
+<div class="ovl" id="intro"><div id="inLoad"><div class="kick">Uma exploração da Declaração Universal dos Direitos Humanos</div><div class="logo">A Viagem da Declaração</div><p id="inLT">A carregar as pessoas e os lugares em 3D…</p><span class="lb"><i id="inLB"></i></span></div>
+ <div id="inImg"></div><div id="inBox" class="dk"><div id="inBub"></div><div class="kick" id="inK"></div><h2 id="inH"></h2><p id="inP"></p>
+ <div class="inCtl"><span id="inN"></span><button class="btn dk" id="inPause">❚❚ Pausa</button><button class="btn dk" id="inNext">Seguinte ▸</button></div></div>
  <button class="btn dk" id="inSkip">Saltar introdução ▸</button><div id="inProg"><div id="inBar"></div></div></div>
 <div class="ovl" id="folha"><div class="card">
  <button class="x" id="folX" aria-label="Fechar">✕</button>
@@ -242,7 +248,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
 </div></div>
 <div id="folPrintArea"><img id="folImg" alt="Folha da turma"></div>
 <div id="fade"></div>
-<script src="three.min.js?v=78e24524"></script><script src="lib/GLTFLoader.js?v=78e24524"></script><script src="lib/SkeletonUtils.js?v=78e24524"></script><script src="lib/Sky.js?v=78e24524"></script><script src="lib/retarget.js?v=78e24524"></script>
+<script src="three.min.js?v=8fa3c248"></script><script src="lib/GLTFLoader.js?v=8fa3c248"></script><script src="lib/SkeletonUtils.js?v=8fa3c248"></script><script src="lib/Sky.js?v=8fa3c248"></script><script src="lib/retarget.js?v=8fa3c248"></script>
 <script>
 {
 'use strict';
@@ -375,7 +381,7 @@ malik:[['Charles Malik, do Líbano. Sou relator da Comissão e presido à Tercei
 humphrey:[['John Humphrey, do Canadá. Dirijo a Divisão dos Direitos Humanos do Secretariado da ONU.'],['Em 1947 preparei o primeiro esboço, reunindo propostas e constituições de muitos países.'],['Depois a Comissão reescreveu tudo muitas vezes. Um texto comum nasce assim: devagar e com muitas mãos.']],
 foto:[['Psst! Vim fotografar a votação. Dizem que vai ser histórica.'],['O resultado: 48 votos a favor, nenhum contra e 8 abstenções. Dois países não votaram. Na altura, a ONU tinha 58 Estados-membros.',3],['Desde 1950, o 10 de dezembro é o Dia dos Direitos Humanos em todo o mundo.']],
 menina:[['O meu pai é intérprete. Ele diz que a mesma frase tem de querer dizer o mesmo em todas as línguas!'],['Hoje vou ficar acordada até ao fim da votação. Promete que me contas se encontrares a folha do artigo 1?']],
-ruth:[['Bem-vindo aos Arquivos das Nações Unidas, em Nova Iorque. Sou a Ruth, arquivista.'],['Muita gente pergunta-me: «Onde está o original da Declaração?» A resposta surpreende: não há um pergaminho assinado. A Declaração é uma resolução da Assembleia Geral, a 217 A (III).'],['O que guardamos são os registos oficiais e os rascunhos, como o manuscrito de René Cassin, que está naquela vitrina.',1],['Os artigos 11 a 20 andam espalhados pela sala. Quando os encontrares, volta para o desafio.']],
+ruth:[['Bem-vindo aos Arquivos das Nações Unidas, em Nova Iorque. Sou a Ruth, arquivista.'],['Muita gente pergunta-me: «Onde está o original da Declaração?» A resposta surpreende: não há um pergaminho assinado. A Declaração é uma resolução da Assembleia Geral, a 217 A (III).'],['O que guardamos são os registos oficiais e os rascunhos, como o manuscrito de René Cassin, que está naquela vitrina. Em 2025, a UNESCO inscreveu-o no registo Memória do Mundo.',1],['Os artigos 11 a 20 andam espalhados pela sala. Quando os encontrares, volta para o desafio.']],
 kenji:[['Estou a estudar os rascunhos digitalizados. O arquivo pôs o manuscrito de Cassin em alta resolução, no catálogo online.',1],['Vê-se cada correção a tinta. Dá para perceber como as ideias mudaram de página para página.']],
 amara:[['Sou tradutora. A Declaração está disponível em mais de 500 línguas, e é recordista do Guinness como o documento mais traduzido do mundo.',5],['Em Portugal, o texto oficial foi publicado no Diário da República a 9 de março de 1978.',6],['O artigo 1 em português diz assim: '+ART1_OFICIAL,6]],
 leo:[['Cuidado, aqui usamos luvas! O papel antigo é frágil: a luz forte e a humidade estragam-no.'],['Por isso digitalizar é tão importante: qualquer pessoa pode ver o rascunho, sem lhe tocar.',1]],
@@ -414,7 +420,7 @@ gen:[{q:'Quem se reúne na Sala dos Direitos Humanos e da Aliança das Civiliza�
  {q:'Quem criou a cúpula colorida da sala?',o:['Pablo Picasso','Paula Rego','Miquel Barceló'],a:2,e:'O artista espanhol Miquel Barceló.'},
  {q:'Em que ano foi criado o Conselho dos Direitos Humanos?',o:['1948','2006','1990'],a:1,e:'Foi criado em 2006 pela Assembleia Geral, substituindo a antiga Comissão dos Direitos Humanos.'},
  {q:'Quantos Estados-membros tem o Conselho dos Direitos Humanos?',o:['47','193','15'],a:0,e:'Tem 47 Estados-membros, eleitos pela Assembleia Geral.'},
- {q:'Em que ano foi inaugurada a cúpula de Miquel Barceló?',o:['1948','2008','2020'],a:1,e:'Foi inaugurada em novembro de 2008.'},
+ {q:'Na Revisão Periódica Universal, que Estados são examinados sobre os direitos humanos?',o:['Só os países mais pequenos','Todos os 193 Estados-membros da ONU','Apenas os 47 membros do Conselho'],a:1,e:'Todos os 193 Estados-membros, um a um. Nenhum fica de fora, como explicou a embaixadora Ana Sousa.'},
  {q:'Que direito garante o artigo 26?',o:['O direito à educação','O direito a ter carro','O direito a ser famoso'],a:0,e:'Toda a pessoa tem direito à educação, e o ensino elementar deve ser gratuito e obrigatório.'},
  {q:'O artigo 24 dá a todas as pessoas direito…',o:['…a ganhar a lotaria','…ao repouso e aos lazeres','…a não pagar impostos'],a:1,e:'Toda a pessoa tem direito ao repouso e aos lazeres, incluindo férias periódicas pagas.'},
  {q:'Que direito garante o artigo 23?',o:['O direito ao trabalho e a salário igual por trabalho igual','O direito a não trabalhar nunca','O direito a escolher o patrão de outra pessoa'],a:0,e:'O artigo 23 garante o direito ao trabalho, a condições justas e a salário igual por trabalho igual, sem discriminação.'}]
@@ -579,7 +585,7 @@ function statueOf(key,mat,sc,i){const B=BASE[key];const root=THREE.SkeletonUtils
  const mx=new THREE.AnimationMixer(root);mx.clipAction(B.clips.idle).play();mx.update(.3+i*.41);return root;}
 // carregamento dos modelos, animações, texturas e iluminação
 const HT0={w:1.67,m:1.76,r:1.78,b:1.65};
-const MODELS={w:'m/l_s_avaturn.json?v=78e24524',m:'m/l_s_avatarsdk.json?v=78e24524',r:'m/s_readyplayer.me.json?v=78e24524',b:'m/s_brunette.json?v=78e24524',x:'m/x_anim.json?v=78e24524'};
+const MODELS={w:'m/l_s_avaturn.json?v=8fa3c248',m:'m/l_s_avatarsdk.json?v=8fa3c248',r:'m/s_readyplayer.me.json?v=8fa3c248',b:'m/s_brunette.json?v=8fa3c248',x:'m/x_anim.json?v=8fa3c248'};
 function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
  const keys=Object.keys(files);const fr={};const pr=()=>{let s=0;for(const k of keys)s+=fr[k]||0;onProg&&onProg(s/keys.length);};
  return Promise.all(keys.map(k=>new Promise((res,rej)=>L.load(files[k],g=>{fr[k]=1;pr();res([k,g]);},e=>{if(e.total)fr[k]=e.loaded/e.total*.95;pr();},rej)))).then(list=>{
@@ -589,10 +595,10 @@ function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
    const hb=new THREE.Box3().setFromObject(g.scene);const HT=HT0;BASE[k]={scene:g.scene,scale:HT[k]/Math.max(1,hb.max.y-hb.min.y),clips:{idle:retargetWorld(src,xc.idle,null,tmp,null),walk:retargetWorld(src,xc.walk,null,tmp,null),run:retargetWorld(src,xc.run,null,tmp,null)}};}
  });}
 const TX={};
-function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=78e24524',wood:'t/hardwood2_diffuse.jpg?v=78e24524',woodB:'t/hardwood2_bump.jpg?v=78e24524',woodR:'t/hardwood2_roughness.jpg?v=78e24524'};
+function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=8fa3c248',wood:'t/hardwood2_diffuse.jpg?v=8fa3c248',woodB:'t/hardwood2_bump.jpg?v=8fa3c248',woodR:'t/hardwood2_roughness.jpg?v=8fa3c248'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();if(k==='wood')t.encoding=THREE.sRGBEncoding;TX[k]=t;res();},undefined,()=>{TX[k]=new THREE.Texture();res();}))));}
 const HDR={};
-function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=78e24524',sunrise:'t/spruit_sunrise_1k.hdr?v=78e24524'};
+function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=8fa3c248',sunrise:'t/spruit_sunrise_1k.hdr?v=8fa3c248'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{HDR[k]=pmrem.fromEquirectangular(t).texture;t.dispose();res();},undefined,()=>res()))));}
 function loadAll(onProg){let a=0,b=0;const pr=()=>onProg&&onProg(a*.9+b*.1);
  return Promise.all([loadPeople(f=>{a=f;pr();}),loadTex().then(()=>{b=1;pr();})]);}
@@ -686,17 +692,15 @@ function tone(f,d=.15,type='sine',v=.08,when=0,f2){const a=ac();if(!a||muted)ret
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(MST);o.start(t);o.stop(t+d+.05);}
 // rajadas de vento partilhadas pelo som e pelas folhas
 const WIND={g:.5,dir:new V3(-.85,0,.5).normalize(),t:0,upd(dt){this.t+=dt;const t=this.t;let g=.42+.28*Math.sin(t*.21)+.2*Math.sin(t*.53+1.3)+.14*Math.sin(t*1.31+.4);g+=Math.max(0,Math.sin(t*.083))*.35;this.g=Math.max(.05,Math.min(1.25,g));}};
-const AMB={nodes:[],id:null,
+let N0=null;const AMB={nodes:[],id:null,
  stop(){for(const n of this.nodes){try{n.stop&&n.stop();}catch(e){}try{n.disconnect();}catch(e){}}this.nodes=[];if(this.out){const o=this.out;o.gain.setTargetAtTime(0,AC.currentTime,.3);setTimeout(()=>{try{o.disconnect();}catch(e){}},1500);}this.out=null;},
- start(id){const a=ac();if(!a)return;this.stop();this.id=id;const out=gain(0);out.connect(MST);out.gain.setTargetAtTime(1,a.currentTime,.8);this.out=out;const N=this.nodes;const add=(...x)=>{N.push(...x);return x[0];};
+ start(id){const a=ac();if(!a)return;this.stop();this.id=id;const out=gain(0);const soft=filt('lowpass',2400,.5);out.connect(soft).connect(MST);N0=soft;out.gain.setTargetAtTime(.55,a.currentTime,1.5);this.out=out;const N=this.nodes;N.push(N0);const add=(...x)=>{N.push(...x);return x[0];};
   if(id==='paris'){// vento nas orelhas e nas árvores, a cidade ao longe
    const wf=add(filt('lowpass',420,.7)),wg=add(gain(.16));add(nsrc('brown',wf));wf.connect(wg).connect(out);this.wf=wf;this.wg=wg;
    const hf=add(filt('bandpass',1800,.6)),hg=add(gain(.012));add(nsrc('pink',hf));hf.connect(hg).connect(out);this.hg=hg;
    const cf=add(filt('lowpass',140,.5)),cg=add(gain(.09));add(nsrc('brown',cf));cf.connect(cg).connect(out);}
   if(id==='ny'){// ar condicionado do arquivo e a cidade atrás do vidro
    const vf=add(filt('lowpass',190,.6)),vg=add(gain(.12));add(nsrc('brown',vf));vf.connect(vg).connect(out);
-   const o=add(a.createOscillator());o.frequency.value=60;const og=add(gain(.006));o.connect(og).connect(out);o.start();
-   const o2=add(a.createOscillator());o2.frequency.value=120;const og2=add(gain(.0025));o2.connect(og2).connect(out);o2.start();
    const cf=add(filt('bandpass',320,.5)),cg=add(gain(.03));add(nsrc('pink',cf));cf.connect(cg).connect(out);}
   if(id==='gen'){// murmúrio de uma sala grande antes da sessão
    const vf=add(filt('lowpass',150,.6)),vg=add(gain(.08));add(nsrc('brown',vf));vf.connect(vg).connect(out);
@@ -704,10 +708,10 @@ const AMB={nodes:[],id:null,
   this.next=2+Math.random()*3;},
  upd(dt){if(!AC||!this.out)return;const t=AC.currentTime;this.next-=dt;
   if(this.id==='paris'){this.wf.frequency.setTargetAtTime(260+520*WIND.g,t,.3);this.wg.gain.setTargetAtTime(.07+.17*WIND.g,t,.3);this.hg.gain.setTargetAtTime(.003+.02*Math.max(0,WIND.g-.5),t,.3);
-   if(this.next<0){this.next=18+Math.random()*30;if(Math.random()<.6){const f=320+Math.random()*60;tone(f,.35,'square',.004,0);tone(f*1.26,.45,'square',.004,.32);}else burst('brown',90,.6,.05,2.5,0,'lowpass');}}
-  if(this.id==='ny'&&this.next<0){this.next=7+Math.random()*12;for(let i=0;i<3+Math.random()*4;i++)burst('white',3500+Math.random()*2500,.9,.012,.09,i*.07);}
-  if(this.id==='gen'){for(const g of this.mur)if(Math.random()<dt*3)g.gain.setTargetAtTime(Math.random()*.035,t,.15);
-   if(this.next<0){this.next=6+Math.random()*10;burst('white',1600,1.5,.02,.12);burst('white',1400,1.5,.015,.1,.13);}}}};
+   if(this.next<0){this.next=18+Math.random()*30;burst('brown',90,.6,.03,3,0,'lowpass');}}
+  if(this.id==='ny'&&this.next<0){this.next=7+Math.random()*12;for(let i=0;i<2+Math.random()*2;i++)burst('pink',1800+Math.random()*800,.9,.005,.08,i*.09);}
+  if(this.id==='gen'){for(const g of this.mur)if(Math.random()<dt*3)g.gain.setTargetAtTime(Math.random()*.018,t,.4);
+   if(this.next<0){this.next=6+Math.random()*10;burst('pink',900,1.2,.008,.12);}}}};
 const SFX={page:()=>{burst('white',3200,.8,.05,.25);tone(880,.5,'sine',.025,.05);tone(1320,.6,'sine',.015,.12);},
  ok:()=>{[523,659,784].forEach((f,i)=>tone(f,.45,'sine',.05,i*.1));},no:()=>tone(196,.35,'triangle',.04),
  stamp:()=>{burst('brown',200,.8,.4,.18,0,'lowpass');tone(110,.2,'sine',.08);[523,659,784,1046].forEach((f,i)=>tone(f,.6,'sine',.04,.25+i*.12));},
@@ -1311,11 +1315,12 @@ function build(id){for(const k in BUILT)BUILT[k].G.visible=false;
  const [sx,sz,sr]=CS.spawn;PLAYER.g.position.set(sx,0,sz);PLAYER.g.rotation.y=sr;PLAYER.path=null;
  C.tgt.set(sx,1.3,sz);C.g.tgt.set(sx,1.3,sz);C.az=C.g.az=0;C.pol=C.g.pol=1.25;C.dist=C.g.dist=6.5;C.max=CS.roof<10?9:20;window.CAMPOLMAX=id==='gen'?2.45:1.62;window.CAMFOV=id==='gen'?8:0;$('domeB').style.display=id==='gen'?'':'none';$('domeB').textContent='Olhar para a cúpula';
  $('hud').style.display='flex';$('help').style.display='block';$('acts').style.display='flex';$('pad').style.display='grid';refreshObj();}
+function leftToTalk(){return PEOPLE.filter(q=>q.bub&&CS&&q.g.parent===CS.G&&q!==CS.guide&&!st.talked.includes(q.id));}
 function placeArts(id){return PLACES[id].arts.filter(n=>st.got.includes(n)).length;}
 function refreshObj(){if(!CUR)return;const n=placeArts(CUR),P=PLACES[CUR];let o;
- if(st.stamps.includes(CUR))o='Carimbo ganho! Abre o mapa e segue viagem.';else if(n<10){const ppl=PEOPLE.filter(q=>q.bub&&q.g.parent===CS.G),k=ppl.filter(q=>st.talked.includes(q.id)).length;o=`Encontra as folhas dos artigos ${P.arts[0]} a ${P.arts[9]} (${n}/10) e fala com as pessoas que têm um balão por cima (${k}/${ppl.length}): toca nelas ou aproxima-te.`;}else o=`Tens os 10 artigos! Volta a falar com ${CS.guide.name.split(' ')[0]} para o desafio.`;
+ if(st.stamps.includes(CUR))o='Carimbo ganho! Abre o mapa e segue viagem.';else if(n<10){const ppl=PEOPLE.filter(q=>q.bub&&q.g.parent===CS.G),k=ppl.filter(q=>st.talked.includes(q.id)).length;o=`Encontra as folhas dos artigos ${P.arts[0]} a ${P.arts[9]} (${n}/10) e fala com as pessoas que têm um balão por cima (${k}/${ppl.length}): toca nelas ou aproxima-te.`;}else {const lf=leftToTalk();o=lf.length?`Tens os 10 artigos! Antes do desafio, fala com quem ainda tem um balão (faltam ${lf.length}): as perguntas são sobre o que te contam.`:`Tens os 10 artigos e ouviste todas as pessoas! Volta a falar com ${CS.guide.name.split(' ')[0]} para o desafio.`;}
  $('obj').innerHTML=`<span class="pl">${esc(P.nome)}</span> · ${o}<small>${esc(P.sub)}</small>`;$('artN').textContent=st.got.length+'/30';
- for(const P2 of PEOPLE)P2.hi=false;if(n>=10&&!st.stamps.includes(CUR))CS.guide.hi=true;
+ for(const P2 of PEOPLE)P2.hi=false;if(n>=10&&!st.stamps.includes(CUR)&&!leftToTalk().length)CS.guide.hi=true;
  $('mapB').classList.toggle('pulse',st.stamps.includes(CUR)&&st.stamps.length<3);}
 function intro(){const g=CS.guide;face(g,PLAYER.g.position.x,PLAYER.g.position.z);if(!st.talked.includes(g.id))talkTo(g);else toast(PLACES[CUR].nome+': continua a explorar!');}
 
@@ -1337,8 +1342,9 @@ function talkTo(P){SPK=P;face(P,PLAYER.g.position.x,PLAYER.g.position.z);P.look=
  const mid=new V3().addVectors(P.g.position,PLAYER.g.position).multiplyScalar(.5);mid.y=1.35;
  const az=Math.atan2(PLAYER.g.position.x-P.g.position.x,PLAYER.g.position.z-P.g.position.z)+.9;camGoal(mid,3.6,az,1.38);
  if(!st.talked.includes(P.id)){st.talked.push(P.id);save();refreshObj();}
- const guideReady=P===CS.guide&&placeArts(CUR)>=10&&!st.stamps.includes(CUR);
- const lines=guideReady?[['Fantástico! Encontraste os 10 artigos deste lugar. Agora, o desafio: três perguntas sobre o que viste e ouviste aqui.']]:(TALK[P.id]||[['Olá!']]);
+ const left=leftToTalk(),hasArts=placeArts(CUR)>=10;const guideReady=P===CS.guide&&hasArts&&!left.length&&!st.stamps.includes(CUR);
+ const notYet=P===CS.guide&&hasArts&&left.length&&!st.stamps.includes(CUR)&&st.talked.includes(P.id);
+ const lines=notYet?[['Já tens as 10 folhas, muito bem! Mas o desafio é sobre o que as pessoas daqui te contaram. Ainda te falta falar com: '+left.map(q=>q.name.replace(/^Embaixadora /,'').split(' ')[0]).join(', ')+'. Procura os balões por cima delas.']]:guideReady?[['Fantástico! Encontraste os 10 artigos deste lugar. Agora, o desafio: três perguntas sobre o que viste e ouviste aqui.']]:(TALK[P.id]||[['Olá!']]);
  Q=lines.slice();qDone=guideReady?()=>quiz(0):()=>{if(P===CS.guide&&st.stamps.includes(CUR)){}};
  inDlg=true;$('dlg').style.display='block';next();}
 function next(){if(!Q.length){inDlg=false;$('dlg').style.display='none';if(SPK){SPK.look=null;SPK.talking=0;}camBack();const d=qDone;qDone=null;d&&d();return;}
@@ -1400,7 +1406,7 @@ function renderSrc(){const T2=[['fontes','Fontes'],['lugares','Onde está a Decl
  <p><b>Em Portugal.</b> O texto oficial em português foi publicado no Diário da República, I Série, n.º 57/78, de 9 de março de 1978.${S_(6)}</p>`;
  if(srcTab==='prof')h=`<p><b>Duração:</b> 35 a 50 minutos para os três lugares. Funciona em computador, tablet e telemóvel; o progresso fica guardado neste navegador.</p>
  <p><b>Como se joga:</b> arrastar roda a câmara 360º, a roda do rato ou dois dedos aproximam, tocar no chão faz andar (ou teclas W, A, S, D). Em cada lugar há 10 folhas de artigos e um desafio de 3 perguntas com o guia.</p>
- <p><b>Desafios:</b> em cada lugar há 9 perguntas e cada desafio sorteia 3, por isso quem volta a jogar encontra perguntas diferentes. As opções também aparecem por outra ordem. Depois de cada resposta, o guia explica a resposta certa.</p>
+ <p><b>Desafios:</b> só abrem depois de o aluno encontrar as 10 folhas e falar com todas as pessoas do lugar. Cada resposta está no que as personagens dizem ou nas folhas dos artigos. Em cada lugar há 9 perguntas e cada desafio sorteia 3, por isso quem volta a jogar encontra perguntas diferentes. As opções também aparecem por outra ordem. Depois de cada resposta, o guia explica a resposta certa.</p>
  <p><b>Perguntas para a turma:</b></p><ol>${PROF_Q.map(q=>`<li data-st="margin-bottom:6px">${esc(q)}</li>`).join('')}</ol>
  <p><b>Personagens:</b> Eleanor Roosevelt, René Cassin, Hansa Mehta, P. C. Chang, Charles Malik e John Humphrey são figuras históricas representadas; as suas falas resumem factos conhecidos, e só as frases entre aspas são citações. Guias, visitantes e funcionários são inventados.</p>
  <p><b>Folha da turma:</b> no fim, a turma pode escrever a sua resolução e imprimi-la em A4 ou A5, com o aspeto de uma página da Declaração.</p><div class="row"><button class="btn pri" id="folB3">Criar a folha da turma</button><button class="btn" id="resetB">Recomeçar do zero</button></div>`;
@@ -1496,16 +1502,23 @@ $('nextB').onclick=()=>{if(busy()||!CS)return;const p=PLAYER.g.position;const le
  const pg=left[0];marker(pg.g.position);goTo(pg.g.position,()=>openArt(pg),.9);};
 $('muteB').onclick=()=>{setMute(!muted);$('muteB').textContent=muted?'Sem som':'Som';};
 $('spinB').onclick=()=>{C.spin=.7;C.spinLeft=TAU;};
-$('goB').onclick=()=>{st.nome=($('nome').value||'').trim().slice(0,18)||'Viajante';save();ac();$('start').style.display='none';if(PLAYER){/* reconstrói o avatar */PLAYER.g.parent&&PLAYER.g.parent.remove(PLAYER.g);PEOPLE.splice(PEOPLE.indexOf(PLAYER),1);PLAYER=null;}CS=null;CUR=null;
- if(!st.introSeen)playIntro(openMap);else openMap();};
-$('introB').onclick=()=>{$('start').style.display='none';playIntro(()=>{$('start').style.display='flex';});};
+$('goB').onclick=()=>{st.nome=($('nome').value||'').trim().slice(0,18)||'Viajante';save();ac();$('start').style.display='none';if(PLAYER){/* reconstrói o avatar */PLAYER.g.parent&&PLAYER.g.parent.remove(PLAYER.g);PEOPLE.splice(PEOPLE.indexOf(PLAYER),1);PLAYER=null;}CS=null;CUR=null; openMap();};
+$('introB').onclick=()=>{$('start').style.display='none';playIntro(startBg);};
 
 /* ---- introdução animada (cerca de 14 s): o que foi a Declaração e o que vais fazer ---- */
 const INTRO=[
- {d:3.4,k:'Paris · 10 de dezembro de 1948',h:'Nasce a Declaração Universal dos Direitos Humanos',p:'No Palais de Chaillot, a Assembleia Geral das Nações Unidas aprova-a com 48 votos a favor e nenhum contra.',cam:[[-260,170,-1150],[0,120,-600],[-90,95,-800],[0,60,-260]]},
- {d:3.6,k:'O documento',h:'30 artigos para todas as pessoas',p:'Dizem que direitos tem cada ser humano, em qualquer lugar do mundo.',img:1,cam:[[0,70,-430],[0,10,-40],[0,30,-170],[0,4,-15]]},
- {d:3.4,k:'A tua missão',h:'Encontra as 30 folhas dos artigos',p:'Viaja de Paris a Nova Iorque e a Genebra. As folhas brilham à tua espera.',cam:[[0,14,42],[0,2,-10],[10,3.6,15],[0,1.5,-20]]},
- {d:3.8,k:'Como jogar',h:'Fala com as pessoas',p:'Quem tem um balão por cima tem algo para te contar: toca nessa pessoa ou aproxima-te. No fim, responde ao desafio e ganha o carimbo do passaporte.',bub:1,cam:[[7,2.3,6],[-2,1.6,-14],[3,1.9,-4],[-6,1.4,-22]]}];
+ {pl:'paris',k:'Paris · 1948',h:'Depois da guerra, uma promessa',p:'Três anos depois do fim da Segunda Guerra Mundial, os países das Nações Unidas quiseram escrever, para todo o mundo, os direitos que ninguém pode tirar a uma pessoa.',cam:[[-420,230,-1500],[0,140,-600],[-160,120,-820],[0,70,-300]]},
+ {pl:'paris',k:'Palais de Chaillot · 10 de dezembro de 1948',h:'Nasce a Declaração Universal dos Direitos Humanos',p:'A Assembleia Geral aprova-a com 48 votos a favor, nenhum contra e 8 abstenções. Por isso, 10 de dezembro é o Dia dos Direitos Humanos.',cam:[[0,60,-330],[0,6,-20],[0,26,-150],[0,3,-12]]},
+ {pl:'paris',k:'O documento',h:'30 artigos para todas as pessoas',p:'Começa assim: «Todos os seres humanos nascem livres e iguais em dignidade e em direitos.»',img:1,cam:[[30,12,30],[0,3,-30],[-20,9,10],[0,4,-40]]},
+ {pl:'paris',k:'Quem a preparou',h:'Pessoas de vários continentes',p:'Eleanor Roosevelt presidiu à Comissão dos Direitos Humanos. René Cassin, P. C. Chang, Charles Malik e Hansa Mehta estão entre quem a preparou. Vais encontrá-los na esplanada.',cam:[[6,2.4,-8],[-4,1.6,-31],[-6,2.2,-14],[6,1.6,-27]]},
+ {pl:'ny',k:'Nova Iorque · hoje',h:'Os Arquivos das Nações Unidas',p:'Aqui guarda-se a memória da Declaração, como o rascunho escrito à mão por René Cassin, inscrito em 2025 no registo Memória do Mundo da UNESCO.',cam:[[8.5,2.8,7],[-4,1.4,-3],[6,2.2,5.5],[-1,1.1,-1.5]]},
+ {pl:'ny',k:'Nova Iorque',h:'O documento mais traduzido do mundo',p:'A Declaração pode ler-se em mais de 500 línguas e dialetos. Da janela vê-se a cidade onde fica a sede da ONU.',cam:[[-6,1.9,4],[1,1.2,-12],[-2,1.8,-3],[3,-2,-22]]},
+ {pl:'gen',k:'Genebra · hoje',h:'O Palácio das Nações',p:'Nesta sala reúne-se o Conselho dos Direitos Humanos, criado em 2006, para acompanhar como os direitos são respeitados em todo o mundo.',cam:[[0,4.5,12.5],[0,3,-14],[-6,3.2,9],[0,2.5,-10]]},
+ {pl:'gen',k:'Genebra',h:'A cúpula de Miquel Barceló',p:'Inaugurada em 2008, tem milhares de estalactites coloridas: muitas formas e cores numa só sala, como os povos do mundo.',cam:[[0,2,8],[0,6,-6],[0,1.8,4],[0,10,-2]]},
+ {pl:'paris',k:'A tua missão',h:'Encontra as 30 folhas dos artigos',p:'Há 10 folhas em cada lugar. Toca no chão ou usa as setas para andar: as folhas brilham à tua espera.',cam:[[0,14,42],[0,2,-10],[10,3.6,15],[0,1.5,-20]]},
+ {pl:'paris',k:'Como jogar',h:'Fala com as pessoas',p:'Quem tem um balão por cima tem algo para te contar: toca nessa pessoa ou aproxima-te e usa o botão «Falar com…».',bub:1,cam:[[7,2.3,6],[-2,1.6,-14],[3,1.9,-4],[-6,1.4,-22]]},
+ {pl:'paris',k:'O passaporte',h:'Ganha os três carimbos',p:'Junta as 10 folhas de um lugar, fala com todas as pessoas e depois responde ao desafio do guia para ganhar o carimbo. No fim, a tua turma pode escrever a sua própria resolução.',cam:[[0,3,24],[0,60,-600],[0,4,8],[0,90,-600]]}];
+INTRO.forEach(S=>{const w=(S.h+' '+S.p).split(/\s+/).length;S.d=Math.min(6.4,Math.max(4.6,1.6+w*.14));});
 function docCanvas(){return canv(360,470,(g,w,h)=>{const S='Georgia, serif';g.fillStyle='#fbfaf6';g.fillRect(0,0,w,h);
  g.fillStyle='#111';g.fillRect(18,18,70,70);g.fillStyle='#fff';g.textAlign='center';g.font='bold 26px '+S;g.fillText('10',53,52);g.font='bold 10px '+S;g.fillText('XII · 1948',53,72);
  g.fillStyle='#111';g.textAlign='left';g.font='bold 12px '+S;g.fillText('A DECLARAÇÃO UNIVERSAL',98,38);g.font='bold 9px '+S;g.fillText('DOS',98,80);g.font='bold 30px '+S;g.fillText('Direitos Humanos',118,84,w-136);g.fillRect(18,98,w-36,2);
@@ -1515,21 +1528,27 @@ function docCanvas(){return canv(360,470,(g,w,h)=>{const S='Georgia, serif';g.fi
  const cw=(w-48)/3;for(let c2=0;c2<3;c2++){const x=18+c2*(cw+6);for(let n=0;n<6;n++){const y=300+n*22;g.strokeStyle='#111';g.lineWidth=.8;g.strokeRect(x,y-7,30,9);g.font='bold 6px '+S;g.fillStyle='#111';g.fillText('ART. '+(2+c2*6+n),x+2,y);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x+34,y-4,cw-34,3);g.fillRect(x,y+5,cw*.8,3);}}
  g.fillStyle='#111';g.fillRect(18,h-56,w*.6,36);g.fillStyle='#fff';g.font='bold 13px '+S;g.textAlign='center';g.fillText('PARIS · 1948',18+w*.3,h-33);g.fillStyle='#555';g.textAlign='left';g.font='italic 8px '+S;g.fillText('ilustração',w*.6+28,h-34);});}
 let INTROON=0;
-function playIntro(done){const ov=$('intro');INTROON=1;st.introSeen=1;save();
- build('paris');['hud','help','acts','pad'].forEach(i=>$(i).style.display='none');PLAYER.g.visible=false;
- const box=$('inBox'),imgW=$('inImg'),bar=$('inBar');imgW.innerHTML='';const dc=docCanvas();dc.className='doc';imgW.appendChild(dc);
- ov.style.display='flex';let t0=performance.now(),seg=-1,fin=false;const total=INTRO.reduce((a,b)=>a+b.d,0);
+function introScene(id){build(id);['hud','help','acts','pad'].forEach(i=>$(i).style.display='none');$('talkB').style.display='none';if(PLAYER)PLAYER.g.visible=false;}
+function playIntro(done){const ov=$('intro');INTROON=1;st.introSeen=1;save();$('inLoad').style.display='none';$('inSkip').style.display='';
+ let curPl=null;const box=$('inBox'),imgW=$('inImg'),bar=$('inBar');imgW.innerHTML='';const dc=docCanvas();dc.className='doc';imgW.appendChild(dc);
+ ov.style.display='flex';let t0=performance.now(),seg=-1,fin=false,paused=0,pT=0;const total=INTRO.reduce((a,b)=>a+b.d,0);
  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,lerp=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
- const end=()=>{if(fin)return;fin=true;INTROON=0;window.__CAM=null;ov.style.display='none';PLAYER.g.visible=true;const f=$('fade');f.textContent='';f.classList.add('on');
-  setTimeout(()=>{CS.G.visible=false;CS=null;CUR=null;done&&done();f.classList.remove('on');},450);};
+ const end=()=>{if(fin)return;fin=true;INTROON=0;window.__CAM=null;ov.style.display='none';if(PLAYER)PLAYER.g.visible=true;const f=$('fade');f.textContent='';f.classList.add('on');
+  setTimeout(()=>{if(CS)CS.G.visible=false;CS=null;CUR=null;done&&done();f.classList.remove('on');},450);};
  $('inSkip').onclick=end;
- const step=()=>{if(fin)return;const t=(performance.now()-t0)/1000;if(t>=total){end();return;}
+ $('inPause').onclick=()=>{if(paused){t0+=performance.now()-pT;paused=0;$('inPause').textContent='❚❚ Pausa';}else{paused=1;pT=performance.now();$('inPause').textContent='▶ Continuar';}};$('inPause').textContent='❚❚ Pausa';
+ $('inNext').onclick=()=>{const t=((paused?pT:performance.now())-t0)/1000;let acc=0;for(const S of INTRO){acc+=S.d;if(acc>t+.05){t0-=(acc-t)*1000+20;break;}}};
+ const step=()=>{if(fin)return;const now=paused?pT:performance.now();const t=(now-t0)/1000;if(t>=total){end();return;}
   let acc=0,i=0;while(i<INTRO.length-1&&t>acc+INTRO[i].d){acc+=INTRO[i].d;i++;}const S=INTRO[i],u=ease(Math.min(1,(t-acc)/S.d));
+  if(S.pl!==curPl){curPl=S.pl;const b0=performance.now();introScene(S.pl);t0+=performance.now()-b0;}
   window.__CAM={p:lerp(S.cam[0],S.cam[2],u),l:lerp(S.cam[1],S.cam[3],u)};bar.style.width=(t/total*100)+'%';
-  if(i!==seg){seg=i;box.classList.remove('on');setTimeout(()=>{$('inK').textContent=S.k;$('inH').textContent=S.h;$('inP').textContent=S.p;imgW.style.display=S.img?'block':'none';
-    const bb=$('inBub');bb.innerHTML='';if(S.bub&&window.BUBT){const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(BUBT.image,0,0);bb.appendChild(c);}bb.style.display=S.bub?'block':'none';box.classList.add('on');},seg?220:0);}
+  if(i!==seg){const chg=seg>=0&&INTRO[seg].pl!==S.pl;seg=i;box.classList.remove('on');if(chg){const f=$('fade');f.textContent='';f.classList.add('on');setTimeout(()=>f.classList.remove('on'),380);}
+   setTimeout(()=>{$('inK').textContent=S.k;$('inH').textContent=S.h;$('inP').textContent=S.p;imgW.style.display=S.img?'block':'none';$('inN').textContent=(i+1)+' / '+INTRO.length;
+    const bb=$('inBub');bb.innerHTML='';if(S.bub&&window.BUBT){const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(BUBT.image,0,0);bb.appendChild(c);}bb.style.display=S.bub?'block':'none';box.classList.add('on');},i?260:0);}
   requestAnimationFrame(step);};
  requestAnimationFrame(step);}
+// fundo do ecrã de abertura: Paris a rodar devagar
+function startBg(){build('paris');['hud','help','acts','pad'].forEach(i=>$(i).style.display='none');$('talkB').style.display='none';if(PLAYER)PLAYER.g.visible=true;C.g.dist=C.dist=11;C.g.pol=C.pol=1.36;C.min=1.6;$('start').style.display='flex';}
 
 /* ---- ciclo principal ---- */
 const clock=new THREE.Clock();let TT=0;const fw=new V3(),rt=new V3();
@@ -1557,10 +1576,12 @@ function loop(){const raw=clock.getDelta(),dt=Math.min(.1,raw);TT+=dt;
  WIND.upd(dt);AMB.upd(dt);updCam(dt);updBubs();R.render(scene,cam);requestAnimationFrame(loop);}
 // ecrã inicial: Paris ao fundo, a rodar devagar
 $('goB').disabled=true;
-loadAll(f=>{$('loadI').style.width=Math.round(f*100)+'%';$('loadS').textContent='A carregar as pessoas e os lugares em 3D… '+Math.round(f*100)+'%';}).then(()=>{
+$('start').style.display='none';$('intro').style.display='flex';$('inSkip').style.display='none';$('inLoad').style.display='block';
+loadAll(f=>{const p=Math.round(f*100)+'%';$('loadI').style.width=p;$('inLB').style.width=p;$('loadS').textContent='A carregar as pessoas e os lugares em 3D… '+p;}).then(()=>{
  $('loadI').style.width='100%';$('loadS').textContent='Pronto. Escolhe a tua figura e começa a viagem.';$('goB').disabled=false;$('introB').disabled=false;
- build('paris');$('hud').style.display='none';$('help').style.display='none';$('acts').style.display='none';$('pad').style.display='none';C.g.dist=C.dist=11;C.g.pol=C.pol=1.36;C.min=1.6;
-}).catch(e=>{console.error(e);$('loadS').textContent='Não foi possível carregar os modelos 3D: '+(e&&e.message||e);});
+ // prepara os três lugares por trás da cortina e começa a apresentação
+ $('inLT').textContent='A preparar Paris, Nova Iorque e Genebra…';setTimeout(()=>{for(const id of ['ny','gen','paris'])introScene(id);playIntro(startBg);},60);
+}).catch(e=>{console.error(e);$('loadS').textContent='Não foi possível carregar os modelos 3D: '+(e&&e.message||e);$('intro').style.display='none';$('start').style.display='flex';});
 const idle=()=>{if($('start').style.display==='flex'){C.g.az+=.0016;}requestAnimationFrame(idle);};idle();
 if(st.stamps.length||st.got.length){$('goB').textContent='Continuar a viagem';}
 window.__T={R,BASE,statueOf,cam,st,enter,openMap,openSrc,fimTest:()=>{st.stamps=['paris','ny','gen'];fim();},get PLAYER(){return PLAYER;},C,PAGES,openArt,closeArt,talkTo,PEOPLE,quiz,fim,BUILT,get CUR(){return CUR;},next};
