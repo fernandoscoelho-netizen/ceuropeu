@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-29T11:20:44+00:00",
+  "gerado": "2026-11-29T12:25:16+00:00",
   "pastas": [
     {
       "pasta": "Clube_Europeu_UE",
@@ -377,12 +377,12 @@
         {
           "nome": "guia-viagem-da-declaracao.pdf",
           "caminho": "Viagem_da_Declaracao/guia-viagem-da-declaracao.pdf",
-          "tamanho": 1382554
+          "tamanho": 1384059
         },
         {
           "nome": "index.html",
           "caminho": "Viagem_da_Declaracao/index.html",
-          "tamanho": 192740
+          "tamanho": 198206
         },
         {
           "nome": "three.min.js",
