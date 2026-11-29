@@ -248,7 +248,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
 </div></div>
 <div id="folPrintArea"><img id="folImg" alt="Folha da turma"></div>
 <div id="fade"></div>
-<script src="three.min.js?v=8fa3c248"></script><script src="lib/GLTFLoader.js?v=8fa3c248"></script><script src="lib/SkeletonUtils.js?v=8fa3c248"></script><script src="lib/Sky.js?v=8fa3c248"></script><script src="lib/retarget.js?v=8fa3c248"></script>
+<script src="three.min.js?v=f47a4103"></script><script src="lib/GLTFLoader.js?v=f47a4103"></script><script src="lib/SkeletonUtils.js?v=f47a4103"></script><script src="lib/Sky.js?v=f47a4103"></script><script src="lib/retarget.js?v=f47a4103"></script>
 <script>
 {
 'use strict';
@@ -585,7 +585,7 @@ function statueOf(key,mat,sc,i){const B=BASE[key];const root=THREE.SkeletonUtils
  const mx=new THREE.AnimationMixer(root);mx.clipAction(B.clips.idle).play();mx.update(.3+i*.41);return root;}
 // carregamento dos modelos, animações, texturas e iluminação
 const HT0={w:1.67,m:1.76,r:1.78,b:1.65};
-const MODELS={w:'m/l_s_avaturn.json?v=8fa3c248',m:'m/l_s_avatarsdk.json?v=8fa3c248',r:'m/s_readyplayer.me.json?v=8fa3c248',b:'m/s_brunette.json?v=8fa3c248',x:'m/x_anim.json?v=8fa3c248'};
+const MODELS={w:'m/l_s_avaturn.json?v=f47a4103',m:'m/l_s_avatarsdk.json?v=f47a4103',r:'m/s_readyplayer.me.json?v=f47a4103',b:'m/s_brunette.json?v=f47a4103',x:'m/x_anim.json?v=f47a4103'};
 function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
  const keys=Object.keys(files);const fr={};const pr=()=>{let s=0;for(const k of keys)s+=fr[k]||0;onProg&&onProg(s/keys.length);};
  return Promise.all(keys.map(k=>new Promise((res,rej)=>L.load(files[k],g=>{fr[k]=1;pr();res([k,g]);},e=>{if(e.total)fr[k]=e.loaded/e.total*.95;pr();},rej)))).then(list=>{
@@ -595,10 +595,10 @@ function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
    const hb=new THREE.Box3().setFromObject(g.scene);const HT=HT0;BASE[k]={scene:g.scene,scale:HT[k]/Math.max(1,hb.max.y-hb.min.y),clips:{idle:retargetWorld(src,xc.idle,null,tmp,null),walk:retargetWorld(src,xc.walk,null,tmp,null),run:retargetWorld(src,xc.run,null,tmp,null)}};}
  });}
 const TX={};
-function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=8fa3c248',wood:'t/hardwood2_diffuse.jpg?v=8fa3c248',woodB:'t/hardwood2_bump.jpg?v=8fa3c248',woodR:'t/hardwood2_roughness.jpg?v=8fa3c248'};
+function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=f47a4103',wood:'t/hardwood2_diffuse.jpg?v=f47a4103',woodB:'t/hardwood2_bump.jpg?v=f47a4103',woodR:'t/hardwood2_roughness.jpg?v=f47a4103'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();if(k==='wood')t.encoding=THREE.sRGBEncoding;TX[k]=t;res();},undefined,()=>{TX[k]=new THREE.Texture();res();}))));}
 const HDR={};
-function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=8fa3c248',sunrise:'t/spruit_sunrise_1k.hdr?v=8fa3c248'};
+function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=f47a4103',sunrise:'t/spruit_sunrise_1k.hdr?v=f47a4103'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{HDR[k]=pmrem.fromEquirectangular(t).texture;t.dispose();res();},undefined,()=>res()))));}
 function loadAll(onProg){let a=0,b=0;const pr=()=>onProg&&onProg(a*.9+b*.1);
  return Promise.all([loadPeople(f=>{a=f;pr();}),loadTex().then(()=>{b=1;pr();})]);}
@@ -1505,20 +1505,15 @@ $('spinB').onclick=()=>{C.spin=.7;C.spinLeft=TAU;};
 $('goB').onclick=()=>{st.nome=($('nome').value||'').trim().slice(0,18)||'Viajante';save();ac();$('start').style.display='none';if(PLAYER){/* reconstrói o avatar */PLAYER.g.parent&&PLAYER.g.parent.remove(PLAYER.g);PEOPLE.splice(PEOPLE.indexOf(PLAYER),1);PLAYER=null;}CS=null;CUR=null; openMap();};
 $('introB').onclick=()=>{$('start').style.display='none';playIntro(startBg);};
 
-/* ---- introdução animada (cerca de 14 s): o que foi a Declaração e o que vais fazer ---- */
+/* ---- introdução animada (cerca de 60 s): o que foi a Declaração e o que vais fazer ---- */
 const INTRO=[
- {pl:'paris',k:'Paris · 1948',h:'Depois da guerra, uma promessa',p:'Três anos depois do fim da Segunda Guerra Mundial, os países das Nações Unidas quiseram escrever, para todo o mundo, os direitos que ninguém pode tirar a uma pessoa.',cam:[[-420,230,-1500],[0,140,-600],[-160,120,-820],[0,70,-300]]},
- {pl:'paris',k:'Palais de Chaillot · 10 de dezembro de 1948',h:'Nasce a Declaração Universal dos Direitos Humanos',p:'A Assembleia Geral aprova-a com 48 votos a favor, nenhum contra e 8 abstenções. Por isso, 10 de dezembro é o Dia dos Direitos Humanos.',cam:[[0,60,-330],[0,6,-20],[0,26,-150],[0,3,-12]]},
- {pl:'paris',k:'O documento',h:'30 artigos para todas as pessoas',p:'Começa assim: «Todos os seres humanos nascem livres e iguais em dignidade e em direitos.»',img:1,cam:[[30,12,30],[0,3,-30],[-20,9,10],[0,4,-40]]},
- {pl:'paris',k:'Quem a preparou',h:'Pessoas de vários continentes',p:'Eleanor Roosevelt presidiu à Comissão dos Direitos Humanos. René Cassin, P. C. Chang, Charles Malik e Hansa Mehta estão entre quem a preparou. Vais encontrá-los na esplanada.',cam:[[6,2.4,-8],[-4,1.6,-31],[-6,2.2,-14],[6,1.6,-27]]},
- {pl:'ny',k:'Nova Iorque · hoje',h:'Os Arquivos das Nações Unidas',p:'Aqui guarda-se a memória da Declaração, como o rascunho escrito à mão por René Cassin, inscrito em 2025 no registo Memória do Mundo da UNESCO.',cam:[[8.5,2.8,7],[-4,1.4,-3],[6,2.2,5.5],[-1,1.1,-1.5]]},
- {pl:'ny',k:'Nova Iorque',h:'O documento mais traduzido do mundo',p:'A Declaração pode ler-se em mais de 500 línguas e dialetos. Da janela vê-se a cidade onde fica a sede da ONU.',cam:[[-6,1.9,4],[1,1.2,-12],[-2,1.8,-3],[3,-2,-22]]},
- {pl:'gen',k:'Genebra · hoje',h:'O Palácio das Nações',p:'Nesta sala reúne-se o Conselho dos Direitos Humanos, criado em 2006, para acompanhar como os direitos são respeitados em todo o mundo.',cam:[[0,4.5,12.5],[0,3,-14],[-6,3.2,9],[0,2.5,-10]]},
- {pl:'gen',k:'Genebra',h:'A cúpula de Miquel Barceló',p:'Inaugurada em 2008, tem milhares de estalactites coloridas: muitas formas e cores numa só sala, como os povos do mundo.',cam:[[0,2,8],[0,6,-6],[0,1.8,4],[0,10,-2]]},
- {pl:'paris',k:'A tua missão',h:'Encontra as 30 folhas dos artigos',p:'Há 10 folhas em cada lugar. Toca no chão ou usa as setas para andar: as folhas brilham à tua espera.',cam:[[0,14,42],[0,2,-10],[10,3.6,15],[0,1.5,-20]]},
- {pl:'paris',k:'Como jogar',h:'Fala com as pessoas',p:'Quem tem um balão por cima tem algo para te contar: toca nessa pessoa ou aproxima-te e usa o botão «Falar com…».',bub:1,cam:[[7,2.3,6],[-2,1.6,-14],[3,1.9,-4],[-6,1.4,-22]]},
- {pl:'paris',k:'O passaporte',h:'Ganha os três carimbos',p:'Junta as 10 folhas de um lugar, fala com todas as pessoas e depois responde ao desafio do guia para ganhar o carimbo. No fim, a tua turma pode escrever a sua própria resolução.',cam:[[0,3,24],[0,60,-600],[0,4,8],[0,90,-600]]}];
-INTRO.forEach(S=>{const w=(S.h+' '+S.p).split(/\s+/).length;S.d=Math.min(6.4,Math.max(4.6,1.6+w*.14));});
+ {pl:'paris',k:'Paris · 10 de dezembro de 1948',h:'Depois da guerra, uma promessa',p:'Três anos depois da Segunda Guerra Mundial, a Assembleia Geral das Nações Unidas aprovou, no Palais de Chaillot, a Declaração Universal dos Direitos Humanos.',cam:[[-420,230,-1500],[0,140,-600],[0,40,-260],[0,6,-20]]},
+ {pl:'paris',k:'O documento',h:'30 artigos para todas as pessoas',p:'Começa assim: «Todos os seres humanos nascem livres e iguais em dignidade e em direitos.» Eleanor Roosevelt, René Cassin e Hansa Mehta estão entre quem a preparou.',img:1,cam:[[30,12,30],[0,3,-30],[-20,9,10],[0,4,-40]]},
+ {pl:'ny',k:'Nova Iorque · hoje',h:'Os Arquivos das Nações Unidas',p:'Aqui guarda-se a memória da Declaração, como o rascunho escrito à mão por René Cassin. Hoje pode ler-se em mais de 500 línguas.',cam:[[8.5,2.8,7],[-4,1.4,-3],[4,2,4],[-1,1.1,-1.5]]},
+ {pl:'gen',k:'Genebra · hoje',h:'A Sala dos Direitos Humanos',p:'Aqui reúne-se o Conselho dos Direitos Humanos, debaixo da cúpula colorida de Miquel Barceló.',cam:[[0,4.5,12.5],[0,3,-14],[0,1.8,4],[0,10,-2]]},
+ {pl:'paris',k:'A tua missão',h:'Encontra as folhas e fala com as pessoas',p:'Há 10 folhas de artigos em cada lugar. Quem tem um balão por cima tem algo para te contar.',bub:1,cam:[[0,14,42],[0,2,-10],[7,2.3,6],[-2,1.6,-14]]},
+ {pl:'paris',k:'O passaporte',h:'Ganha os três carimbos',p:'Com as folhas e as conversas, responde ao desafio do guia de cada lugar. No fim, a tua turma escreve a sua própria resolução.',cam:[[0,3,24],[0,60,-600],[0,4,8],[0,90,-600]]}];
+INTRO.forEach(S=>{const w=(S.h+' '+S.p).split(/\s+/).length;S.d=Math.min(12,Math.max(8,2+w*.27));});
 function docCanvas(){return canv(360,470,(g,w,h)=>{const S='Georgia, serif';g.fillStyle='#fbfaf6';g.fillRect(0,0,w,h);
  g.fillStyle='#111';g.fillRect(18,18,70,70);g.fillStyle='#fff';g.textAlign='center';g.font='bold 26px '+S;g.fillText('10',53,52);g.font='bold 10px '+S;g.fillText('XII · 1948',53,72);
  g.fillStyle='#111';g.textAlign='left';g.font='bold 12px '+S;g.fillText('A DECLARAÇÃO UNIVERSAL',98,38);g.font='bold 9px '+S;g.fillText('DOS',98,80);g.font='bold 30px '+S;g.fillText('Direitos Humanos',118,84,w-136);g.fillRect(18,98,w-36,2);
@@ -1580,7 +1575,11 @@ $('start').style.display='none';$('intro').style.display='flex';$('inSkip').styl
 loadAll(f=>{const p=Math.round(f*100)+'%';$('loadI').style.width=p;$('inLB').style.width=p;$('loadS').textContent='A carregar as pessoas e os lugares em 3D… '+p;}).then(()=>{
  $('loadI').style.width='100%';$('loadS').textContent='Pronto. Escolhe a tua figura e começa a viagem.';$('goB').disabled=false;$('introB').disabled=false;
  // prepara os três lugares por trás da cortina e começa a apresentação
- $('inLT').textContent='A preparar Paris, Nova Iorque e Genebra…';setTimeout(()=>{for(const id of ['ny','gen','paris'])introScene(id);playIntro(startBg);},60);
+ $('inLT').textContent='A preparar Paris, Nova Iorque e Genebra…';const ids=['paris','ny','gen','paris','ny','gen','paris'];let wi=0;const warm=()=>{if(wi>=ids.length){playIntro(startBg);return;}const id=ids[wi++];introScene(id);
+  // pré-aquecer: compilar os shaders e enviar as texturas de cada lugar para a placa gráfica antes da introdução, para não haver pausas ao mudar de lugar
+  const S=INTRO.find(x=>x.pl===id);if(S){cam.position.set(...S.cam[0]);cam.lookAt(...S.cam[1]);}cam.updateMatrixWorld();
+  try{R.compile(scene,cam);R.render(scene,cam);if(S){cam.position.set(...S.cam[2]);cam.lookAt(...S.cam[3]);R.render(scene,cam);}}catch(e){}
+  setTimeout(warm,30);};setTimeout(warm,60);
 }).catch(e=>{console.error(e);$('loadS').textContent='Não foi possível carregar os modelos 3D: '+(e&&e.message||e);$('intro').style.display='none';$('start').style.display='flex';});
 const idle=()=>{if($('start').style.display==='flex'){C.g.az+=.0016;}requestAnimationFrame(idle);};idle();
 if(st.stamps.length||st.got.length){$('goB').textContent='Continuar a viagem';}
