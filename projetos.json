@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-11-29T18:57:12+00:00",
+  "gerado": "2026-11-29T19:26:00+00:00",
   "pastas": [
     {
       "pasta": "Clube_Europeu_UE",
@@ -82,6 +82,20 @@
       "principal": "Conhecer_a_UE/index.html",
       "paginas": [
         "Conhecer_a_UE/index.html"
+      ]
+    },
+    {
+      "pasta": "Corrida_dos_Direitos",
+      "ficheiros": [
+        {
+          "nome": "index.html",
+          "caminho": "Corrida_dos_Direitos/index.html",
+          "tamanho": 1082442
+        }
+      ],
+      "principal": "Corrida_dos_Direitos/index.html",
+      "paginas": [
+        "Corrida_dos_Direitos/index.html"
       ]
     },
     {
