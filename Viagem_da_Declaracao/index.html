@@ -207,7 +207,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
  <div id="fimC"></div>
 </div></div>
 <div id="fade"></div>
-<script src="three.min.js?v=9d168b86"></script><script src="lib/GLTFLoader.js?v=9d168b86"></script><script src="lib/SkeletonUtils.js?v=9d168b86"></script><script src="lib/Sky.js?v=9d168b86"></script><script src="lib/retarget.js?v=9d168b86"></script>
+<script src="three.min.js?v=f4f5a4ec"></script><script src="lib/GLTFLoader.js?v=f4f5a4ec"></script><script src="lib/SkeletonUtils.js?v=f4f5a4ec"></script><script src="lib/Sky.js?v=f4f5a4ec"></script><script src="lib/retarget.js?v=f4f5a4ec"></script>
 <script>
 {
 'use strict';
@@ -519,7 +519,7 @@ function statueOf(key,mat,sc,i){const B=BASE[key];const root=THREE.SkeletonUtils
  root.traverse(m=>{if(!m.isMesh)return;const mats=Array.isArray(m.material)?m.material:[m.material];if(mats.some(mt=>/headwear|glasses/i.test(mt.name||'')))m.visible=false;m.material=mat;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;});
  const mx=new THREE.AnimationMixer(root);mx.clipAction(B.clips.idle).play();mx.update(.3+i*.41);return root;}
 // carregamento dos modelos, animações, texturas e iluminação
-const MODELS={w:'m/l_s_avaturn.json?v=9d168b86',m:'m/l_s_avatarsdk.json?v=9d168b86',r:'m/s_readyplayer.me.json?v=9d168b86',b:'m/s_brunette.json?v=9d168b86',x:'m/x_anim.json?v=9d168b86'};
+const MODELS={w:'m/l_s_avaturn.json?v=f4f5a4ec',m:'m/l_s_avatarsdk.json?v=f4f5a4ec',r:'m/s_readyplayer.me.json?v=f4f5a4ec',b:'m/s_brunette.json?v=f4f5a4ec',x:'m/x_anim.json?v=f4f5a4ec'};
 function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
  const keys=Object.keys(files);const fr={};const pr=()=>{let s=0;for(const k of keys)s+=fr[k]||0;onProg&&onProg(s/keys.length);};
  return Promise.all(keys.map(k=>new Promise((res,rej)=>L.load(files[k],g=>{fr[k]=1;pr();res([k,g]);},e=>{if(e.total)fr[k]=e.loaded/e.total*.95;pr();},rej)))).then(list=>{
@@ -529,10 +529,10 @@ function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
    const hb=new THREE.Box3().setFromObject(g.scene);const HT={w:1.67,m:1.76,r:1.78,b:1.65};BASE[k]={scene:g.scene,scale:HT[k]/Math.max(1,hb.max.y-hb.min.y),clips:{idle:retargetWorld(src,xc.idle,null,tmp,null),walk:retargetWorld(src,xc.walk,null,tmp,null),run:retargetWorld(src,xc.run,null,tmp,null)}};}
  });}
 const TX={};
-function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=9d168b86',wood:'t/hardwood2_diffuse.jpg?v=9d168b86',woodB:'t/hardwood2_bump.jpg?v=9d168b86',woodR:'t/hardwood2_roughness.jpg?v=9d168b86'};
+function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=f4f5a4ec',wood:'t/hardwood2_diffuse.jpg?v=f4f5a4ec',woodB:'t/hardwood2_bump.jpg?v=f4f5a4ec',woodR:'t/hardwood2_roughness.jpg?v=f4f5a4ec'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();if(k==='wood')t.encoding=THREE.sRGBEncoding;TX[k]=t;res();},undefined,()=>{TX[k]=new THREE.Texture();res();}))));}
 const HDR={};
-function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=9d168b86',sunrise:'t/spruit_sunrise_1k.hdr?v=9d168b86'};
+function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=f4f5a4ec',sunrise:'t/spruit_sunrise_1k.hdr?v=f4f5a4ec'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{HDR[k]=pmrem.fromEquirectangular(t).texture;t.dispose();res();},undefined,()=>res()))));}
 function loadAll(onProg){let a=0,b=0;const pr=()=>onProg&&onProg(a*.9+b*.1);
  return Promise.all([loadPeople(f=>{a=f;pr();}),loadTex().then(()=>{b=1;pr();})]);}
@@ -847,10 +847,28 @@ function street(list,x0,z0,x1,z1,ox,oz,hf,opt={}){// enche uma rua de prédios; 
  const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L;let s=0;const d=opt.d||18;const ry=Math.atan2(dx,dz)-Math.PI/2;
  while(s<L){const w=opt.wmin?opt.wmin+rnd()*(opt.wmax-opt.wmin):16+rnd()*22;if(s+w>L)break;const c=s+w/2;const px=x0+dx*c+ox*d/2,pz=z0+dz*c+oz*d/2;
   list.push([px,hf(px,pz),pz,ry,w,d,(opt.h||19)+rnd()*4]);s+=w+(rnd()<.15?7:.3);}}
-function car(par,col){const g=new THREE.Group();par.add(g);const pm=new THREE.MeshStandardMaterial({color:col,roughness:.25,metalness:.6,envMapIntensity:1.1});
- box(g,1.7,.55,4.4,pm,0,.6,0);const cab=mesh(g,bx(1.5,.55,2.2),pm,0,1.12,-.3);mesh(g,bx(1.52,.4,1.9),GLASS,0,1.12,-.3,{cast:false});
- for(const sx of[-1,1])for(const sz of[-1.35,1.35]){mesh(g,cy(.36,.36,.24,16),BLACK,sx*.82,.36,sz,{r:[0,0,Math.PI/2]});mesh(g,bx(.3,.36,1.1),pm,sx*.78,.62,sz,{s:[1,1,1]});}
- box(g,1.2,.18,.06,M('#c9c4bc',.3,.9),0,.55,2.2);return g;}
+// carro com carroçaria arredondada: perfil lateral extrudido com chanfro, vidros, rodas com jante e faróis
+const CARP={m:[[2.3,.38],[2.32,.62],[2.2,.78],[1.25,.9],[1.1,.93],[.35,1.38],[-1.0,1.43],[-1.75,1.06],[-2.2,.98],[-2.32,.8],[-2.3,.38]],
+ o:[[2.25,.42],[2.3,.7],[2.1,.92],[1.0,1.02],[.55,1.08],[.2,1.5],[-1.05,1.55],[-1.5,1.32],[-2.05,1.0],[-2.32,.75],[-2.3,.42]]};
+const CARG={};
+function carGeo(kind){if(CARG[kind])return CARG[kind];const P=CARP[kind];const sh=new THREE.Shape();sh.moveTo(P[0][0],P[0][1]);for(const p of P.slice(1))sh.lineTo(p[0],p[1]);
+ const body=new THREE.ExtrudeGeometry(sh,{depth:1.6,bevelEnabled:true,bevelSize:.09,bevelThickness:.09,bevelSegments:3,curveSegments:8});body.translate(0,0,-.8);body.rotateY(-Math.PI/2);
+ // estufa de vidro: um pouco mais estreita no tejadilho, saliente nos lados
+ const gi=kind==='m'?[[1.08,.95],[.38,1.34],[-.98,1.39],[-1.68,1.06]]:[[.95,1.05],[.52,1.1],[.22,1.46],[-1.0,1.5],[-1.42,1.3]];
+ const gs=new THREE.Shape();gs.moveTo(gi[0][0],gi[0][1]-.02);for(const p of gi)gs.lineTo(p[0],p[1]);gs.lineTo(gi[gi.length-1][0],gi[0][1]-.02);
+ const glass=new THREE.ExtrudeGeometry(gs,{depth:1.74,bevelEnabled:false});glass.translate(0,0,-.87);glass.rotateY(-Math.PI/2);
+ return CARG[kind]={body,glass};}
+function car(par,col,o={}){const kind=o.kind||'o';const g=new THREE.Group();par.add(g);const pm=new THREE.MeshStandardMaterial({color:col,roughness:.22,metalness:.55,envMapIntensity:1.2});
+ const G2=carGeo(kind);mesh(g,G2.body,pm,0,0,0);mesh(g,G2.glass,new THREE.MeshStandardMaterial({color:'#141a22',roughness:.05,metalness:.6,envMapIntensity:1.4}),0,0,0,{cast:false});
+ const tyre=M('#151515',.9,0),rim=M('#b9bcc0',.3,.9);
+ for(const sx of[-1,1])for(const sz of[-1.42,1.42]){mesh(g,cy(.34,.34,.24,20),tyre,sx*.8,.34,sz,{r:[0,0,Math.PI/2],cast:false});mesh(g,cy(.2,.2,.02,16),rim,sx*.925,.34,sz,{r:[0,0,Math.PI/2],cast:false});}
+ const hl=new THREE.MeshStandardMaterial({color:'#fff',emissive:'#fff6dc',emissiveIntensity:.8}),tl=new THREE.MeshStandardMaterial({color:'#8a0d0d',emissive:'#ff2a1a',emissiveIntensity:.6});
+ if(kind==='m'){for(const sx of[-1,1]){box(g,.42,.12,.06,hl,sx*.62,.7,2.36,{cast:false});box(g,.38,.12,.06,tl,sx*.66,.86,-2.36,{cast:false});}box(g,1.0,.16,.05,M('#1a1a1a',.5,.3),0,.52,2.37,{cast:false});}
+ else{for(const sx of[-1,1]){mesh(g,sp(.13,12,8),hl,sx*.6,.82,2.28,{cast:false});mesh(g,sp(.07,10,6),tl,sx*.65,.8,-2.36,{cast:false});}box(g,.7,.3,.05,M('#c9c4bc',.3,.9),0,.6,2.36,{cast:false});}
+ box(g,1.84,.1,.12,M('#c9c4bc',.3,.9),0,.42,2.38,{cast:false});box(g,1.84,.1,.12,M('#c9c4bc',.3,.9),0,.42,-2.38,{cast:false});
+ if(o.taxi){box(g,.62,.22,.26,new THREE.MeshStandardMaterial({color:'#fff6c8',emissive:'#fff1b0',emissiveIntensity:.5}),0,1.62,-.35,{cast:false});
+  const ck=M('#151515',.6,0);for(const sx of[-1,1])box(g,.02,.08,2.6,ck,sx*.9,.82,0,{cast:false});}
+ return g;}
 function barge(par){const g=new THREE.Group();par.add(g);const hm=M('#2b2f33',.6,.3);box(g,7,2.2,38,hm,0,0,0);box(g,6,.6,30,M('#5a4a3a',.8,0),0,1.3,-2);box(g,5,2.4,4,M('#e8e2d4',.7,0),0,2.3,15);box(g,5.2,.3,4.2,M('#7a2f2a',.7,0),0,3.6,15);mesh(g,cy(.25,.3,2,8),BLACK,0,4.6,14);return g;}
 SC.paris=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
  // céu físico com sol baixo de dezembro a sudoeste (à direita de quem olha para a Torre)
@@ -1067,8 +1085,8 @@ SC.ny=()=>{const G=new THREE.Group();WORLD=G;scene.add(G);
   beams(G,near,M('#3b322a',.95,0),4);
   for(let x=-80;x<=80;x+=16)for(const z of[-13.8,-34.2]){mesh(G,cy(.07,.1,6,8),M('#2b2e33',.5,.6),x,-5,z,{cast:false});box(G,.9,.15,.3,M('#2b2e33',.5,.6),x,-2,z+(z<-20?.4:-.4),{cast:false});}
   const CCn=['#f2c21b','#f2c21b','#1d1f22','#d8d8d8','#2a3a52','#7a1f1f','#f2c21b','#5a5d62'];const NYc=[];
-  for(let i=0;i<16;i++){const c=car(G,CCn[i%CCn.length]);const lane=i%4;const z=[-19.2,-22.6,-25.4,-28.8][lane];const dir=lane<2?1:-1;c.rotation.y=dir>0?Math.PI/2:-Math.PI/2;
-   if(CCn[i%CCn.length]==='#f2c21b')box(c,.6,.22,.25,M('#fff6c8',.5,0,{emissive:'#fff1b0',emissiveIntensity:.5}),0,1.5,-.3,{cast:false});NYc.push({g:c,z,dir,u:rnd()*300-150,v:8+rnd()*5});}
+  for(let i=0;i<16;i++){const cc=CCn[i%CCn.length];const c=car(G,cc,{kind:'m',taxi:cc==='#f2c21b'});const lane=i%4;const z=[-19.2,-22.6,-25.4,-28.8][lane];const dir=lane<2?1:-1;c.rotation.y=dir>0?Math.PI/2:-Math.PI/2;
+   NYc.push({g:c,z,dir,u:rnd()*300-150,v:8+rnd()*5});}
   NYcars=NYc;}
  // estantes com caixas de arquivo
  const shelf=M('#b88a56',.5,0),boxM=new THREE.MeshStandardMaterial({color:'#fff',roughness:.8});const BK=['#5a2a22','#2c3346','#6b4a2a','#e3d7bd','#7a6a4a','#30402f','#8a3a2a','#1f1f24'];
