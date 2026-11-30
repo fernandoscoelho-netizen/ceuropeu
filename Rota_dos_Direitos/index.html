@@ -339,8 +339,8 @@ let RACE=null,BLOCKS=[],CONES=[],TRAFFIC=[],KARTS=[],ARTS=[];
 let zoom=3,overview=false,gps=true,autoGas=false,camX=0,camY=0,camR=0,curZ=3;
 const INPUT={gas:false,brake:false};
 // níveis: Normal e Difícil (no Difícil todos os karts andam mais depressa, os adversários erram menos e há mais cortes e trânsito)
-const NIVEIS={n:{nome:'Normal',pl:21,acc:10,ai:[18.6,20.6],aiK0:0.9,aiKs:0.0125,mis:0.12,blk:[9,15],maxB:2,traffic:34,pass:1.3,stun:1.3},
-              d:{nome:'Difícil',pl:28,acc:14,ai:[25.6,28],aiK0:0.97,aiKs:0.004,mis:0.05,blk:[7,11],maxB:2,traffic:40,pass:1.4,stun:1.5}};
+const NIVEIS={n:{nome:'Normal',pl:27.8,acc:13,ai:[24.6,27.2],aiK0:0.9,aiKs:0.0125,mis:0.12,blk:[9,15],maxB:2,traffic:34,pass:1.3,stun:1.3,all:false,move:false,tmax:0},
+              d:{nome:'Difícil',pl:36.1,acc:17,ai:[28,31.5],aiK0:0.95,aiKs:0.004,mis:0.05,blk:[7,11],maxB:2,traffic:40,pass:1.4,stun:1.5,all:true,move:true,tmax:300}};
 let DIFF=NIVEIS.n;
 
 function makeKart(name,color,isPlayer,lane){return {name,color,isPlayer,lane,e:null,dir:1,s:0,v:0,vmax:isPlayer?DIFF.pl:R(DIFF.ai[0],DIFF.ai[1]),stunT:0,waitT:0,finished:false,time:0,steer:'S',choiceEdge:null,behindT:0,ignoreCar:null,blockedBy:null,mistake:isPlayer?0:DIFF.mis,uT:0,x:0,y:0,h:0};}
@@ -392,22 +392,41 @@ function spawnCar(te){
 }
 
 // ---------- bloqueios ----------
-// o GPS do jogador passa pelo próximo artigo que fique perto do caminho e depois segue para a meta
-let GT={key:'',node:-1};
-function gpsTarget(){
-  const pl=KARTS[0];if(!pl||!pl.e)return RACE.to.node;
-  const here=endNode(pl.e,pl.dir);const key=blockVer+':'+here+':'+ARTS.filter(a=>a.got).length;
-  if(GT.key===key)return GT.node;
-  const DF=distTo(RACE.to.node);const direct=DF[here];let best=RACE.to.node,bx=Infinity;
-  for(const a of ARTS){if(a.got)continue;const DA=distTo(a.node);const extra=DA[here]+DF[a.node]-direct;if(extra<Math.max(160,direct*0.3)&&extra<bx){bx=extra;best=a.node;}}
-  GT={key,node:best};return best;
+// GPS do jogador: no Normal passa pelo artigo que fique perto do caminho; no Difícil passa por todos os que faltam (o mais perto primeiro) e só depois vai à meta
+let GT={key:'',plan:[]};
+function gpsPlan(){
+  const pl=KARTS[0];if(!pl||!pl.e)return [RACE.to.node];
+  const here=endNode(pl.e,pl.dir);const left=ARTS.filter(a=>!a.got);
+  const key=blockVer+':'+here+':'+left.map(a=>a.node).join(',');
+  if(GT.key===key)return GT.plan;
+  let plan;
+  if(DIFF.all){plan=[];let cur=here;const rest=left.slice();
+    while(rest.length){let bi=0,bd=Infinity;rest.forEach((a,i)=>{const d=distTo(a.node)[cur];if(d<bd){bd=d;bi=i;}});plan.push(rest[bi].node);cur=rest[bi].node;rest.splice(bi,1);}
+    plan.push(RACE.to.node);}
+  else{const DF=distTo(RACE.to.node);const direct=DF[here];let best=RACE.to.node,bx=Infinity;
+    for(const a of left){const DA=distTo(a.node);const extra=DA[here]+DF[a.node]-direct;if(extra<Math.max(160,direct*0.3)&&extra<bx){bx=extra;best=a.node;}}
+    plan=best===RACE.to.node?[best]:[best,RACE.to.node];}
+  GT={key,plan};return plan;
 }
+const canFinish=k=>!(k.isPlayer&&DIFF.all&&ARTS.some(a=>!a.got));
 function routeAhead(k,maxD){
-  const out=[];let node=endNode(k.e,k.dir),prev=k.e,d=k.e.len-k.s,guard=0;let tg=k.isPlayer?gpsTarget():RACE.to.node;
-  while(d<maxD&&guard++<120){
-    if(node===tg){if(tg===RACE.to.node)break;tg=RACE.to.node;continue;}
+  const out=[];let node=endNode(k.e,k.dir),prev=k.e,d=k.e.len-k.s,guard=0;const plan=k.isPlayer?gpsPlan():[RACE.to.node];let pi=0,tg=plan[0];
+  while(d<maxD&&guard++<160){
+    if(node===tg){pi++;if(pi>=plan.length)break;tg=plan[pi];continue;}
     const o=bestOut(node,tg,prev);out.push({e:o.e,dir:o.dir,d});d+=o.e.len;prev=o.e;node=endNode(o.e,o.dir);}
   return out;
+}
+// Difícil: quando um adversário passa primeiro por um artigo, a folha voa para outra rua (uma vez por artigo)
+function relocateArt(a,k){
+  const DS=distTo(RACE.from.node),DT=distTo(RACE.to.node),Dtot=DS[RACE.to.node],DA=distTo(a.node),pl=KARTS[0];
+  const oldN=new Set(NODES[a.node].adj.map(o=>o.e.name).filter(Boolean));
+  const pick=(lo,hi,strict)=>{const c=[];for(let i=0;i<NODES.length;i++){if(i===RACE.to.node||i===RACE.from.node)continue;if(DS[i]+DT[i]>Dtot*1.45)continue;const d=DA[i];if(d<lo||d>hi||DT[i]<60)continue;const n=NODES[i];
+    if(Math.hypot(n.x-pl.x,n.y-pl.y)<60)continue;if(ARTS.some(o=>o!==a&&!o.got&&Math.hypot(NODES[o.node].x-n.x,NODES[o.node].y-n.y)<70))continue;
+    if(strict&&n.adj.some(o=>o.e.name&&oldN.has(o.e.name)))continue;c.push(i);}return c;};
+  let c=pick(120,380,true);if(!c.length)c=pick(80,500,false);if(!c.length)return;
+  const ni=c[Math.floor(Math.random()*c.length)];
+  a.fly={x0:a.x,y0:a.y,t:0};a.node=ni;a.x=NODES[ni].x;a.y=NODES[ni].y;a.moved=true;
+  toast('💨 '+k.name+' passou primeiro pelo Artigo '+a.n+': a folha voou para outra rua!','',2.2);beep(520,0.1);setTimeout(()=>beep(390,0.14),120);
 }
 function spawnBlock(){
   if(BLOCKS.length>=DIFF.maxB)return;
@@ -444,7 +463,7 @@ function spawnBlock(){
 // ---------- movimento ----------
 function kartSpeedLimit(k,dt){
   let lim=Infinity,behind=null;
-  for(const c of TRAFFIC){if(c.e!==k.e||c.dir!==k.dir||c===k.ignoreCar)continue;const g=c.s-k.s;if(g>0&&g<9){lim=Math.min(lim,c.v*(g<4?0.3:1));behind=c;}}
+  for(const c of TRAFFIC){if(c.e!==k.e||c.dir!==k.dir||c===k.ignoreCar)continue;const g=c.s-k.s;if(g>0&&g<9+k.v*0.7){lim=Math.min(lim,g<4?c.v*0.3:c.v+Math.max(0,g-8)*1.8);if(g<9)behind=c;}}
   if(behind){k.behindT+=dt;if(k.behindT>DIFF.pass){k.ignoreCar=behind;k.behindT=0;if(k.isPlayer)toast('Ultrapassaste o carro 👍','info',1);} else if(k.isPlayer&&k.behindT<dt*1.5)toast('🚗 Trânsito! Espera um pouco para ultrapassar','info',1.4);}
   else k.behindT=0;
   k.blockedBy=null;
@@ -472,7 +491,7 @@ function pickByChoice(opts,hin,ch){
 }
 // sem escolha do jogador: segue o GPS (se estiver ligado) ou em frente
 function playerPick(k,node,opts,inE,inDir){
-  if(k.steer==='S'&&gps){const tg=gpsTarget();const o=bestOut(node,tg===node?RACE.to.node:tg,inE);if(opts.includes(o))return o;}
+  if(k.steer==='S'&&gps){const plan=gpsPlan();let tg=plan[0];if(tg===node)tg=plan[1]!==undefined?plan[1]:RACE.to.node;const o=bestOut(node,tg,inE);if(opts.includes(o))return o;}
   return pickByChoice(opts,inHeading(inE,inDir),k.steer);
 }
 function nextTurn(k){
@@ -493,7 +512,7 @@ function moveKart(k,dt){
   if(k.stunT>0){k.stunT-=dt;target*=0.3;}if(k.uT>0){k.uT-=dt;target*=0.4;}
   target=Math.min(target,lim);
   if(k.v<target)k.v=Math.min(target,k.v+Math.abs(acc)*dt);
-  else k.v=Math.max(target,k.v-(acc<0?Math.abs(acc):16)*dt);
+  else k.v=Math.max(target,k.v-(acc<0?Math.abs(acc):28)*dt);
   if(lim===0)k.v=0;
   if(!k.isPlayer&&k.blockedBy&&!k.finished){k.waitT+=dt;if(k.waitT>0.8){uTurn(k);k.waitT=0;}}
   else if(!k.isPlayer)k.waitT=0;
@@ -502,12 +521,12 @@ function moveKart(k,dt){
   let guard=0;
   while(k.s>=k.e.len&&guard++<5){
     const node=endNode(k.e,k.dir);const rest=k.s-k.e.len;
-    if(node===RACE.to.node&&!k.finished){finishKart(k);k.s=k.e.len;break;}
+    if(node===RACE.to.node&&!k.finished){if(canFinish(k)){finishKart(k);k.s=k.e.len;break;}else missWarn(k);}
     const o=chooseAt(k,node,k.e,k.dir);k.e=o.e;k.dir=o.dir;k.s=rest;k.ignoreCar=null;
     if(k.isPlayer){k.choiceEdge=null;setSteer('S');}
   }
   const p=posOn(k.e,k.dir,k.s);k.x=p.x;k.y=p.y;k.h=p.h;
-  if(!k.finished&&Math.hypot(k.x-NODES[RACE.to.node].x,k.y-NODES[RACE.to.node].y)<6)finishKart(k);
+  if(!k.finished&&Math.hypot(k.x-NODES[RACE.to.node].x,k.y-NODES[RACE.to.node].y)<6){if(canFinish(k))finishKart(k);else missWarn(k);}
 }
 function moveCar(c,dt){
   let lim=c.vmax;
@@ -524,6 +543,7 @@ function moveCar(c,dt){
   }
   const p=posOn(c.e,c.dir,c.s);c.x=p.x;c.y=p.y;c.h=p.h;
 }
+function missWarn(k){if(RACE.warnT&&RACE.t-RACE.warnT<3)return;RACE.warnT=RACE.t;const n=ARTS.filter(a=>!a.got).length;toast('🏁 Ainda faltam '+n+' artigo'+(n>1?'s':'')+'! No Difícil só cortas a meta com todos','',2.4);beep(220,0.2);}
 function finishKart(k){
   k.finished=true;k.time=RACE.t;RACE.finishOrder.push(k);
   if(k.isPlayer){beep(880,0.2);setTimeout(()=>beep(1175,0.3),180);RACE.state='done';RACE.doneT=0;}
@@ -554,6 +574,9 @@ function step(dt){
   for(const b of BLOCKS)b.life-=dt;
   const before=BLOCKS.length;BLOCKS=BLOCKS.filter(b=>b.life>0);if(BLOCKS.length!==before)blockVer++;
   const pl=KARTS[0];
+  for(const a of ARTS)if(a.fly&&a.fly.t<1.4)a.fly.t+=dt;
+  if(DIFF.move&&RACE.state==='race')for(const a of ARTS){if(a.got||a.moved)continue;for(const k of KARTS){if(k.isPlayer||k.finished)continue;if(Math.hypot(a.x-k.x,a.y-k.y)<14&&Math.hypot(a.x-pl.x,a.y-pl.y)>14){relocateArt(a,k);break;}}}
+  if(DIFF.tmax&&RACE.state==='race'&&!pl.finished&&RACE.t>=DIFF.tmax){RACE.state='done';RACE.timeout=true;RACE.doneT=0;gasUp();brakeUp();beep(200,0.4);toast('⏰ Acabaram os 5 minutos!','',2);}
   for(const a of ARTS){if(!a.got&&Math.hypot(a.x-pl.x,a.y-pl.y)<14){a.got=true;COLLECTED.add(a.n);showArt(a.n);beep(990,0.12);setTimeout(()=>beep(1320,0.15),110);}}
   if(pl.blockedBy&&RACE.state==='race')toast('⛔ Estrada cortada! Dá a volta (⟲) ou espera '+Math.max(1,Math.ceil(pl.blockedBy.life))+' s','',0.3);
   if(RACE.state==='done'){RACE.doneT+=dt;if(RACE.doneT>1.6&&!RACE.shown){RACE.shown=true;FLOW.raceDone();}}
@@ -674,7 +697,7 @@ function draw(dt){
     z=Math.min(W/(bx1-bx0),(H-60)/(by1-by0));tx=(bx0+bx1)/2;ty=(by0+by1)/2;tR=0;
   } else {
     // o mapa roda para que o kart aponte sempre para cima do ecrã
-    z=zoom*(1-0.22*Math.min(1,pl.v/pl.vmax)); // afasta um pouco a câmara quando vais depressa
+    z=zoom*(1-0.3*Math.min(1,pl.v/36)); // afasta um pouco a câmara quando vais depressa
     tR=-Math.PI/2-pl.h;const la=H*0.17/z;tx=pl.x+Math.cos(pl.h)*la;ty=pl.y+Math.sin(pl.h)*la;
   }
   const kf=Math.min(1,dt*(overview?4:5));
@@ -725,7 +748,9 @@ function draw(dt){
   [RACE.from,RACE.to].forEach((s,j)=>{const n=NODES[s.node];const p=toScreen(n.x,n.y);if(!onS(p,80))return;flagS(c,p[0],p[1],j?'#2f8f88':'#555',j?'🏁 Meta: '+s.n:'Partida: '+s.n);});
   for(const o of CONES){const p=toScreen(o.x,o.y);if(onS(p,40)&&z>1.6)labelS(c,p[0],p[1]-16,'Obras','#ff7a1a','#fff',11);}
   for(const b of BLOCKS){const p=toScreen(b.x,b.y);if(onS(p,60))labelS(c,p[0],p[1]-22,'⛔ Cortada · '+Math.ceil(b.life)+' s','#d02828','#fff',12);}
-  for(const a of ARTS){if(a.got)continue;const p=toScreen(a.x,a.y);if(!onS(p,120))continue;const bob=Math.sin(tt*3+a.n)*3;
+  for(const a of ARTS){if(a.got||!a.fly||a.fly.t>=1.2)continue;const f=a.fly.t/1.2,x=a.fly.x0+(a.x-a.fly.x0)*f,y=a.fly.y0+(a.y-a.fly.y0)*f;const p=toScreen(x,y);const lift=Math.sin(f*Math.PI)*40;
+    c.save();c.translate(p[0],p[1]-lift);c.rotate(f*Math.PI*4);c.fillStyle='#fffaf0';c.strokeStyle='#c98a12';c.lineWidth=2;c.fillRect(-9,-12,18,24);c.strokeRect(-9,-12,18,24);c.fillStyle='#c98a12';for(let r=0;r<4;r++)c.fillRect(-6,-7+r*5,12,1.6);c.restore();}
+  for(const a of ARTS){if(a.got||(a.fly&&a.fly.t<1.2))continue;const p=toScreen(a.x,a.y);if(!onS(p,120))continue;const bob=Math.sin(tt*3+a.n)*3;
     c.fillStyle='#f2b544';c.strokeStyle='#8a5a00';c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],11,0,7);c.fill();c.stroke();c.fillStyle='#5a3a00';c.font='800 12px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(a.n,p[0],p[1]+0.5);
     labelS(c,p[0],p[1]-25+bob,'Art. '+a.n+' · '+ART[a.n][0],'#f2b544','#3a2600',12);}
   for(const kk of KARTS){const p=toScreen(kk.x,kk.y);if(!onS(p,20))continue;labelS(c,p[0],p[1]+(kk.isPlayer?26:22),kk.isPlayer?'Tu':kk.name,kk.color,'#fff',kk.isPlayer?13:12);}
@@ -733,6 +758,7 @@ function draw(dt){
   if(!overview){
     // setas na margem do ecrã para os adversários e para a meta quando estão fora de vista
     for(const kk of KARTS){if(kk.isPlayer||kk.finished)continue;const p=toScreen(kk.x,kk.y);if(onS(p,-30))continue;edgeMarker(c,p,kk.color,kk.name[0],Math.round(Math.hypot(kk.x-pl.x,kk.y-pl.y))+' m');}
+    for(const a of ARTS){if(a.got)continue;const p=toScreen(a.x,a.y);if(onS(p,-30))continue;edgeMarker(c,p,'#e0a325',''+a.n,'📜 '+Math.round(Math.hypot(a.x-pl.x,a.y-pl.y))+' m');}
     const tn=NODES[RACE.to.node];const p=toScreen(tn.x,tn.y);if(!onS(p,-30))edgeMarker(c,p,'#2f8f88','🏁',Math.round(Math.hypot(tn.x-pl.x,tn.y-pl.y))+' m');
   }
   if(nt)updStreet(pl,nt);
@@ -755,7 +781,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function updateHud(){
   if(!RACE)return;const st=standings();const pl=KARTS[0];const rp=remaining(pl);
   const got=ARTS.filter(a=>a.got).length;
-  $('#hRace').innerHTML=`${esc(RACE.label)}<small>${esc(RACE.from.n)} → ${esc(RACE.to.n)}</small><div class="t">⏱ ${fmt(RACE.t)} · 📜 ${got}/${ARTS.length} artigos</div>`;
+  $('#hRace').innerHTML=`${esc(RACE.label)}<small>${esc(RACE.from.n)} → ${esc(RACE.to.n)}</small><div class="t">⏱ ${DIFF.tmax?`<b style="color:${DIFF.tmax-RACE.t<60?'#c62f2f':'inherit'}">${fmt(Math.max(0,DIFF.tmax-RACE.t))}</b> restam`:fmt(RACE.t)} · 📜 ${got}/${ARTS.length} artigos${DIFF.all&&got<ARTS.length?' <b>(precisas de todos)</b>':''}</div>`;
   $('#hStats').innerHTML=st.map((k,j)=>{let gap='';if(!k.isPlayer){if(k.finished)gap='🏁';else if(!pl.finished){const d=Math.round(remaining(k)-rp);gap=d<0?(-d)+' m à frente':d+' m atrás';}}
     return `<div class="row ${k.isPlayer?'me':''}"><span>${j+1}.º</span><span class="dot" style="background:${k.color}"></span><span>${k.isPlayer?'Tu':esc(k.name)}</span><span class="gap">${gap}</span></div>`;}).join('');
 }
@@ -1176,7 +1202,7 @@ function drawLandmark(c,k,P,t,sc){
 }
 
 // ---------- fluxo do jogo: menus, mapas, chegada, quiz, viagens e certificado ----------
-const BUILD='71d933f3';
+const BUILD='e433cbe8';
 const MAPS={};const COLLECTED=new Set();
 const LISBOA={id:'pt',n:'Lisboa',pais:'Portugal',flag:'🇵🇹',lat:38.72,lon:-9.14,col:'#1b7f3b'};
 const SAVEKEY='rotaDosDireitos.v1';
@@ -1203,7 +1229,7 @@ const keyOf=()=>G.ci+'-'+G.ri;
 const curC=()=>COUNTRIES[G.ci];
 const curR=()=>curC().races[Math.min(2,G.ri)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const lvlHtml=cur=>`<div class="lvl" role="radiogroup" aria-label="Nível"><button type="button" class="lv ${cur!=='d'?'on':''}" data-lv="n" role="radio"><b>🙂 Normal</b><small>Karts a 76 km/h. Bom para começar.</small></button><button type="button" class="lv ${cur==='d'?'on':''}" data-lv="d" role="radio"><b>🔥 Difícil</b><small>Karts a 100 km/h, adversários mais rápidos, mais cortes e trânsito.</small></button></div>`;
+const lvlHtml=cur=>`<div class="lvl" role="radiogroup" aria-label="Nível"><button type="button" class="lv ${cur!=='d'?'on':''}" data-lv="n" role="radio"><b>🙂 Normal</b><small>Karts a 100 km/h. Os artigos são opcionais. Bom para começar.</small></button><button type="button" class="lv ${cur==='d'?'on':''}" data-lv="d" role="radio"><b>🔥 Difícil</b><small>Karts a 130 km/h. Só cortas a meta com todos os artigos, as folhas fogem dos adversários e tens 5 minutos.</small></button></div>`;
 function bindLvl(onPick){const bs=document.querySelectorAll('#ovBox .lv');bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b);});onPick&&onPick(b.dataset.lv);beep(660,0.04);});}
 const curLvl=()=>{const b=document.querySelector('#ovBox .lv.on');return b?b.dataset.lv:'n';};
 const starStr=(n,m)=>'★'.repeat(n)+'☆'.repeat(Math.max(0,m-n));
@@ -1382,17 +1408,24 @@ const FLOW={};
 FLOW.raceDone=()=>{
   PAUSED=true;engineOff();gasUp();brakeUp();
   const pl=KARTS[0],C=curC(),r=curR(),tp=PLACES[r.to];
+  if(RACE.timeout){const got=ARTS.filter(a=>a.got).length;leaveRace();
+    showOv(`<p class="sub">${C.flag} ${esc(C.n)} · Corrida ${G.ri+1} de 3 · nível ${DIFF.nome}</p><h2>⏰ Acabou o tempo!</h2>
+<p>No nível Difícil tens 5 minutos para apanhar os ${ARTS.length} artigos e cortar a meta. Apanhaste <b>${got} de ${ARTS.length}</b>.</p>
+<p class="sub">Dica: segue a linha azul do GPS e as setas amarelas na margem do ecrã, que mostram onde estão as folhas que faltam.</p>
+<button class="go" data-a="again">↻ Tentar outra vez no Difícil</button><button class="go alt" data-a="normal">🙂 Fazer esta corrida no Normal</button><button class="go alt" data-a="menu">☰ Menu inicial</button>`,
+      {again:startRace,normal:()=>{G.opts.lvl='n';save();startRace();},menu:title});
+    return;}
   const fin=RACE.finishOrder.slice();
   const rest=KARTS.filter(k=>!k.finished).map(k=>({k,est:RACE.t+Math.max(0,remaining(k))/(k.vmax*0.8)})).sort((a,b)=>a.est-b.est);
   const rows=fin.map(k=>({k,t:k.time,est:false})).concat(rest.map(o=>({k:o.k,t:o.est,est:true})));
   const pos=rows.findIndex(o=>o.k===pl);
   const got=ARTS.filter(a=>a.got).map(a=>a.n);
-  const stars=[3,2,1,1][pos]||1;
+  const stars=DIFF.all?(pl.time<=120?3:pl.time<=210?2:1):([3,2,1,1][pos]||1);
   const prev=G.res[keyOf()];
   G.res[keyOf()]={pos:pos+1,t:Math.round(pl.time),stars:Math.max(stars,prev?prev.stars:0),d:DIFF===NIVEIS.d||!!(prev&&prev.d)};save();
-  const msg=pos===0?'🏆 Ganhaste a corrida!':pos===1?'🥈 Segundo lugar!':pos===2?'🥉 Terceiro lugar!':'🏁 Chegaste à meta!';
+  const msg=DIFF.all?(stars===3?'🏆 Excelente: todos os artigos em menos de 2 minutos!':stars===2?'👍 Muito bem: todos os artigos e a meta!':'🏁 Conseguiste: todos os artigos e a meta!'):pos===0?'🏆 Ganhaste a corrida!':pos===1?'🥈 Segundo lugar!':pos===2?'🥉 Terceiro lugar!':'🏁 Chegaste à meta!';
   leaveRace();
-  showOv(`<p class="sub">${C.flag} ${esc(C.n)} · Corrida ${G.ri+1} de 3 · nível ${DIFF.nome}</p><h2>${msg}</h2><div class="stars">${starStr(stars,3)}</div>
+  showOv(`<p class="sub">${C.flag} ${esc(C.n)} · Corrida ${G.ri+1} de 3 · nível ${DIFF.nome}</p><h2>${msg}</h2><div class="stars">${starStr(stars,3)}</div>${DIFF.all?'<p class="sub">No Difícil as estrelas contam pelo tempo: ★★★ até 2:00, ★★ até 3:30, ★ até 5:00.</p>':''}
 <table>${rows.map((o,i)=>`<tr class="${o.k===pl?'me':''}"><td>${i+1}.º</td><td><span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${o.k.color};margin-right:6px"></span>${o.k.isPlayer?esc(G.name||'Tu'):esc(o.k.name)}</td><td>${o.est?'≈ ':''}${fmt(o.t)}</td></tr>`).join('')}</table>
 <p>📜 Apanhaste <b>${got.length} de ${r.arts.length}</b> artigos nesta corrida.${got.length<r.arts.length?' Podes repetir a corrida para apanhar os que faltam.':''}</p>
 <button class="go" data-a="go">📍 Conhecer ${esc(tp.short)} ▶</button><button class="go alt" data-a="again">↻ Repetir a corrida</button>${DIFF===NIVEIS.n?'<button class="go alt" data-a="hard">🔥 Repetir no nível Difícil</button>':''}`,{go:()=>showArrival(got),again:startRace,hard:()=>{G.opts.lvl='d';save();startRace();}});
@@ -1494,7 +1527,7 @@ function certificate(){
 
 // ---------- ganchos para testes automáticos ----------
 window.__K={G:()=>G,FLOW,MAPS,COUNTRIES,race:()=>RACE,karts:()=>KARTS,collected:()=>[...COLLECTED],
-  sim(maxS){autoGas=true;gps=true;let n=0;const lim=(maxS||900)*20;while(RACE&&!RACE.shown&&n<lim){step(0.05);n++;}return {t:RACE&&RACE.t,state:RACE&&RACE.state,shown:RACE&&!!RACE.shown,steps:n};},
+  sim(maxS){autoGas=true;gps=true;let n=0,bw=0;const lim=(maxS||900)*20;while(RACE&&!RACE.shown&&n<lim){step(0.05);n++;const pl=KARTS[0];if(pl.blockedBy&&RACE.state==='race'){bw+=0.05;if(bw>1){uTurn(pl);bw=0;}}else bw=0;}return {t:RACE&&RACE.t,state:RACE&&RACE.state,shown:RACE&&!!RACE.shown,steps:n};},
   title,countryCard,raceBrief,startRace,quiz,advance,countryDone,certificate,showArrival,loadMap,
   set(ci,ri){G.ci=ci;G.ri=ri;}};
 
