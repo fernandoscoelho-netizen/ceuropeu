@@ -164,9 +164,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
   <button class="btn dk" id="muteB" aria-label="Som">Som</button>
  </div>
 </div>
-<div id="help" class="dk">Arrasta para olhar à volta (360º) · roda do rato ou dois dedos para aproximar · toca no chão ou usa as setas para andar · toca nas folhas iluminadas · fala com as pessoas que têm um balão por cima</div>
+<div id="help" class="dk">Arrasta para olhar à volta · toca no chão ou usa as setas para andar · fala com quem tem um balão por cima · depois vai até às folhas e, quando ficarem verdes, toca para as recolher</div>
 <div id="pad"><button class="btn dk pb" data-k="w" data-st="grid-area:u" aria-label="Andar em frente">▲</button><button class="btn dk pb" data-k="a" data-st="grid-area:l" aria-label="Rodar para a esquerda">◀</button><button class="btn dk pb" data-k="d" data-st="grid-area:r" aria-label="Rodar para a direita">▶</button><button class="btn dk pb" data-k="s" data-st="grid-area:d" aria-label="Andar para trás">▼</button></div>
-<div id="acts"><button class="btn pri talk" id="talkB">Falar</button><button class="btn dk pri" id="nextB">Ir à próxima folha</button><button class="btn dk" id="domeB">Olhar para a cúpula</button><button class="btn dk" id="spinB">Volta de 360º</button></div>
+<div id="acts"><button class="btn pri talk" id="talkB">Falar</button><button class="btn pri talk" id="getB">Recolher a folha</button><button class="btn dk pri" id="nextB">Ir à próxima folha</button><button class="btn dk" id="domeB">Olhar para a cúpula</button><button class="btn dk" id="spinB">Volta de 360º</button></div>
 <div id="toast" class="dk"></div>
 <div id="dlg" class="dk">
  <div class="who"><div class="av" id="dAv"></div><div><div class="nm" id="dNm"></div><div class="rl" id="dRl"></div></div></div>
@@ -248,7 +248,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
 </div></div>
 <div id="folPrintArea"><img id="folImg" alt="Folha da turma"></div>
 <div id="fade"></div>
-<script src="three.min.js?v=f47a4103"></script><script src="lib/GLTFLoader.js?v=f47a4103"></script><script src="lib/SkeletonUtils.js?v=f47a4103"></script><script src="lib/Sky.js?v=f47a4103"></script><script src="lib/retarget.js?v=f47a4103"></script>
+<script src="three.min.js?v=4922f141"></script><script src="lib/GLTFLoader.js?v=4922f141"></script><script src="lib/SkeletonUtils.js?v=4922f141"></script><script src="lib/Sky.js?v=4922f141"></script><script src="lib/retarget.js?v=4922f141"></script>
 <script>
 {
 'use strict';
@@ -372,7 +372,7 @@ gen:[
 ]};
 /* Diálogos: cada linha é [texto, fonte opcional] */
 const TALK={
-clara:[['Bem-vindo ao Palais de Chaillot, em Paris! Estamos a 10 de dezembro de 1948. A terceira sessão da Assembleia Geral das Nações Unidas está a decorrer aqui, mesmo em frente à Torre Eiffel.'],['Hoje, os países vão votar uma Declaração com 30 artigos. Espalhei pelo terraço as folhas dos artigos 1 a 10. Encontra-as e fala com quem a escreveu.'],['Quando tiveres as 10 folhas, volta a falar comigo para o desafio do carimbo.']],
+clara:[['Bem-vindo ao Palais de Chaillot, em Paris! Estamos a 10 de dezembro de 1948. A terceira sessão da Assembleia Geral das Nações Unidas está a decorrer aqui, mesmo em frente à Torre Eiffel.'],['Hoje, os países vão votar uma Declaração com 30 artigos. Espalhei pelo terraço as folhas dos artigos 1 a 10. Primeiro fala com quem a escreveu: depois de ouvires mais de metade destas pessoas, já podes recolher as folhas.'],['Quando tiveres as 10 folhas e tiveres falado com todos, volta a falar comigo para o desafio do carimbo.']],
 eleanor:[['Presido à Comissão dos Direitos Humanos. Trabalhámos quase dois anos neste texto, com pessoas de culturas muito diferentes.'],['Ontem disse à Assembleia: <q>Esta Declaração Universal dos Direitos Humanos pode muito bem tornar-se a Magna Carta internacional de todos os homens, em toda a parte.</q> (tradução)',2],['E também disse: <q>Não é um tratado; não é um acordo internacional.</q> É uma promessa comum, que cada país deve levar para casa.',2]],
 cassin:[['René Cassin, jurista francês. Ajudei a arrumar as ideias da Comissão: um preâmbulo e trinta artigos, cada um no seu lugar.'],['Escrevi um rascunho à mão, com 22 páginas, em papel do Governo Provisório da República Francesa, cheio de correções a tinta. Esse rascunho está hoje nos Arquivos da ONU, em Nova Iorque.',1],['Vais lá ver? Em 2025, a UNESCO inscreveu-o no registo Memória do Mundo.',1]],
 mehta:[['Sou Hansa Mehta, da Índia. Lutei pelos direitos das mulheres no meu país.'],['O primeiro artigo dizia, em inglês, «all men are born free and equal», «todos os homens nascem livres e iguais». Eu insisti: e as mulheres?'],['Ficou «all human beings», «todos os seres humanos». Uma palavra pode deixar metade do mundo de fora, ou trazê-la para dentro.',7]],
@@ -381,14 +381,14 @@ malik:[['Charles Malik, do Líbano. Sou relator da Comissão e presido à Tercei
 humphrey:[['John Humphrey, do Canadá. Dirijo a Divisão dos Direitos Humanos do Secretariado da ONU.'],['Em 1947 preparei o primeiro esboço, reunindo propostas e constituições de muitos países.'],['Depois a Comissão reescreveu tudo muitas vezes. Um texto comum nasce assim: devagar e com muitas mãos.']],
 foto:[['Psst! Vim fotografar a votação. Dizem que vai ser histórica.'],['O resultado: 48 votos a favor, nenhum contra e 8 abstenções. Dois países não votaram. Na altura, a ONU tinha 58 Estados-membros.',3],['Desde 1950, o 10 de dezembro é o Dia dos Direitos Humanos em todo o mundo.']],
 menina:[['O meu pai é intérprete. Ele diz que a mesma frase tem de querer dizer o mesmo em todas as línguas!'],['Hoje vou ficar acordada até ao fim da votação. Promete que me contas se encontrares a folha do artigo 1?']],
-ruth:[['Bem-vindo aos Arquivos das Nações Unidas, em Nova Iorque. Sou a Ruth, arquivista.'],['Muita gente pergunta-me: «Onde está o original da Declaração?» A resposta surpreende: não há um pergaminho assinado. A Declaração é uma resolução da Assembleia Geral, a 217 A (III).'],['O que guardamos são os registos oficiais e os rascunhos, como o manuscrito de René Cassin, que está naquela vitrina. Em 2025, a UNESCO inscreveu-o no registo Memória do Mundo.',1],['Os artigos 11 a 20 andam espalhados pela sala. Quando os encontrares, volta para o desafio.']],
+ruth:[['Bem-vindo aos Arquivos das Nações Unidas, em Nova Iorque. Sou a Ruth, arquivista.'],['Muita gente pergunta-me: «Onde está o original da Declaração?» A resposta surpreende: não há um pergaminho assinado. A Declaração é uma resolução da Assembleia Geral, a 217 A (III).'],['O que guardamos são os registos oficiais e os rascunhos, como o manuscrito de René Cassin, que está naquela vitrina. Em 2025, a UNESCO inscreveu-o no registo Memória do Mundo.',1],['Os artigos 11 a 20 andam espalhados pela sala. Fala primeiro com as pessoas que aqui trabalham: depois de ouvires mais de metade, já podes recolher as folhas. No fim, volta para o desafio.']],
 kenji:[['Estou a estudar os rascunhos digitalizados. O arquivo pôs o manuscrito de Cassin em alta resolução, no catálogo online.',1],['Vê-se cada correção a tinta. Dá para perceber como as ideias mudaram de página para página.']],
 amara:[['Sou tradutora. A Declaração está disponível em mais de 500 línguas, e é recordista do Guinness como o documento mais traduzido do mundo.',5],['Em Portugal, o texto oficial foi publicado no Diário da República a 9 de março de 1978.',6],['O artigo 1 em português diz assim: '+ART1_OFICIAL,6]],
 leo:[['Cuidado, aqui usamos luvas! O papel antigo é frágil: a luz forte e a humidade estragam-no.'],['Por isso digitalizar é tão importante: qualquer pessoa pode ver o rascunho, sem lhe tocar.',1]],
 sami:[['Estamos em visita de estudo! Vi uma fotografia famosa: a Eleanor Roosevelt a segurar um cartaz da Declaração em espanhol.'],['Foi tirada em novembro de 1949, em Lake Success, perto de Nova Iorque, onde a ONU funcionou antes de ter a sede atual.',8]],
 ines:[['Sabias que a Eleanor Roosevelt voltou a falar na ONU dez anos depois, em 1958?'],['Ela perguntou: <q>Onde começam, afinal, os direitos humanos universais? Em pequenos lugares, perto de casa.</q> (tradução) Quer dizer que começam na escola, no bairro, em casa.']],
 seg:[['Bom dia! Aqui entra quem quiser aprender. O arquivo está aberto a investigadores e escolas.'],['Só peço uma coisa: nada de comida perto dos documentos!']],
-aline:[['Bem-vindo ao Palácio das Nações, em Genebra! Foi construído nos anos 1930 para a Sociedade das Nações e hoje é a sede da ONU em Genebra.'],['Estamos na Sala dos Direitos Humanos e da Aliança das Civilizações. Tem 754 lugares, e é aqui que o Conselho dos Direitos Humanos se reúne.',4],['Olha para cima! A cúpula é do artista espanhol Miquel Barceló: camadas de tinta com pigmentos de todo o mundo, pulverizadas até formarem estalactites.',4],['Os artigos 21 a 30 estão espalhados pela sala. Depois, o desafio final!']],
+aline:[['Bem-vindo ao Palácio das Nações, em Genebra! Foi construído nos anos 1930 para a Sociedade das Nações e hoje é a sede da ONU em Genebra.'],['Estamos na Sala dos Direitos Humanos e da Aliança das Civilizações. Tem 754 lugares, e é aqui que o Conselho dos Direitos Humanos se reúne.',4],['Olha para cima! A cúpula é do artista espanhol Miquel Barceló: camadas de tinta com pigmentos de todo o mundo, pulverizadas até formarem estalactites.',4],['Os artigos 21 a 30 estão espalhados pela sala. Fala primeiro com as pessoas que aqui estão: depois de ouvires mais de metade, já podes recolher as folhas. Depois, o desafio final!']],
 yusuf:[['Estou na cabine de interpretação. A ONU tem seis línguas oficiais: árabe, chinês, espanhol, francês, inglês e russo.'],['Enquanto um delegado fala, nós traduzimos ao mesmo tempo, para que todos percebam tudo.']],
 li:[['Eu interpreto para chinês. Aqui, ninguém fica de fora de uma conversa por causa da língua.'],['Lembras-te do P. C. Chang, em 1948? Ele também queria que a Declaração falasse para todas as culturas.']],
 ana:[['Represento o meu país no Conselho dos Direitos Humanos. O Conselho foi criado em 2006 e tem 47 Estados-membros, eleitos pela Assembleia Geral.'],['Na Revisão Periódica Universal, todos os 193 Estados-membros da ONU são examinados, um a um, sobre os direitos humanos. Nenhum fica de fora.']],
@@ -585,7 +585,7 @@ function statueOf(key,mat,sc,i){const B=BASE[key];const root=THREE.SkeletonUtils
  const mx=new THREE.AnimationMixer(root);mx.clipAction(B.clips.idle).play();mx.update(.3+i*.41);return root;}
 // carregamento dos modelos, animações, texturas e iluminação
 const HT0={w:1.67,m:1.76,r:1.78,b:1.65};
-const MODELS={w:'m/l_s_avaturn.json?v=f47a4103',m:'m/l_s_avatarsdk.json?v=f47a4103',r:'m/s_readyplayer.me.json?v=f47a4103',b:'m/s_brunette.json?v=f47a4103',x:'m/x_anim.json?v=f47a4103'};
+const MODELS={w:'m/l_s_avaturn.json?v=4922f141',m:'m/l_s_avatarsdk.json?v=4922f141',r:'m/s_readyplayer.me.json?v=4922f141',b:'m/s_brunette.json?v=4922f141',x:'m/x_anim.json?v=4922f141'};
 function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
  const keys=Object.keys(files);const fr={};const pr=()=>{let s=0;for(const k of keys)s+=fr[k]||0;onProg&&onProg(s/keys.length);};
  return Promise.all(keys.map(k=>new Promise((res,rej)=>L.load(files[k],g=>{fr[k]=1;pr();res([k,g]);},e=>{if(e.total)fr[k]=e.loaded/e.total*.95;pr();},rej)))).then(list=>{
@@ -595,10 +595,10 @@ function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
    const hb=new THREE.Box3().setFromObject(g.scene);const HT=HT0;BASE[k]={scene:g.scene,scale:HT[k]/Math.max(1,hb.max.y-hb.min.y),clips:{idle:retargetWorld(src,xc.idle,null,tmp,null),walk:retargetWorld(src,xc.walk,null,tmp,null),run:retargetWorld(src,xc.run,null,tmp,null)}};}
  });}
 const TX={};
-function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=f47a4103',wood:'t/hardwood2_diffuse.jpg?v=f47a4103',woodB:'t/hardwood2_bump.jpg?v=f47a4103',woodR:'t/hardwood2_roughness.jpg?v=f47a4103'};
+function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=4922f141',wood:'t/hardwood2_diffuse.jpg?v=4922f141',woodB:'t/hardwood2_bump.jpg?v=4922f141',woodR:'t/hardwood2_roughness.jpg?v=4922f141'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();if(k==='wood')t.encoding=THREE.sRGBEncoding;TX[k]=t;res();},undefined,()=>{TX[k]=new THREE.Texture();res();}))));}
 const HDR={};
-function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=f47a4103',sunrise:'t/spruit_sunrise_1k.hdr?v=f47a4103'};
+function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=4922f141',sunrise:'t/spruit_sunrise_1k.hdr?v=4922f141'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{HDR[k]=pmrem.fromEquirectangular(t).texture;t.dispose();res();},undefined,()=>res()))));}
 function loadAll(onProg){let a=0,b=0;const pr=()=>onProg&&onProg(a*.9+b*.1);
  return Promise.all([loadPeople(f=>{a=f;pr();}),loadTex().then(()=>{b=1;pr();})]);}
@@ -630,7 +630,14 @@ function mkPage(par,n,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);par
  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.75}));gl.scale.set(1.5,1.5,1);g.add(gl);
  const hit=new THREE.Mesh(sp(.5,8,6),new THREE.MeshBasicMaterial({visible:false}));g.add(hit);
  const P={n,g,m,gl,base:y,t:rnd()*6,got:false};g.traverse(o=>o.userData.page=P);PAGES.push(P);PICK.push(g);return P;}
-function updPages(dt){for(const p of PAGES){if(!p.g.parent.visible)continue;p.t+=dt;if(p.got){p.g.visible=false;continue;}p.g.position.y=p.base+Math.sin(p.t*1.8)*.08;p.m.rotation.y=p.t*.8;p.gl.material.opacity=.55+Math.sin(p.t*3)*.2;}}
+// estados da folha: trancada (cinzenta, parada), disponível (dourada, a rodar) e ao alcance (verde, maior, pronta a recolher)
+const PG_GOLD=new THREE.Color('#ffffff'),PG_GREY=new THREE.Color('#5d6470'),PG_GREEN=new THREE.Color('#5dff9a');
+function updPages(dt){for(const p of PAGES){if(!p.g.parent.visible)continue;p.t+=dt;if(p.got){p.g.visible=false;continue;}
+ const gm=p.gl.material,mm=p.m.material;
+ if(p.lock){p.g.position.y=p.base;gm.color.copy(PG_GREY);gm.opacity=.22;p.gl.scale.set(1.1,1.1,1);mm.emissiveIntensity=0;mm.color.setRGB(.62,.62,.62);p.m.scale.setScalar(1);continue;}
+ p.g.position.y=p.base+Math.sin(p.t*1.8)*.08;mm.color.setRGB(1,1,1);
+ if(p.near){const k=1+.12*Math.sin(p.t*7);p.m.rotation.y+=dt*.25;gm.color.copy(PG_GREEN);gm.opacity=.95;p.gl.scale.set(2.2*k,2.2*k,1);mm.emissiveIntensity=.55;mm.emissive.set('#c8ffd9');p.m.scale.setScalar(1.35);}
+ else{p.m.rotation.y=p.t*.8;gm.color.copy(PG_GOLD);gm.opacity=.55+Math.sin(p.t*3)*.2;p.gl.scale.set(1.5,1.5,1);mm.emissiveIntensity=.18;mm.emissive.set('#fff2cc');p.m.scale.setScalar(1);}}}
 
 /* ================= CÂMARA 360º ================= */
 const C={tgt:new V3(0,1.2,0),az:0,pol:1.2,dist:7,g:{tgt:new V3(0,1.2,0),az:0,pol:1.2,dist:7},spin:0,min:2.4,max:16};
@@ -1288,7 +1295,7 @@ function save(){try{localStorage.setItem(SAVE,JSON.stringify(st));}catch(e){}}
 let CUR=null,CS=null,PLAYER=null,inDlg=false,BUILT={};
 const LOADED={};
 function busy(){return inDlg||['start','map','cad','art','src','fim','intro','folha'].some(i=>$(i).style.display==='flex');}
-function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2600);}
+function toast(t,ms=2600){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms);}
 const BUBS=[];
 function say(P,html,ms=2600){const el=document.createElement('div');el.className='bub';el.innerHTML=html;$('bubbles').appendChild(el);BUBS.push({el,P,until:performance.now()+ms});}
 const tv=new V3();
@@ -1316,9 +1323,19 @@ function build(id){for(const k in BUILT)BUILT[k].G.visible=false;
  C.tgt.set(sx,1.3,sz);C.g.tgt.set(sx,1.3,sz);C.az=C.g.az=0;C.pol=C.g.pol=1.25;C.dist=C.g.dist=6.5;C.max=CS.roof<10?9:20;window.CAMPOLMAX=id==='gen'?2.45:1.62;window.CAMFOV=id==='gen'?8:0;$('domeB').style.display=id==='gen'?'':'none';$('domeB').textContent='Olhar para a cúpula';
  $('hud').style.display='flex';$('help').style.display='block';$('acts').style.display='flex';$('pad').style.display='grid';refreshObj();}
 function leftToTalk(){return PEOPLE.filter(q=>q.bub&&CS&&q.g.parent===CS.G&&q!==CS.guide&&!st.talked.includes(q.id));}
+// as folhas só se podem recolher depois de falar com mais de metade das pessoas do lugar (o guia não conta)
+function pagesGate(){const ppl=PEOPLE.filter(q=>q.bub&&CS&&q.g.parent===CS.G&&q!==CS.guide);const need=Math.floor(ppl.length/2)+1;const k=ppl.filter(q=>st.talked.includes(q.id)).length;
+ return {ok:k>=need||st.stamps.includes(CUR),k,need,n:ppl.length,left:ppl.filter(q=>!st.talked.includes(q.id))};}
+const PICKD=2;// distância máxima (m) para recolher uma folha
+function pageDist(pg){const a=pg.g.position,b=PLAYER.g.position;return Math.hypot(a.x-b.x,a.z-b.z);}
+function lockedMsg(G){return `Ainda não podes recolher folhas. Primeiro fala com pelo menos ${G.need} das ${G.n} pessoas que têm um balão por cima (já falaste com ${G.k}).`;}
+function tryPage(pg){const G=pagesGate();if(!G.ok){toast(lockedMsg(G),4800);SFX.no&&SFX.no();return;}
+ if(pageDist(pg)<=PICKD){face(PLAYER,pg.g.position.x,pg.g.position.z);openArt(pg);return;}
+ marker(pg.g.position);goTo(pg.g.position,()=>{},.9);toast('Vai até à folha. Quando ficar verde, toca nela para a recolher.',3200);}
 function placeArts(id){return PLACES[id].arts.filter(n=>st.got.includes(n)).length;}
 function refreshObj(){if(!CUR)return;const n=placeArts(CUR),P=PLACES[CUR];let o;
- if(st.stamps.includes(CUR))o='Carimbo ganho! Abre o mapa e segue viagem.';else if(n<10){const ppl=PEOPLE.filter(q=>q.bub&&q.g.parent===CS.G),k=ppl.filter(q=>st.talked.includes(q.id)).length;o=`Encontra as folhas dos artigos ${P.arts[0]} a ${P.arts[9]} (${n}/10) e fala com as pessoas que têm um balão por cima (${k}/${ppl.length}): toca nelas ou aproxima-te.`;}else {const lf=leftToTalk();o=lf.length?`Tens os 10 artigos! Antes do desafio, fala com quem ainda tem um balão (faltam ${lf.length}): as perguntas são sobre o que te contam.`:`Tens os 10 artigos e ouviste todas as pessoas! Volta a falar com ${CS.guide.name.split(' ')[0]} para o desafio.`;}
+ if(st.stamps.includes(CUR))o='Carimbo ganho! Abre o mapa e segue viagem.';else if(n<10&&!pagesGate().ok){const G=pagesGate();o=`Primeiro fala com pelo menos ${G.need} das ${G.n} pessoas que têm um balão por cima (${G.k}/${G.need}). Só depois podes recolher as folhas.`;}else if(n<10){const ppl=PEOPLE.filter(q=>q.bub&&q.g.parent===CS.G&&q!==CS.guide),k=ppl.filter(q=>st.talked.includes(q.id)).length;o=`Encontra as folhas dos artigos ${P.arts[0]} a ${P.arts[9]} (${n}/10) e fala com as pessoas que têm um balão por cima (${k}/${ppl.length}): toca nelas ou aproxima-te.`;}else {const lf=leftToTalk();o=lf.length?`Tens os 10 artigos! Antes do desafio, fala com quem ainda tem um balão (faltam ${lf.length}): as perguntas são sobre o que te contam.`:`Tens os 10 artigos e ouviste todas as pessoas! Volta a falar com ${CS.guide.name.split(' ')[0]} para o desafio.`;}
+ {const G=pagesGate();if(CS._gate===false&&G.ok&&n<10)toast('Já podes recolher as folhas! Aproxima-te delas: quando ficarem verdes, toca para as recolher.',4500);CS._gate=G.ok;}
  $('obj').innerHTML=`<span class="pl">${esc(P.nome)}</span> · ${o}<small>${esc(P.sub)}</small>`;$('artN').textContent=st.got.length+'/30';
  for(const P2 of PEOPLE)P2.hi=false;if(n>=10&&!st.stamps.includes(CUR)&&!leftToTalk().length)CS.guide.hi=true;
  $('mapB').classList.toggle('pulse',st.stamps.includes(CUR)&&st.stamps.length<3);}
@@ -1327,7 +1344,7 @@ function intro(){const g=CS.guide;face(g,PLAYER.g.position.x,PLAYER.g.position.z
 /* ---- toque ---- */
 function tap(x,y){if(busy())return;const vis=PICK.filter(o=>o.parent&&o.parent.visible&&o.visible);
  const h=hit(x,y,vis.concat([CS.floor]));for(const i of h){const u=i.object.userData;
-  if(u.page&&!u.page.got){goTo(u.page.g.position,()=>{},1);openArt(u.page);return;}
+  if(u.page&&!u.page.got){tryPage(u.page);return;}
   if(u.P&&u.P!==PLAYER){goTo(u.P.g.position,()=>{},1.1);talkTo(u.P);return;}
   if(u.floor){const p=i.point;marker(p);PLAYER.path={x:p.x,z:p.z,fast:Math.hypot(p.x-PLAYER.g.position.x,p.z-PLAYER.g.position.z)>9};return;}}
  const gp=new V3();if(ray.ray.intersectPlane(new THREE.Plane(new V3(0,1,0),0),gp)){marker(gp);PLAYER.path={x:gp.x,z:gp.z,fast:Math.hypot(gp.x-PLAYER.g.position.x,gp.z-PLAYER.g.position.z)>9};}}
@@ -1406,6 +1423,7 @@ function renderSrc(){const T2=[['fontes','Fontes'],['lugares','Onde está a Decl
  <p><b>Em Portugal.</b> O texto oficial em português foi publicado no Diário da República, I Série, n.º 57/78, de 9 de março de 1978.${S_(6)}</p>`;
  if(srcTab==='prof')h=`<p><b>Duração:</b> 35 a 50 minutos para os três lugares. Funciona em computador, tablet e telemóvel; o progresso fica guardado neste navegador.</p>
  <p><b>Como se joga:</b> arrastar roda a câmara 360º, a roda do rato ou dois dedos aproximam, tocar no chão faz andar (ou teclas W, A, S, D). Em cada lugar há 10 folhas de artigos e um desafio de 3 perguntas com o guia.</p>
+ <p><b>Folhas:</b> só se recolhem depois de o aluno falar com mais de metade das pessoas do lugar; antes disso ficam cinzentas e aparece um aviso. A folha só abre com a personagem a menos de 2 m: ao chegar, fica verde e surge o botão «Recolher o artigo».</p>
  <p><b>Desafios:</b> só abrem depois de o aluno encontrar as 10 folhas e falar com todas as pessoas do lugar. Cada resposta está no que as personagens dizem ou nas folhas dos artigos. Em cada lugar há 9 perguntas e cada desafio sorteia 3, por isso quem volta a jogar encontra perguntas diferentes. As opções também aparecem por outra ordem. Depois de cada resposta, o guia explica a resposta certa.</p>
  <p><b>Perguntas para a turma:</b></p><ol>${PROF_Q.map(q=>`<li data-st="margin-bottom:6px">${esc(q)}</li>`).join('')}</ol>
  <p><b>Personagens:</b> Eleanor Roosevelt, René Cassin, Hansa Mehta, P. C. Chang, Charles Malik e John Humphrey são figuras históricas representadas; as suas falas resumem factos conhecidos, e só as frases entre aspas são citações. Guias, visitantes e funcionários são inventados.</p>
@@ -1499,7 +1517,8 @@ document.querySelectorAll('.pb').forEach(b=>{const k=b.dataset.k;const on=e=>{e.
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);});
 $('nextB').onclick=()=>{if(busy()||!CS)return;const p=PLAYER.g.position;const left=PAGES.filter(pg=>!pg.got&&pg.g.parent===CS.G).sort((a,b)=>a.g.position.distanceTo(p)-b.g.position.distanceTo(p));
  if(!left.length){toast(st.stamps.includes(CUR)?'Já tens tudo aqui! Abre o mapa.':'Já tens as 10 folhas! Fala com '+CS.guide.name.split(' ')[0]+'.');if(!st.stamps.includes(CUR)){goTo(CS.guide.g.position,()=>talkTo(CS.guide),1.1);}return;}
- const pg=left[0];marker(pg.g.position);goTo(pg.g.position,()=>openArt(pg),.9);};
+ const G=pagesGate();if(!G.ok){const pp=G.left.sort((a,b)=>a.g.position.distanceTo(p)-b.g.position.distanceTo(p))[0];toast(lockedMsg(G),4800);if(pp){marker(pp.g.position);goTo(pp.g.position,()=>talkTo(pp),1.1);}return;}
+ const pg=left[0];if(pageDist(pg)<=PICKD){openArt(pg);return;}marker(pg.g.position);goTo(pg.g.position,()=>{},.9);toast('Quando a folha ficar verde, toca nela para a recolher.',3000);};
 $('muteB').onclick=()=>{setMute(!muted);$('muteB').textContent=muted?'Sem som':'Som';};
 $('spinB').onclick=()=>{C.spin=.7;C.spinLeft=TAU;};
 $('goB').onclick=()=>{st.nome=($('nome').value||'').trim().slice(0,18)||'Viajante';save();ac();$('start').style.display='none';if(PLAYER){/* reconstrói o avatar */PLAYER.g.parent&&PLAYER.g.parent.remove(PLAYER.g);PEOPLE.splice(PEOPLE.indexOf(PLAYER),1);PLAYER=null;}CS=null;CUR=null; openMap();};
@@ -1511,7 +1530,7 @@ const INTRO=[
  {pl:'paris',k:'O documento',h:'30 artigos para todas as pessoas',p:'Começa assim: «Todos os seres humanos nascem livres e iguais em dignidade e em direitos.» Eleanor Roosevelt, René Cassin e Hansa Mehta estão entre quem a preparou.',img:1,cam:[[30,12,30],[0,3,-30],[-20,9,10],[0,4,-40]]},
  {pl:'ny',k:'Nova Iorque · hoje',h:'Os Arquivos das Nações Unidas',p:'Aqui guarda-se a memória da Declaração, como o rascunho escrito à mão por René Cassin. Hoje pode ler-se em mais de 500 línguas.',cam:[[8.5,2.8,7],[-4,1.4,-3],[4,2,4],[-1,1.1,-1.5]]},
  {pl:'gen',k:'Genebra · hoje',h:'A Sala dos Direitos Humanos',p:'Aqui reúne-se o Conselho dos Direitos Humanos, debaixo da cúpula colorida de Miquel Barceló.',cam:[[0,4.5,12.5],[0,3,-14],[0,1.8,4],[0,10,-2]]},
- {pl:'paris',k:'A tua missão',h:'Encontra as folhas e fala com as pessoas',p:'Há 10 folhas de artigos em cada lugar. Quem tem um balão por cima tem algo para te contar.',bub:1,cam:[[0,14,42],[0,2,-10],[7,2.3,6],[-2,1.6,-14]]},
+ {pl:'paris',k:'A tua missão',h:'Fala com as pessoas e recolhe as folhas',p:'Quem tem um balão por cima tem algo para te contar. Depois de falares com mais de metade, vai até às 10 folhas: quando ficam verdes, toca para as recolher.',bub:1,cam:[[0,14,42],[0,2,-10],[7,2.3,6],[-2,1.6,-14]]},
  {pl:'paris',k:'O passaporte',h:'Ganha os três carimbos',p:'Com as folhas e as conversas, responde ao desafio do guia de cada lugar. No fim, a tua turma escreve a sua própria resolução.',cam:[[0,3,24],[0,60,-600],[0,4,8],[0,90,-600]]}];
 INTRO.forEach(S=>{const w=(S.h+' '+S.p).split(/\s+/).length;S.d=Math.min(12,Math.max(8,2+w*.27));});
 function docCanvas(){return canv(360,470,(g,w,h)=>{const S='Georgia, serif';g.fillStyle='#fbfaf6';g.fillRect(0,0,w,h);
@@ -1547,7 +1566,7 @@ function startBg(){build('paris');['hud','help','acts','pad'].forEach(i=>$(i).st
 
 /* ---- ciclo principal ---- */
 const clock=new THREE.Clock();let TT=0;const fw=new V3(),rt=new V3();
-let fpsT=0,fpsN=0,TALKP=null;$('talkB').style.display='none';$('talkB').onclick=()=>{if(TALKP&&!busy()){const P=TALKP;TALKP=null;$('talkB').style.display='none';talkTo(P);}};
+let fpsT=0,fpsN=0,TALKP=null,GETP=null;$('getB').style.display='none';$('getB').onclick=()=>{if(GETP&&!busy()&&pageDist(GETP)<=PICKD){const pg=GETP;GETP=null;$('getB').style.display='none';face(PLAYER,pg.g.position.x,pg.g.position.z);openArt(pg);}};$('talkB').style.display='none';$('talkB').onclick=()=>{if(TALKP&&!busy()){const P=TALKP;TALKP=null;$('talkB').style.display='none';talkTo(P);}};
 function loop(){const raw=clock.getDelta(),dt=Math.min(.1,raw);TT+=dt;
  // resolução adaptativa: se o computador for lento, baixa a resolução
  fpsT+=raw;fpsN++;if(fpsT>2){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(fps<28&&PR>.6){PR=Math.max(.6,PR-.2);R.setPixelRatio(PR);resize();if(PR<=.8&&R.shadowMap.enabled&&fps<18){R.shadowMap.type=THREE.PCFShadowMap;}}}
@@ -1562,6 +1581,8 @@ function loop(){const raw=clock.getDelta(),dt=Math.min(.1,raw);TT+=dt;
     if(P.g.parent===CS.G&&!inDlg&&!busy()){const d=P.g.position.distanceTo(pp);if(d<bd&&(!st.talked.includes(P.id)||d<1.8)){bd=d;best=P;}}}
    const tb=$('talkB');if(best){if(TALKP!==best){TALKP=best;tb.textContent='Falar com '+best.name.split(' ')[0];}tb.style.display='inline-flex';}else if(TALKP){TALKP=null;tb.style.display='none';}}
   if(window.__FOCUS)C.g.tgt.copy(window.__FOCUS);else if(!inDlg){const p=PLAYER.g.position;C.g.tgt.set(p.x,1.3,p.z);}
+  {const G=pagesGate();let bp=null,bd=PICKD;for(const pg of PAGES){if(pg.got||pg.g.parent!==CS.G)continue;pg.lock=!G.ok&&!INTROON;const d=pageDist(pg);pg.near=G.ok&&!INTROON&&d<=PICKD;if(pg.near&&d<=bd){bd=d;bp=pg;}}
+   const gb=$('getB');if(bp&&!inDlg&&!busy()){if(GETP!==bp){GETP=bp;gb.textContent='Recolher o artigo '+bp.n;}gb.style.display='inline-flex';}else if(GETP||gb.style.display!=='none'){GETP=null;gb.style.display='none';}}
   updPages(dt);CS.upd(dt,TT);if(MK){MK.material.opacity=Math.max(0,MK.material.opacity-dt*.9);MK.scale.setScalar(1+(.9-MK.material.opacity));}
   // sombra acompanha o jogador
   const p=PLAYER.g.position;CS.sun.target.position.set(p.x,0,p.z);CS.sun.position.copy(CS.sun.userData.off||(CS.sun.userData.off=CS.sun.position.clone())).add(CS.sun.target.position);
@@ -1583,7 +1604,7 @@ loadAll(f=>{const p=Math.round(f*100)+'%';$('loadI').style.width=p;$('inLB').sty
 }).catch(e=>{console.error(e);$('loadS').textContent='Não foi possível carregar os modelos 3D: '+(e&&e.message||e);$('intro').style.display='none';$('start').style.display='flex';});
 const idle=()=>{if($('start').style.display==='flex'){C.g.az+=.0016;}requestAnimationFrame(idle);};idle();
 if(st.stamps.length||st.got.length){$('goB').textContent='Continuar a viagem';}
-window.__T={R,BASE,statueOf,cam,st,enter,openMap,openSrc,fimTest:()=>{st.stamps=['paris','ny','gen'];fim();},get PLAYER(){return PLAYER;},C,PAGES,openArt,closeArt,talkTo,PEOPLE,quiz,fim,BUILT,get CUR(){return CUR;},next};
+window.__T={tryPage,pagesGate,refreshObj,R,BASE,statueOf,cam,st,enter,openMap,openSrc,fimTest:()=>{st.stamps=['paris','ny','gen'];fim();},get PLAYER(){return PLAYER;},C,PAGES,openArt,closeArt,talkTo,PEOPLE,quiz,fim,BUILT,get CUR(){return CUR;},next};
 loop();
 }
 </script>
