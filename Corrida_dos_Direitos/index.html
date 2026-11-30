@@ -241,7 +241,7 @@ kbd{background:#fff;border:2px solid var(--ink);border-bottom-width:4px;border-r
  <div class="keys"><span><kbd>↑</kbd> <kbd>W</kbd></span><span>Acelerar</span><span><kbd>↓</kbd> <kbd>S</kbd></span><span>Travar e marcha-atrás</span><span><kbd>←</kbd><kbd>→</kbd> <kbd>A</kbd><kbd>D</kbd></span><span>Virar</span><span><kbd>Espaço</kbd></span><span>Manter numa curva para derrapar. Quando as faíscas ficam azuis ou laranja, larga para ganhar turbo.</span><span><kbd>X</kbd> <kbd>E</kbd></span><span>Usar o objeto</span><span><kbd>P</kbd></span><span>Pausa</span></div>
  <p><b>No telemóvel ou tablet:</b> o kart acelera sozinho. Usa ◀ ▶ para virar, «Derrapar» para fazer curvas com turbo, «Objeto» para usar o que apanhaste e «Travar» para abrandar.</p>
  <p><b>Pergaminhos:</b> cada pista tem 5 artigos. Passa por cima para os resgatar. Se um Apagador lá chegar primeiro, apaga-o e ele só volta passados uns segundos.</p>
- <p><b>Estrelas:</b> até 4 por pista: pódio, os 5 artigos, a missão e o quiz. Para desbloquear a corrida seguinte, termina no pódio <i>ou</i> resgata os 5 artigos.</p>
+ <p><b>Estrelas:</b> até 4 por pista: pódio, os 5 artigos, a missão e o quiz. Para desbloquear a corrida seguinte, termina no pódio <i>ou</i> resgata os 5 artigos <i>e</i> faz o quiz no fim.</p>
  <p><b>Obstáculos da cidade:</b> obras com cones, poças que fazem escorregar, carrinhas e táxis lentos e passadeiras com semáforo. No vermelho, os peões têm prioridade e tens de parar. Os toques entre karts empurram, fazem perder velocidade e podem dar um pião.</p>
  <p><b>No fim de cada corrida:</b> revê os 5 artigos com uma situação do dia a dia e faz o quiz (5 perguntas ao calhas). Com 4 ou mais certas ganhas a estrela do quiz, e cada artigo acertado fica com ✓ na caderneta.</p>
  <p class="small"><b>Locais reais:</b> as ruas, os edifícios, os rios e o relevo das seis pistas vêm de dados abertos. Mapas: © contribuidores do OpenStreetMap (licença ODbL). Relevo: IGN (França), swisstopo (Suíça) e dados de elevação abertos (EUA).</p>
@@ -1872,13 +1872,13 @@ function endRace(){const R=RACE;mode='results';$('#artPop').className='';$('#toa
  const K=R.me;const podium=K.place<=3,all=R.got.size===5,mis=missionDone(R,true);
  const old=SAVE.stars[R.ri]||[0,0,0];const st=[old[0]||podium,old[1]||all,old[2]||mis,old[3]].map(Boolean);SAVE.stars[R.ri]=st;
  const newArts=[...R.got].filter(a=>!SAVE.arts.includes(a));SAVE.arts=[...new Set([...SAVE.arts,...R.got])].sort((a,b)=>a-b);
- const passed=podium||all;if(passed&&SAVE.unlocked<R.ri+2)SAVE.unlocked=Math.min(RACES.length,R.ri+2);save();
+ const passed=podium||all;R.quizDone=false;save();
  const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}.${Math.floor(t*10%10)}`;
  $('#resPos').innerHTML=`<h2>${K.place===1?'Vitória!':K.place<=3?'No pódio!':'Chegaste em '+K.place+'.º lugar'}</h2>`+'<ol>'+ord.map(k=>`<li class="${k===K?'me':''} ${k.d.vill?'vill':''}"><span class="dot" style="background:#${k.d.col.toString(16).padStart(6,'0')}"></span>${k.d.n}${k===K?' (tu)':''}<em>${k.fin?fmt(k.ftime):'a terminar'}</em></li>`).join('')+'</ol>';
  $('#resStars').innerHTML=[['Pódio (top 3)',podium],['Os 5 artigos',all],['Missão: '+R.rd.mission.t,mis],['Quiz: 4 ou mais respostas certas',st[3]]].map(s=>`<div class="star ${s[1]?'on':''}"><span>★</span>${s[0]}</div>`).join('');
  $('#resArts').innerHTML=R.rd.arts.map(a=>R.got.has(a)?`<div class="card got"><b>Artigo ${a}${newArts.includes(a)?' <i>novo!</i>':''}</b><h4>${ART[a][0]}</h4><p>${ART[a][1]}</p></div>`:`<div class="card miss"><b>Artigo ${a}</b><h4>${SAVE.arts.includes(a)?ART[a][0]:'Por resgatar'}</h4><p>${SAVE.arts.includes(a)?'Já o tinhas resgatado antes.':'Os Apagadores ficaram com ele. Tenta outra vez!'}</p></div>`).join('');
- const last=R.ri===RACES.length-1;$('#resMsg').innerHTML=passed?(last?'Conseguiste chegar ao fim da viagem!':'Próxima corrida desbloqueada!'):'Para avançar, termina no pódio ou resgata os 5 artigos.';
- $('#bNext').style.display=passed?'':'none';R.passed=passed;$('#bQuiz').onclick=()=>{SFX.click();goReview();};$('#bNext').textContent=last?'Ver o final':'Continuar a viagem';
+ const last=R.ri===RACES.length-1;$('#resMsg').innerHTML=passed?`Muito bem! Agora faz a <b>revisão e o quiz</b> para ${last?'chegar ao fim da viagem':'desbloquear a próxima corrida e continuar a viagem'}.`:'Para avançar, termina no pódio ou resgata os 5 artigos. Faz o quiz na mesma para treinar!';
+ $('#bNext').style.display='none';R.passed=passed;$('#bQuiz').classList.add('pri');$('#bQuiz').classList.remove('gold');$('#bQuiz').textContent='Revisão e quiz ★';$('#bQuiz').onclick=()=>{SFX.click();goReview();};$('#bNext').textContent=last?'Ver o final':'Continuar a viagem';
  show('results');if(passed)SFX.win();}
 
 // ===== Revisão e quiz no fim da corrida =====
@@ -1907,7 +1907,8 @@ function quizAns(i){const q=QZ.qs[QZ.i];if(QZ.res[QZ.i]!==undefined)return;const
  const last=QZ.i===QZ.qs.length-1;
  $('#qFb').innerHTML=`<div class="qFb ${ok?'ok':'bad'}"><b>${ok?'Certo!':'Não é bem assim.'}</b> Artigo ${q.a}, «${ART[q.a][0]}»: ${ART[q.a][1]}</div><div class="row"><button class="btn pri" id="bQNext">${last?'Ver o resultado':'Pergunta seguinte'}</button></div>`;
  $('.qTop .qDots').outerHTML=qDots();$('#bQNext').onclick=()=>{SFX.click();if(last)quizEnd();else{QZ.i++;quizQ();}};$('#bQNext').scrollIntoView({block:'nearest'});}
-function quizEnd(){const R=RACE;const n=QZ.ok,N=QZ.qs.length;SAVE.quiz=SAVE.quiz||{};QZ.qs.forEach((q,i)=>{if(QZ.res[i])SAVE.quiz[q.a]=1;});
+function quizEnd(){const R=RACE;const n=QZ.ok,N=QZ.qs.length;R.quizDone=true;if(R.passed&&SAVE.unlocked<R.ri+2)SAVE.unlocked=Math.min(RACES.length,R.ri+2);
+ if(R.passed){$('#bNext').style.display='';$('#resMsg').innerHTML=R.ri===RACES.length-1?'Quiz feito! Chegaste ao fim da viagem.':'Quiz feito! Próxima corrida desbloqueada.';}$('#bQuiz').classList.remove('pri');$('#bQuiz').classList.add('gold');$('#bQuiz').textContent='Repetir revisão e quiz';SAVE.quiz=SAVE.quiz||{};QZ.qs.forEach((q,i)=>{if(QZ.res[i])SAVE.quiz[q.a]=1;});
  const st=SAVE.stars[R.ri]||[0,0,0,0];const star=n>=4;if(star)st[3]=true;SAVE.stars[R.ri]=st;save();
  const msg=n===N?'Perfeito! Conheces bem estes direitos.':n>=4?'Muito bem! Ganhaste a estrela do quiz.':n>=2?'Quase! Relê os artigos e tenta outra vez para ganhar a estrela.':'Os Apagadores quase te baralharam. Revê os artigos e tenta de novo!';
  $('#qBody').innerHTML=`<div class="qRes"><h2>Resultado do quiz</h2>${qDots()}<div class="big">${n}/${N}</div><p>${msg}</p><div class="star ${star?'on':''}" style="justify-content:center"><span>★</span>Estrela do quiz${star?' ganha':' (4 ou mais certas)'}</div>
@@ -1968,7 +1969,7 @@ function cityStars(c){let n=0;RACES.forEach((r,i)=>{if(r.city===c)(SAVE.stars[i]
 function mapInfo(c){const C=CITIES[c];const u=cityUnlocked(c);const races=RACES.map((r,i)=>[r,i]).filter(x=>x[0].city===c);
  $('#cityInfo').innerHTML=`<h3>${C.n} <small>${C.sub}</small></h3><div class="tag">${C.verb} · ${C.year}</div><p>${C.hist}</p><p class="hoje"><b>Hoje:</b> ${C.hoje}</p>`+(u?races.map(([r,i])=>{const lk=SAVE.unlocked<=i;const st=SAVE.stars[i]||[];return `<button class="race ${lk?'lock':''}" data-r="${i}" ${lk?'disabled':''}><span class="rn">${i+1}. ${r.name}</span><span class="ra">Artigos ${r.arts[0]} a ${r.arts[4]} · ${[0,1,2,3].map(k=>st[k]?'★':'☆').join('')}</span><span class="rm">${lk?'Bloqueada: passa a corrida anterior':'Missão: '+r.mission.t}</span></button>`;}).join(''):`<div class="lockMsg">Para viajar até ${C.n}, passa primeiro as corridas da cidade anterior.</div>`);
  $$('#cityInfo .race').forEach(b=>b.onclick=()=>{SFX.click();preRace(+b.dataset.r);});}
-function preRace(i){const r=RACES[i],V=VILL[r.boss];$('#preBody').innerHTML=`<div class="tag">${CITIES[r.city].n} · corrida ${i+1} de 6</div><h2>${r.name}</h2><p>${r.intro}</p><div class="preArts">${r.arts.map(a=>`<span class="${SAVE.arts.includes(a)?'got':''}">${a}</span>`).join('')}</div><p class="boss"><b>${V.n}</b> (chefe dos Apagadores aqui): «${V.line}»</p><p><b>Missão:</b> ${r.mission.t}<br><b>Para avançar:</b> termina no pódio ou resgata os 5 artigos.<br><b>Dificuldade:</b> ${DIFF[SAVE.diff].n}, ${DIFF[SAVE.diff].laps} voltas.</p>`;$('#pre').classList.add('on');$('#bGo').onclick=()=>{$('#pre').classList.remove('on');SHOW=null;startRace(i);};}
+function preRace(i){const r=RACES[i],V=VILL[r.boss];$('#preBody').innerHTML=`<div class="tag">${CITIES[r.city].n} · corrida ${i+1} de 6</div><h2>${r.name}</h2><p>${r.intro}</p><div class="preArts">${r.arts.map(a=>`<span class="${SAVE.arts.includes(a)?'got':''}">${a}</span>`).join('')}</div><p class="boss"><b>${V.n}</b> (chefe dos Apagadores aqui): «${V.line}»</p><p><b>Missão:</b> ${r.mission.t}<br><b>Para avançar:</b> termina no pódio ou resgata os 5 artigos e, no fim, faz o quiz.<br><b>Dificuldade:</b> ${DIFF[SAVE.diff].n}, ${DIFF[SAVE.diff].laps} voltas.</p>`;$('#pre').classList.add('on');$('#bGo').onclick=()=>{$('#pre').classList.remove('on');SHOW=null;startRace(i);};}
 
 // ===== Caderneta, estudo, ajuda, final =====
 function goBook(back){show('book');const g=$('#bookGrid');g.innerHTML=Object.keys(ART).map(a=>{const has=SAVE.arts.includes(+a);const r=RACES.find(x=>x.arts.includes(+a));return has?`<div class="card got"><b>Artigo ${a}${(SAVE.quiz||{})[a]?' <i>✓ quiz</i>':''}</b><h4>${ART[a][0]}</h4><p>${ART[a][1]}</p></div>`:`<div class="card lock"><b>Artigo ${a}</b><h4>?</h4><p>Resgata-o em: ${r.name} (${CITIES[r.city].n})</p></div>`;}).join('');$('#bookCount').textContent=SAVE.arts.length;$('#bBookBack').onclick=back;}
@@ -2094,7 +2095,7 @@ function wire(){
  $('#bQuit').onclick=()=>{paused=false;$('#pause').classList.remove('on');musicStop();if(engG)engG.gain.setTargetAtTime(0,AC.currentTime,0.05);goMap();};
  $('#bRetry').onclick=()=>{SFX.click();startRace(RACE.ri);};
  $('#bResMap').onclick=()=>{SFX.click();goMap();};
- $('#bNext').onclick=()=>{SFX.click();if(RACE.ri===RACES.length-1){mode='final';goFinal();}else{const n=RACE.ri+1;if(RACES[n].city!==RACE.rd.city){SAVE.city=RACE.rd.city;save();goMap();setTimeout(()=>selectCity(RACES[n].city),400);}else goMap();}};
+ $('#bNext').onclick=()=>{if(!RACE.quizDone){goReview();return;}SFX.click();if(RACE.ri===RACES.length-1){mode='final';goFinal();}else{const n=RACE.ri+1;if(RACES[n].city!==RACE.rd.city){SAVE.city=RACE.rd.city;save();goMap();setTimeout(()=>selectCity(RACES[n].city),400);}else goMap();}};
  $('#bFinBook').onclick=()=>{SFX.click();goBook(()=>goMap());};
  $('#bFinMap').onclick=()=>{SFX.click();goMap();};
  $$('.sndB').forEach(b=>b.onclick=()=>{audioInit();setSound(!SAVE.sound);});setSound(SAVE.sound);
