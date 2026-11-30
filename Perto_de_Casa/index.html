@@ -203,7 +203,7 @@ body.dl .help{display:none}
 <div class="ovl" id="urnaO"><div class="card" id="urnaC"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>window.THREE||document.write('<script src="three.min.js?v=d9b97fc7"><\/script>')</script>
+<script>window.THREE||document.write('<script src="three.min.js?v=4112f753"><\/script>')</script>
 <script>
 (()=>{
 'use strict';
@@ -626,7 +626,7 @@ blk(escola,5,.25,1.6,'#d8cbb5',0.1,.12,-15.6);blk(escola,5,.25,1,'#d8cbb5',0.1,.
 
 // refeitório (cutaway)
 const REF={x:-13,z:0};
-blk(W,14,.2,10,'',-13,.1,0,{shadow:false,mat:pbr('#cdb89a',texMadeira(),5,3,{roughness:.6})});
+blk(W,14,.05,10,'',-13,.025,0,{shadow:false,mat:pbr('#cdb89a',texMadeira(),5,3,{roughness:.6})});
 {const tile=ctex(128,128,(g,w,h)=>{g.fillStyle='#f6f2ea';g.fillRect(0,0,w,h);g.strokeStyle='#9ec3d6';g.lineWidth=3;for(let i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}g.fillStyle='#4f86b8';for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i+j)%2==0){g.beginPath();g.arc(16+i*32,16+j*32,6,0,7);g.fill();}},[6,1]);
  blk(W,14,1.5,.3,'',-13,.85,-5,{mat:mat('#fff',{map:tile})});
  const t2=tile.clone();t2.needsUpdate=true;t2.repeat.set(4,1);blk(W,.3,1.5,10,'',-20,.85,0,{mat:mat('#fff',{map:t2})});}
@@ -634,18 +634,18 @@ for(const [x,z] of [[-20,-5],[-6,-5],[-20,5],[-6,5]])part(W,cyl(.15,.15,3.6),'#f
 blk(W,14.4,.25,.4,'#e8684a',-13,3.7,-5);blk(W,14.4,.25,.4,'#e8684a',-13,3.7,5);blk(W,.4,.25,10.4,'#e8684a',-20,3.7,0);blk(W,.4,.25,10.4,'#e8684a',-6,3.7,0);
 {const t=ctex(256,64,(g,w,h)=>{g.fillStyle='#e8684a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 40px Trebuchet MS';g.textAlign='center';g.fillText('Refeitório',w/2,46);});const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:t}));m.position.set(-13,4.3,5);W.add(m);const k=new THREE.Mesh(m.geometry,m.material);k.rotation.y=Math.PI;k.position.z=-.004;m.add(k);}
 // balcão
-blk(W,8,1.1,.7,'#c9d3db',-14,.75,-3.8);blk(W,8.2,.1,.85,'#eef2f4',-14,1.35,-3.8);
+blk(W,8,1.25,.7,'#c9d3db',-14,.675,-3.8);blk(W,8.2,.1,.85,'#eef2f4',-14,1.35,-3.8);
 for(let i=0;i<4;i++)part(W,cyl(.28,.23,.25),'#b6c0c8',-17+i*2,1.5,-3.8);
 // mesas
 const TBL=[{x:-13,z:-1.3},{x:-13,z:2.2}];
 for(const t of TBL){blk(W,5.6,.1,1.2,'#f4ede0',t.x,.78,t.z);for(const dx of[-2.5,2.5])blk(W,.12,.72,1,'#8b8f9c',t.x+dx,.4,t.z,{edges:false});
- for(const dz of[-.82,.82])blk(W,5.4,.08,.42,'#5aa6b2',t.x,.46,t.z+dz);}
+ for(const dz of[-.82,.82]){blk(W,5.4,.08,.42,'#5aa6b2',t.x,.46,t.z+dz);for(const dx of[-2.35,0,2.35])blk(W,.08,.42,.3,'#8b8f9c',t.x+dx,.21,t.z+dz,{edges:false});}}
 // cadeira da mochila (fim da mesa 1)
 blk(W,.5,.08,.5,'#e8684a',-9.6,.48,-1.3);blk(W,.5,.6,.08,'#e8684a',-9.35,.78,-1.3).rotation.y=Math.PI/2;
 for(const [dx,dz] of[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]])blk(W,.05,.46,.05,'#555',-9.6+dx,.23,-1.3+dz,{edges:false});
 const mochila=new THREE.Group();mochila.position.set(-9.6,.75,-1.3);W.add(mochila);blk(mochila,.42,.46,.26,'#6c63b5',0,0,0);blk(mochila,.3,.18,.08,'#f2b544',0,-.06,.15);
 // tabuleiros
-const trays=[];for(const [x,z] of [[-15.3,1.85],[-11.2,-.95],[-10.4,-.95],[-11.9,-1.65],[-10.8,2.55],[-11.6,2.55]]){trays.push(blk(W,.55,.04,.38,'#e5b36a',x,.85,z,{edges:false}));}
+const trays=[];for(const [x,z] of [[-15.3,1.85],[-12.6,-.95],[-10.85,-1.65],[-11.75,-1.65],[-11.05,2.55],[-11.95,2.55]]){trays.push(blk(W,.55,.04,.38,'#e5b36a',x,.85,z,{edges:false}));}
 
 // flor realista: caule, folhas, pétalas e miolo
 const PETG=new THREE.SphereGeometry(1,10,6),STEMG=new THREE.CylinderGeometry(.008,.011,1,5);const FLM={};
@@ -671,7 +671,7 @@ function tree(x,z,s=1,c='#6fae5a'){const g=new THREE.Group();g.position.set(x,0,
 tree(-1,-4.2,1.25);tree(-22,10,1.1,'#5f9e4d');tree(19,-14,1.2);tree(-23,-12,1);tree(20,14,1.1,'#7cba5e');tree(10,13.2,.9,'#5f9e4d');
 // banco sob a árvore
 function banco(x,z,ry=0,c='#4f86b8'){return bancoRipas(W,x,z,ry,2.2,c);}
-banco(-1.5,-2.2,Math.PI);banco(-6,6,Math.PI/2,'#e8684a');banco(4,-1.5,0,'#6c63b5');
+banco(-1.5,-2.2,Math.PI);banco(-4,-15.2,0,'#2f8f88');banco(-6,6,Math.PI/2,'#e8684a');banco(4,-1.5,0,'#6c63b5');
 // jardim Eleanor
 const JAR={x:13,z:6};
 {const gr=new THREE.Mesh(new THREE.CircleGeometry(6.2,48),pbr('#7fa35c',texRelva(),5,5));gr.rotation.x=-Math.PI/2;gr.position.set(JAR.x,.03,JAR.z);gr.receiveShadow=true;W.add(gr);
@@ -737,13 +737,13 @@ const signTex=(txt,bg,fg,w=512,h=96,font=40)=>ctex(w,h,(g)=>{g.fillStyle=bg;g.fi
 function sign(par,txt,bg,fg,x,y,z,w,h,ry=0){const mt=new THREE.MeshBasicMaterial({map:signTex(txt,bg,fg)});const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mt);m.position.set(x,y,z);m.rotation.y=ry;par.add(m);const k=new THREE.Mesh(m.geometry,mt);k.rotation.y=Math.PI;k.position.z=-.004;m.add(k);return m;}
 // sala do 7.º 1 (em corte)
 const SALA={x:-17,z:-11};
-blk(W,10,.2,7,'',-17,.1,-11,{shadow:false,mat:pbr('#d2b48c',texMadeira(),4,3,{roughness:.6})});
+blk(W,10,.05,7,'',-17,.025,-11,{shadow:false,mat:pbr('#d2b48c',texMadeira(),4,3,{roughness:.6})});
 blk(W,.3,1.5,7,'#f6efe2',-22,.85,-11);blk(W,10,1.5,.3,'#f6efe2',-17,.85,-14.5);
 blk(W,.08,1.1,3.6,'#2f4f45',-21.8,1.75,-11);
 sign(W,'Sala do 7.º 1','#6c63b5','#fff',-17,2.3,-7.5,3,.6);
 for(const [x,z] of[[-22,-14.5],[-12,-14.5],[-12,-7.5],[-22,-7.5]])part(W,cyl(.12,.12,2.6),'#f1e3c6',x,1.3,z);
-const DESKS=[];for(const x of[-19.5,-17,-14.5])for(const z of[-13,-11,-9]){blk(W,.7,.06,1.1,'#e5c79b',x,.74,z);blk(W,.06,.7,.9,'#8b8f9c',x,.37,z,{edges:false});blk(W,.42,.06,.42,'#5aa6b2',x+.62,.46,z,{edges:false});DESKS.push([x,z]);}
-blk(W,1.4,.06,.8,'#c9a66b',-20.8,.8,-9.2);
+const DESKS=[];for(const x of[-19.5,-17,-14.5])for(const z of[-13,-11,-9]){blk(W,.7,.06,1.1,'#e5c79b',x,.74,z);blk(W,.06,.7,.9,'#8b8f9c',x,.37,z,{edges:false});blk(W,.42,.06,.42,'#5aa6b2',x+.62,.46,z,{edges:false});for(const [a,b] of[[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]])blk(W,.035,.43,.035,'#8b8f9c',x+.62+a,.215,z+b,{edges:false});DESKS.push([x,z]);}
+blk(W,1.4,.06,.8,'#c9a66b',-20.8,.8,-9.2);for(const [dx,dz] of[[-.62,-.34],[.62,-.34],[-.62,.34],[.62,.34]])blk(W,.05,.77,.05,'#555',-20.8+dx,.4,-9.2+dz,{edges:false});
 // passeio do outro lado da rua
 {const km=pbr('#d8d4cc',texReboco(),60,.2,{roughness:.85});for(const z of[19.95,24.25]){const k=new THREE.Mesh(box(240,.13,.2),km);k.position.set(0,.065,z);k.receiveShadow=true;W.add(k);}
  const st=new THREE.MeshStandardMaterial({color:'#efefea',roughness:.7});for(let i=0;i<7;i++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.5,4.1),st);s.rotation.x=-Math.PI/2;s.position.set(1+i*1,.024,22.1);s.receiveShadow=true;W.add(s);}}
@@ -752,7 +752,7 @@ blk(W,1.4,.06,.8,'#c9a66b',-20.8,.8,-9.2);
 const PAR={x:12,z:19.2};
 {const g=new THREE.Group();g.position.set(PAR.x,0,PAR.z);W.add(g);blk(g,3.4,.12,1.5,'#2f8f88',0,2.5,0);for(const x of[-1.6,1.6])blk(g,.1,2.5,.1,'#3d3a48',x,1.25,-.6,{edges:false});
  const gl=new THREE.Mesh(box(3.2,1.8,.05),new THREE.MeshBasicMaterial({color:0xbfe3ea,transparent:true,opacity:.35}));gl.position.set(0,1.4,-.62);g.add(gl);
- blk(g,2.6,.1,.45,'#e5b36a',0,.5,-.35);sign(g,'Paragem · Autocarro 7','#2f8f88','#fff',0,2.75,.2,2.6,.42);}
+ blk(g,2.6,.1,.45,'#e5b36a',0,.5,-.35);for(const x of[-1.1,1.1])blk(g,.08,.45,.35,'#3d3a48',x,.225,-.35,{edges:false});sign(g,'Paragem · Autocarro 7','#2f8f88','#fff',0,2.75,.2,2.6,.42);}
 // mercearia e carrinha
 sign(bairro,'Mercearia Ilídio','#e8684a','#fff',28,3.4,27.35,4.2,.85);
 for(let i=0;i<4;i++){blk(bairro,.7,.4,.5,'#a8743f',26.6+i*.85,.45,26.9);for(let j=0;j<3;j++)part(bairro,sph(.11,8,6),pick(['#e8684a','#f2b544','#7cc16b']),26.4+i*.85+j*.2,.72,26.9,{outline:false});}
@@ -765,18 +765,18 @@ const rampa=new THREE.Group();rampa.position.set(24.5,0,25.6);W.add(rampa);{cons
 rampa.visible=false;
 // associação de moradores (em corte)
 const ASS={x:31,z:-3};
-blk(W,12,.25,10,'',31,.125,-3,{shadow:false,mat:pbr('#b9936a',texMadeira(),5,4,{roughness:.6})});
+blk(W,12,.06,10,'',31,.03,-3,{shadow:false,mat:pbr('#b9936a',texMadeira(),5,4,{roughness:.6})});
 blk(W,.3,1.5,10,'#f2c79b',37,.85,-3);blk(W,12,1.5,.3,'#f2c79b',31,.85,-8);
 {const cs=[0xe8684a,0xf2b544,0x6c63b5,0x2f8f88,0x7cc16b,0x4f86b8];for(let i=0;i<6;i++){const v=new THREE.Mesh(box(.08,1.4,1.3),new THREE.MeshBasicMaterial({color:cs[i],transparent:true,opacity:.75}));v.position.set(37.05,2.4,-7.2+i*1.5+.5);W.add(v);}
  blk(W,.2,.15,9.6,'#3d3a48',37.05,3.2,-3,{edges:false});blk(W,.2,.15,9.6,'#3d3a48',37.05,1.65,-3,{edges:false});}
 sign(W,'Associação de Moradores do Alto da Fonte','#2f8f88','#fff',25.1,2.6,3.3,4.6,.55,Math.PI/2);part(W,cyl(.06,.06,2.4,6),'#3d3a48',25.1,1.2,3.3,{outline:false});
 for(const [x,z] of[[25,-8],[37,-8],[37,2],[25,2]])part(W,cyl(.15,.15,3.4),'#f1e3c6',x,1.7,z);
-const prensa=new THREE.Group();prensa.position.set(35.4,0,-6.6);W.add(prensa);blk(prensa,1.2,1,.8,'#3d3a48',0,.75,0);blk(prensa,.9,.12,.6,'#9aa3ad',0,1.32,0);part(prensa,cyl(.05,.05,1.2,8),'#9aa3ad',0,1.6,0,{outline:false}).rotation.z=Math.PI/2;part(prensa,new THREE.TorusGeometry(.35,.04,6,16),'#e8684a',.65,1.6,0,{outline:false}).rotation.y=Math.PI/2;
+const prensa=new THREE.Group();prensa.position.set(35.4,0,-6.6);W.add(prensa);blk(prensa,1.2,1.2,.8,'#3d3a48',0,.65,0);blk(prensa,.9,.12,.6,'#9aa3ad',0,1.32,0);part(prensa,cyl(.05,.05,1.2,8),'#9aa3ad',0,1.6,0,{outline:false}).rotation.z=Math.PI/2;part(prensa,new THREE.TorusGeometry(.35,.04,6,16),'#e8684a',.65,1.6,0,{outline:false}).rotation.y=Math.PI/2;
 blk(W,2.6,.08,1,'#c9a66b',34.3,.85,-2.5);for(const dz of[-.35,.35])blk(W,.08,.75,.08,'#555',34.3,.45,-2.5+dz,{edges:false});
-for(let r=0;r<2;r++)for(let i=0;i<5;i++){const x=28.6+r*1.6,z=-6+i*1.5;blk(W,.45,.06,.45,'#e8684a',x,.5,z,{edges:false});blk(W,.06,.5,.45,'#e8684a',x-.2,.75,z,{edges:false});}
+for(let r=0;r<2;r++)for(let i=0;i<5;i++){const x=28.6+r*1.6,z=-6+i*1.5;blk(W,.45,.06,.45,'#e8684a',x,.47,z,{edges:false});for(const [a,b] of[[-.19,-.19],[.19,-.19],[-.19,.19],[.19,.19]])blk(W,.035,.44,.035,'#3d3a48',x+a,.22,z+b,{edges:false});blk(W,.06,.5,.45,'#e8684a',x-.2,.72,z,{edges:false});}
 const urna=new THREE.Group();urna.position.set(34.3,.9,-2.5);W.add(urna);blk(urna,.55,.55,.45,'#c9e3ea',0,.28,0);blk(urna,.3,.03,.05,'#2b2233',0,.56,0,{edges:false});urna.visible=false;
 // degrau da associação
-blk(W,.5,.25,3,'#cdbb9a',24.75,.125,-3);
+blk(W,.5,.06,3,'#cdbb9a',24.75,.03,-3);
 // palco para a Noite dos Direitos
 const palco=new THREE.Group();palco.position.set(2,0,-4.5);W.add(palco);
 blk(palco,7,.6,3,'#6b4b3a',0,.3,0);blk(palco,7.2,.12,3.2,'#c8673f',0,.62,0);
@@ -941,7 +941,7 @@ function person(o){
  mergeStatic(g,new Set([...P.lids,...(P.mouth?P.mouth.children:[]),...(P.book?[P.book]:[])]));
  const gl=mkGlow();g.add(gl);P.glow=gl;gl.scale.setScalar(1/(1/s));
  g.traverse(m=>{m.userData.P=P;});
- P.seatY=.52/s-.9;
+ P.seatY=.54/s-.9;
  if(o.wheel||o.seated)setSeat(P,true);
  W.add(g);PEOPLE.push(P);PICK.push(g);return P;}
 
@@ -1213,18 +1213,18 @@ function mkCast(){
  nm('kiko',{name:'Kiko',role:'Irmão do Rafael · 7 anos',color:'#e8684a',kid:1,h:.72,skin:sk(2),hair:'#2b1d16',hairS:'curly',shirt:'#f2b544',pants:'#3d3a48',pitch:820});
  nm('lua',{name:'Lua',role:'Irmã do Rafael · 5 anos',color:'#e58fb0',kid:1,h:.65,skin:sk(2),hair:'#2b1d16',hairS:'bun',shirt:'#e58fb0',pants:'#6c63b5',pitch:900});
  const F=[
-  ['Rui','8.º 1',2,8,'wave','Viste o jogo ontem? Foi de loucos!'],['Sofia','7.º 2',-11.8,3.02,'drop','Estou a estudar para Ciências… ups, o livro!',1,Math.PI],
+  ['Rui','8.º 1',2,8,'wave','Viste o jogo ontem? Foi de loucos!'],['Sofia','7.º 2',-11.95,3.02,'drop','Estou a estudar para Ciências… ups, o livro!',1,Math.PI],
   ['Joana','6.º 3',-3,4,'sneeze','Atchim! Desculpa, é da constipação.'],['Martim','8.º 2',9,-7,'jump','Viste o meu remate?'],
   ['Afonso','8.º 2',11,-10,'laugh','O cão roubou outra vez a bola!'],['Dona Celeste','avó do Martim',2,14.5,'wave','Vim buscar o meu neto. Está sempre atrasado!',0,0,{adult:1,hair:'#d8d8d8'}],
-  ['Kiara','7.º 2',7,5.5,'spin','Estou a ensaiar a dança para a Noite dos Direitos!'],['Duarte','9.º 1',-6,5.6,'stretch','Mais uma aula destas e adormeço…',1,Math.PI/2],
-  ['Lara','9.º 1',-10.6,3.02,'nod','O wi-fi aqui não pega nada.',1,Math.PI],['Bruno','6.º 3',12,-6,'jump','Passa a bola! Passa!'],
+  ['Kiara','7.º 2',7,5.5,'spin','Estou a ensaiar a dança para a Noite dos Direitos!'],['Duarte','9.º 1',-5.9,5.6,'stretch','Mais uma aula destas e adormeço…',1,Math.PI/2],
+  ['Lara','9.º 1',-11.05,3.02,'nod','O wi-fi aqui não pega nada.',1,Math.PI],['Bruno','6.º 3',12,-6,'jump','Passa a bola! Passa!'],
   ['Matilde','8.º 1',-1,6.5,'laugh','Sabias que a Dona Fátima sabe o nome de toda a gente?'],['Prof. Vasco','Educação Física',8.5,-3.6,'whistle','Atenção ao campo, malta!',0,Math.PI,{adult:1}],
   ['Rita','5.º 2',1.5,9.5,'wave','Gosto do teu boné… ou do que tiveres na cabeça!'],['Hugo','9.º 2',-8,-6,'sneeze','Atchim! Quem abriu a janela?'],
   ['Inês Mbaló','Treinadora · enfermeira',4.5,17.3,'wave','Treino às seis no campo do bairro! Quem vem?',0,Math.PI,{adult:1}],
   ['Sr. Ernesto','Estafeta',-12,17.6,'nod','Tenho uma entrega para a secretaria. Onde é?',0,Math.PI/2,{adult:1,acc:'cap'}],
   ['Yara','6.º 1',6.6,-13.6,'spin','Estou à espera que o elevador seja arranjado. Há um mês!'],['Leandro','5.º 1',-9,11,'drop','O meu cromo raro! Onde caiu?'],
   ['Carla','mãe do Rui',-3.5,17.3,'wave','Bom fim de tarde!',0,Math.PI,{adult:1}],['Mateus','8.º 3',13,-11,'stretch','Aquecimento! Um, dois…'],
-  ['Bia','5.º 3',-2.2,-2.6,'nod','Este banco é o melhor da escola.',1,Math.PI],['Sr. Alberto','Vizinho',-7,26.6,'wave','Boa tarde! Já viu as luzes de Natal?',0,Math.PI,{adult:1}],
+  ['Bia','5.º 3',-2.35,-2.3,'nod','Este banco é o melhor da escola.',1,Math.PI],['Sr. Alberto','Vizinho',-7,26.6,'wave','Boa tarde! Já viu as luzes de Natal?',0,Math.PI,{adult:1}],
   ['Teresa','Vizinha',16,26.2,'sneeze','Atchim! Este frio de dezembro…',0,Math.PI,{adult:1,acc:'headscarf'}]];
  const giftSeed={'Dona Celeste':1,'Matilde':1,'Sr. Alberto':1};
  CH.fig=[];
@@ -1678,7 +1678,7 @@ const speakersFor=(id,label,need)=>[...(CH[id]?[spk(id,label,need)]:[]),spkDupla
 const CHAPS={};
 /* ===== CAPÍTULO 1 ===== */
 CHAPS[1]={titulo:'A cadeira vazia',quando:'Segunda-feira, 7 de dezembro · fim de tarde',arts:[1,2,26],cam:[-6,0],me:[1,8],
- day:M(BASE,{nadia:[-15.3,1.38,0,{seated:1}],beatriz:[-10.4,-2.12,0,{seated:1}],goncalo:[-11.3,-2.12,0,{seated:1}],fatima:[-13.2,-4.55,0],leonor:[-4,-15.1,0,{seated:1}],tiago:[-12.6,-.48,Math.PI,{seated:1}]}),
+ day:M(BASE,{nadia:[-15.3,1.38,0,{seated:1}],beatriz:[-10.85,-2.12,0,{seated:1}],goncalo:[-11.75,-2.12,0,{seated:1}],fatima:[-13.2,-4.55,0],leonor:[-4,-15.1,0,{seated:1}],tiago:[-12.6,-.48,Math.PI,{seated:1}]}),
  night:{nadia:[JAR.x+.2,JAR.z-2.4,0],mira:[JAR.x+1.2,JAR.z-2.3,0],beatriz:[JAR.x-3,JAR.z-1.2,1],goncalo:[JAR.x-3.4,JAR.z+.2,1.2],helena:[JAR.x-1,JAR.z+2.6,3],fatima:[JAR.x+2.6,JAR.z+2.2,-2.4],tomas:[JAR.x+3.6,JAR.z+.3,-1.6],leonor:[JAR.x-2.2,JAR.z+2,2.4],rafael:[JAR.x+3,JAR.z-1.2,-1],antonio:[JAR.x+1,JAR.z+3.2,3]},
  nightMe:[JAR.x-1.5,JAR.z+4.5],nightCam:[JAR.x,JAR.z],
  pergunta:'o que se passa com a Nadia?',resposta:'A Nadia está a ser posta de parte por ser nova e falar outra língua. Isso vai contra o Artigo 2.',
@@ -1727,7 +1727,7 @@ function c1Dilema(){C.cine=.12;const n=CH.nadia,b=CH.beatriz;
   {p:'eu',t:'Escolhe. Ao lado de cada opção vês quem vai sentir a tua escolha.',ch:[
    {t:'Sentar-me ao lado da Nadia, noutra mesa',faces:[['N','#f2b544']],go:()=>{state.flags.c1='A';return[{act:cb=>{moveTo(n,-15.3,3.4,()=>{n.g.position.set(-15.3,0,3.02);n.g.rotation.y=Math.PI;setSeat(n,true);});moveTo(G,-14.4,3.2,()=>{G.g.position.set(-14.4,0,3.02);G.g.rotation.y=Math.PI;if(!G.wheel)setSeat(G,true);setTimeout(cb,300);});moveTo(DUP,-13,4.4);}},
      {p:'nadia',t:'<i>(surpreendida, fecha o livro)</i> …Sabes jogar xadrez?'},{p:'eu',t:'',ch:[{t:'«Mal. Ensinas-me?»',go:[{p:'nadia',t:'<i>(ri-se pela primeira vez)</i> Ok. Primeira lição: o cavalo anda em L.'}]},{t:'«Não, mas gosto do teu desenho da ponte.»',go:[{p:'nadia',t:'É a ponte da minha cidade. Um dia quero desenhar pontes a sério.'}]}]},{fn:()=>laco('nadia')}];}},
-   {t:'Tirar a mochila da cadeira e chamar a Nadia',faces:[['N','#f2b544'],['B','#e58fb0']],go:()=>{state.flags.c1='B';return[{act:cb=>{moveTo(G,-9.6,-.4,()=>{mochila.position.set(-8.9,.15,-.6);SFX.drop(300);setTimeout(cb,300);});}},
+   {t:'Tirar a mochila da cadeira e chamar a Nadia',faces:[['N','#f2b544'],['B','#e58fb0']],go:()=>{state.flags.c1='B';return[{act:cb=>{moveTo(G,-9.6,-.4,()=>{mochila.position.set(-8.9,.28,-.6);SFX.drop(300);setTimeout(cb,300);});}},
      {p:'beatriz',t:'Ei! Isso é meu!'},{p:'nadia',t:'<i>(senta-se devagar, sem olhar para ninguém)</i> …Thank you. Obrigada.'},{fn:()=>{n.g.position.set(-9.6,0,-1.3);n.g.rotation.y=-Math.PI/2;setSeat(n,true);laco('nadia');}}];}},
    {t:'Perguntar à Beatriz porque acha estranho',faces:[['B','#e58fb0']],go:()=>{state.flags.c1='C';return[{p:'eu',t:'«Beatriz, porque é que achas que ia ser estranho?»'},{p:'beatriz',t:'<i>(cora)</i> Eu… eu também não sei falar com ela. Pronto.'},{fn:()=>{addCarta('Eu também não sei falar com ela.','Beatriz','sentimento',null,'c1c');laco('beatriz');}},{p:'nadia',t:'<i>(ouviu tudo)</i> Eu também não sei falar contigo. Podemos não saber juntas?'}];}},
    {t:'Não fazer nada',faces:[],go:()=>{state.flags.c1='D';const f=CH.fatima?'fatima':'joaquim';return[{act:cb=>{moveTo(n,-15.3,3.4,()=>{n.g.position.set(-15.3,0,1.38);n.g.rotation.y=0;setSeat(n,true);cb();});}},
