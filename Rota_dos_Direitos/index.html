@@ -874,12 +874,21 @@ function kartSide(c,x,y,s,col,num){ // kart visto de lado, a andar para a direit
 }
 function kartTop(c,x,y,h,s,col){c.save();c.translate(x,y);c.rotate(h);c.scale(s,s);c.fillStyle='rgba(0,0,0,.3)';c.fillRect(-2.6,-1.5,5.8,3.4);c.fillStyle='#1d1d1d';c.fillRect(-2.5,-2.1,1.5,0.9);c.fillRect(-2.5,1.2,1.5,0.9);c.fillRect(1.3,-2.1,1.5,0.9);c.fillRect(1.3,1.2,1.5,0.9);c.fillStyle=col;c.beginPath();c.moveTo(3.3,0);c.lineTo(1.6,-1.5);c.lineTo(-2.8,-1.5);c.lineTo(-2.8,1.5);c.lineTo(1.6,1.5);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(-0.5,0,0.95,0,7);c.fill();c.restore();}
 const KCOL=['#e8452a','#2f62d8','#13917f','#b23fa0'];
-// avião de carga C-130 visto de lado (nariz à direita). L = comprimento em píxeis; ramp = 0 (fechada) a 1 (aberta)
+// avião de carga C-130 visto de lado (nariz à direita). L = comprimento em píxeis.
+// A rampa traseira roda à volta da dobradiça (fim do chão de carga): 0 = fechada (é a parte de baixo da cauda), 1 = aberta e apoiada no chão.
+const RAMP={hx:12,hy:-3,len:14.2,closed:0.686,open:-0.345};
+const rampAng=r=>RAMP.closed+(RAMP.open-RAMP.closed)*r;
+// ponto em cima da rampa (f=0 na dobradiça, f=1 na ponta), em coordenadas do ecrã
+function rampPt(x,y,L,ramp,f,pitch){const u=L/100,a=rampAng(ramp);const lx=RAMP.hx*u-f*RAMP.len*u*Math.cos(a)+1.1*u*Math.sin(a),ly=RAMP.hy*u-f*RAMP.len*u*Math.sin(a)-1.1*u*Math.cos(a);const p=-(pitch||0),cs=Math.cos(p),sn=Math.sin(p);return [x+lx*cs-ly*sn,y+lx*sn+ly*cs];}
+function c130Ramp(c,x,y,L,ramp,pitch){
+  const u=L/100;c.save();c.translate(x,y);c.rotate(-(pitch||0));c.translate(RAMP.hx*u,RAMP.hy*u);c.rotate(rampAng(ramp));
+  c.fillStyle=ramp<0.02?'#7f8b90':'#5f6b70';c.fillRect(-RAMP.len*u,-1.1*u,RAMP.len*u,2.2*u);
+  if(ramp>0.02){c.fillStyle='#4a5559';for(let k=1;k<5;k++)c.fillRect(-RAMP.len*u*k/5,-1.1*u,0.45*u,2.2*u);}
+  c.restore();
+}
 function c130(c,x,y,L,ramp,prop,pitch){
   c.save();c.translate(x,y);c.rotate(-(pitch||0));const u=L/100;
   const body='#8b979c',dark='#5f6b70',light='#b7c2c6';
-  // rampa traseira (por baixo da cauda), articulada em (8,-4)
-  c.save();c.translate(10*u,-3*u);c.rotate(ramp*0.5);c.fillStyle=dark;c.fillRect(-16*u,-1.2*u,16*u,2.4*u);c.restore();
   // fuselagem
   c.fillStyle=body;c.beginPath();
   c.moveTo(10*u,-3*u);c.lineTo(88*u,-3*u);c.quadraticCurveTo(100*u,-3*u,100*u,-9*u);c.quadraticCurveTo(99*u,-15*u,90*u,-17*u);
@@ -900,6 +909,8 @@ function c130(c,x,y,L,ramp,prop,pitch){
   c.fillStyle=dark;c.beginPath();c.ellipse(52*u,-3*u,11*u,3*u,0,0,7);c.fill();
   c.fillStyle='#1d1d1d';for(const wx of [46,58,90]){c.beginPath();c.arc(wx*u,-0.6*u,2.4*u,0,7);c.fill();}
   c.fillStyle='#fff';c.font=`bold ${3.2*u}px system-ui`;c.textAlign='left';c.fillText('ROTA DOS DIREITOS',30*u,-6.5*u);
+  // porão de carga à vista quando a rampa está aberta
+  if(ramp>0.02){c.globalAlpha=Math.min(1,ramp*2.5);c.fillStyle='#2b3336';c.beginPath();c.moveTo(12*u,-3*u);c.lineTo(1.6*u,-12.2*u);c.quadraticCurveTo(4*u,-14.2*u,9*u,-14.6*u);c.lineTo(17*u,-14.6*u);c.lineTo(17*u,-3*u);c.closePath();c.fill();c.globalAlpha=1;}
   c.restore();
 }
 // mapa simplificado do Atlântico Norte (lon, lat)
@@ -1000,35 +1011,47 @@ function eiffelSide(c,x,base,h){c.save();c.strokeStyle='#2b2f45';c.fillStyle='#2
 // ---------- avião C-130 entre países ----------
 function c130Scene(fromC,toC,onEnd){
   const km=Math.round(geoDist(fromC.lat,fromC.lon,toC.lat,toC.lon)/100)*100;const atl=fromC.id==='ny'||toC.id==='ny';
-  playScene({dur:19,onEnd,caps:[
+  playScene({dur:23,onEnd,caps:[
     {t0:0,title:'Os karts sobem para o avião',sub:'Um avião de carga C-130 Hercules leva os quatro karts de '+fromC.n+' para '+toC.n+'.'},
-    {t0:7,title:'Descolagem!',sub:'',say:false},
+    {t0:6,title:'Rampa fechada. Descolagem!',sub:'',say:false},
     {t0:10,title:fromC.n+' → '+toC.n,sub:'Cerca de '+km.toLocaleString('pt-PT')+' km'+(atl?' sobre o oceano Atlântico.':' sobre a Europa.')},
-    {t0:15.5,title:'Bem-vindos a '+toC.n+'!',sub:toC.pais+' '+toC.flag}],
+    {t0:15.5,title:'Aterragem em '+toC.n,sub:toC.pais+' '+toC.flag,say:false},
+    {t0:18.6,title:'Bem-vindos a '+toC.n+'!',sub:'Com o avião parado, a rampa abre e os karts saem.'}],
     draw(c,t,W,H){
       const L=Math.min(W*0.62,700),gy=H*0.72;
       const ground=(off)=>{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8ec5e8');g.addColorStop(1,'#d8eef9');c.fillStyle=g;c.fillRect(0,0,W,H);
         for(let j=0;j<6;j++)cloud(c,((j*230-off*0.2)%(W+300)+W+300)%(W+300)-150,H*(0.12+(j%3)*0.08),0.9+(j%2)*0.4,0.85);
         c.fillStyle='#7b8b6b';c.fillRect(0,gy+18,W,H);c.fillStyle='#5d6166';c.fillRect(0,gy-4,W,30);c.fillStyle='#fff';for(let x=((-off)%80+80)%80-80;x<W;x+=80)c.fillRect(x,gy+9,40,4);};
+      const u=L/100,ks=Math.max(0.9,L/420),gc=gy+1.8*u; // gc: altura do chão para as rodas
+      const kart=(x,y,ang,j,flip)=>{c.save();c.translate(x,y);c.rotate(ang);if(flip)c.scale(-1,1);kartSide(c,0,-5.5*ks,ks,KCOL[j],j+1);c.restore();};
+      // caminho de um kart: chão -> ponta da rampa -> dobradiça -> dentro do porão (v de 0 a 1)
+      const onPath=(px,py,ramp,v,j,flip)=>{const E=rampPt(px,py,L,ramp,1,0),Hg=rampPt(px,py,L,ramp,0,0),ang=Math.atan2(Hg[1]-E[1],Hg[0]-E[0]);
+        if(v<0.55){const x=-90+(v/0.55)*(E[0]+90);kart(x,gc,0,j,flip);}
+        else if(v<0.85){const w=(v-0.55)/0.3;kart(E[0]+(Hg[0]-E[0])*w,E[1]+(Hg[1]-E[1])*w,ang,j,flip);}
+        else{const w=(v-0.85)/0.15;kart(Hg[0]+w*6*u,Hg[1],0,j,flip);}};
       if(t<10){
-        let px=W*0.32,py=gy,pitch=0,ramp=1,off=0;
-        if(t>5.5)ramp=1-clamp((t-5.5)/1.2,0,1);
-        if(t>7){const u=t-7;off=u*u*120;pitch=clamp((u-1.6)*0.25,0,0.22);py=gy-Math.max(0,u-1.6)**2*90;px+=Math.max(0,u-1.6)**2*40;}
+        // 0 a 6 s: rampa aberta, os karts sobem; 6 a 7 s: a rampa fecha; depois descola (sempre com a rampa fechada)
+        let px=W*0.32,py=gy,pitch=0,off=0;
+        const ramp=t<6?1:1-clamp((t-6)/1,0,1);
+        if(t>7.3){const w=t-7.3;off=w*w*120;pitch=clamp((w-1.4)*0.25,0,0.22);py=gy-Math.max(0,w-1.4)**2*90;px+=Math.max(0,w-1.4)**2*40;}
         ground(off);
-        // karts a entrar pela rampa (por trás do avião)
-        for(let j=0;j<4;j++){const start=0.6+j*1.05,u=clamp((t-start)/1.6,0,1);if(t>7)continue;const rx=px+10*L/100,hx=px-6*L/100;
-          let kx=-60+u*(hx+60),ky=gy-6;if(u>0.75){const v=(u-0.75)/0.25;kx=hx+v*(rx-hx+L*0.12);ky=gy-6-v*L*0.03;}if(u>=1)continue;kartSide(c,kx,ky,Math.max(0.9,L/420),KCOL[j],j+1);}
+        c130Ramp(c,px,py,L,ramp,pitch);
+        if(t<7.3)for(let j=0;j<4;j++){const v=(t-0.4-j*1.2)/1.8;if(v<=0||v>=1)continue;onPath(px,py,ramp,v,j,false);}
         c130(c,px,py,L,ramp,t,pitch);
       } else if(t<15.5){
         const P=mapView(W,H*0.86,atl?-82:-6,atl?16:14,atl?32:40,atl?58:52);drawWorld(c,W,H,P);
-        const u=ease((t-10)/5);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2.5;c.setLineDash([7,7]);c.beginPath();for(let s=0;s<=u;s+=0.01){const q=arcPath(P,fromC,toC,s);s?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);}c.stroke();c.setLineDash([]);
+        const w=ease((t-10)/5);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2.5;c.setLineDash([7,7]);c.beginPath();for(let q=0;q<=w;q+=0.01){const p=arcPath(P,fromC,toC,q);q?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}c.stroke();c.setLineDash([]);
         cityDot(c,P,fromC.lon,fromC.lat,fromC.n,fromC.col,false);cityDot(c,P,toC.lon,toC.lat,toC.n,toC.col,true);
-        const q=arcPath(P,fromC,toC,u),q2=arcPath(P,fromC,toC,Math.min(1,u+0.01));planeTop(c,q[0],q[1],Math.atan2(q2[1]-q[1],q2[0]-q[0]),Math.min(W,H)/26);
+        const q=arcPath(P,fromC,toC,w),q2=arcPath(P,fromC,toC,Math.min(1,w+0.01));planeTop(c,q[0],q[1],Math.atan2(q2[1]-q[1],q2[0]-q[0]),Math.min(W,H)/26);
         for(let j=0;j<5;j++)cloud(c,((j*300-(t-10)*120)%(W+400)+W+400)%(W+400)-200,H*(0.15+j*0.15),1.4,0.25);
       } else {
-        const u=t-15.5;ground(0);
-        const land=clamp(u/1.6,0,1);const px=W*0.32-(1-ease(land))*W*0.5,py=gy-(1-land)**2*H*0.35;const ramp=clamp((u-1.9)/0.8,0,1);
-        for(let j=0;j<4;j++){const v=clamp((u-2.4-j*0.15)/0.9,0,1);if(v<=0)continue;const hx=px-6*L/100;kartSide(c,hx-v*(W*0.35+j*60),gy-6,Math.max(0.9,L/420),KCOL[j],j+1);}
+        // aterra com a rampa fechada, trava até parar e só então abre a rampa para os karts saírem
+        const w=t-15.5;const land=clamp(w/1.6,0,1),roll=clamp((w-1.6)/1.2,0,1);
+        const px=W*0.32-(1-ease(land))*W*0.5+(1-(1-roll)**2)*W*0.04,py=gy-(1-land)**2*H*0.35;
+        ground(0);
+        const ramp=clamp((w-3.1)/0.9,0,1);
+        c130Ramp(c,px,py,L,ramp,(1-land)*0.08);
+        for(let j=0;j<4;j++){const v=(w-4.1-j*0.75)/2;if(v<=0||v>=1)continue;onPath(px,py,ramp,1-v,j,true);}
         c130(c,px,py,L,ramp,t,(1-land)*0.08);
       }
     }});
@@ -1145,7 +1168,7 @@ function drawLandmark(c,k,P,t,sc){
 }
 
 // ---------- fluxo do jogo: menus, mapas, chegada, quiz, viagens e certificado ----------
-const BUILD='379b31da';
+const BUILD='e6601138';
 const MAPS={};const COLLECTED=new Set();
 const LISBOA={id:'pt',n:'Lisboa',pais:'Portugal',flag:'🇵🇹',lat:38.72,lon:-9.14,col:'#1b7f3b'};
 const SAVEKEY='rotaDosDireitos.v1';
