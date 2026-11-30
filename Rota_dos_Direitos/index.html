@@ -82,6 +82,10 @@ body.arr #attr{z-index:11;left:auto;right:8px;transform:none;top:calc(58% - 24px
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:8px}
 .opt input[type=checkbox]{width:22px;height:22px;flex:none}
+.lvl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
+.lv{text-align:left;padding:10px 12px;border-radius:12px;border:2px solid #cdd3d9;background:#fff;cursor:pointer;font-family:inherit;color:#1b2430}
+.lv b{display:block;font-size:16px}.lv small{display:block;color:#56616d;font-size:12.5px;line-height:1.3;margin-top:2px}
+.lv.on{border-color:#2f8f88;background:#e3f5f2;box-shadow:inset 0 0 0 1px #2f8f88}
 .name{width:100%;font-size:17px;padding:10px 12px;border-radius:10px;border:2px solid #cdd3d9;margin-top:4px;font-family:inherit}
 .tag{display:inline-block;background:#f2b544;border-radius:6px;padding:1px 6px;font-weight:700;font-size:13px;margin:2px 2px 0 0}
 table{border-collapse:collapse;width:100%;margin:6px 0}td{padding:5px 6px;border-bottom:1px solid #eadfcf;font-size:15px}
@@ -334,8 +338,12 @@ const LANES=[0,-1.9,1.9,-3.6];
 let RACE=null,BLOCKS=[],CONES=[],TRAFFIC=[],KARTS=[],ARTS=[];
 let zoom=3,overview=false,gps=true,autoGas=false,camX=0,camY=0,camR=0,curZ=3;
 const INPUT={gas:false,brake:false};
+// níveis: Normal e Difícil (no Difícil todos os karts andam mais depressa, os adversários erram menos e há mais cortes e trânsito)
+const NIVEIS={n:{nome:'Normal',pl:21,acc:10,ai:[18.6,20.6],aiK0:0.9,aiKs:0.0125,mis:0.12,blk:[9,15],maxB:2,traffic:34,pass:1.3,stun:1.3},
+              d:{nome:'Difícil',pl:28,acc:14,ai:[25.6,28],aiK0:0.97,aiKs:0.004,mis:0.05,blk:[7,11],maxB:2,traffic:40,pass:1.4,stun:1.5}};
+let DIFF=NIVEIS.n;
 
-function makeKart(name,color,isPlayer,lane){return {name,color,isPlayer,lane,e:null,dir:1,s:0,v:0,vmax:isPlayer?21:R(18.6,20.6),stunT:0,waitT:0,finished:false,time:0,steer:'S',choiceEdge:null,behindT:0,ignoreCar:null,blockedBy:null,mistake:isPlayer?0:0.12,uT:0,x:0,y:0,h:0};}
+function makeKart(name,color,isPlayer,lane){return {name,color,isPlayer,lane,e:null,dir:1,s:0,v:0,vmax:isPlayer?DIFF.pl:R(DIFF.ai[0],DIFF.ai[1]),stunT:0,waitT:0,finished:false,time:0,steer:'S',choiceEdge:null,behindT:0,ignoreCar:null,blockedBy:null,mistake:isPlayer?0:DIFF.mis,uT:0,x:0,y:0,h:0};}
 
 function setupRace(rd){
   seed=rd.seed;
@@ -365,7 +373,7 @@ function setupRace(rd){
   CONES=[];const zoneE=EDGES.filter(e=>e.len>25&&cand.includes(e.a)&&e!==start.e);
   for(let c=0;c<6&&zoneE.length;c++){const e=zoneE[Math.floor(rnd()*zoneE.length)];if(CONES.some(o=>o.e===e))continue;const d=e.len*(0.35+rnd()*0.3);const p=posOn(e,1,d);CONES.push({e,d,x:p.x,y:p.y,h:p.h});}
   const te=EDGES.filter(e=>e.traffic&&e.len>15);
-  TRAFFIC=[];for(let c=0;c<34;c++){TRAFFIC.push(spawnCar(te));}
+  TRAFFIC=[];for(let c=0;c<DIFF.traffic;c++){TRAFFIC.push(spawnCar(te));}
   overview=false;$('#bMap').classList.remove('sel');$('#pause').style.display='none';
   zoom=Math.max(2,Math.min(5,Math.max(W,H)/460));curZ=zoom;
   const pl=KARTS[0];camX=pl.x;camY=pl.y;camR=-Math.PI/2-pl.h;
@@ -402,7 +410,7 @@ function routeAhead(k,maxD){
   return out;
 }
 function spawnBlock(){
-  if(BLOCKS.length>=2)return;
+  if(BLOCKS.length>=DIFF.maxB)return;
   const pl=KARTS[0],tn=NODES[RACE.to.node];
   const D0=distTo(RACE.to.node);
   const base=(pl.e.len-pl.s)+D0[endNode(pl.e,pl.dir)];
@@ -437,7 +445,7 @@ function spawnBlock(){
 function kartSpeedLimit(k,dt){
   let lim=Infinity,behind=null;
   for(const c of TRAFFIC){if(c.e!==k.e||c.dir!==k.dir||c===k.ignoreCar)continue;const g=c.s-k.s;if(g>0&&g<9){lim=Math.min(lim,c.v*(g<4?0.3:1));behind=c;}}
-  if(behind){k.behindT+=dt;if(k.behindT>1.3){k.ignoreCar=behind;k.behindT=0;if(k.isPlayer)toast('Ultrapassaste o carro 👍','info',1);} else if(k.isPlayer&&k.behindT<dt*1.5)toast('🚗 Trânsito! Espera um pouco para ultrapassar','info',1.4);}
+  if(behind){k.behindT+=dt;if(k.behindT>DIFF.pass){k.ignoreCar=behind;k.behindT=0;if(k.isPlayer)toast('Ultrapassaste o carro 👍','info',1);} else if(k.isPlayer&&k.behindT<dt*1.5)toast('🚗 Trânsito! Espera um pouco para ultrapassar','info',1.4);}
   else k.behindT=0;
   k.blockedBy=null;
   for(const b of BLOCKS){if(b.e!==k.e)continue;const bs=k.dir>0?b.d:b.e.len-b.d;const g=bs-k.s;if(g>-0.5&&g<4.5+k.v*dt*2){lim=0;k.blockedBy=b;k.s=Math.min(k.s,bs-4);}}
@@ -480,8 +488,8 @@ function moveKart(k,dt){
   let target,acc;
   if(k.isPlayer&&!AUTO){
     const gas=INPUT.gas||autoGas;
-    target=INPUT.brake?0:gas?k.vmax:0;acc=INPUT.brake?-22:gas?10:-4; // sem acelerar, o kart abranda devagar
-  } else {target=k.vmax;acc=9;}
+    target=INPUT.brake?0:gas?k.vmax:0;acc=INPUT.brake?-22:gas?DIFF.acc:-4; // sem acelerar, o kart abranda devagar
+  } else {target=k.vmax;acc=DIFF.acc-1;}
   if(k.stunT>0){k.stunT-=dt;target*=0.3;}if(k.uT>0){k.uT-=dt;target*=0.4;}
   target=Math.min(target,lim);
   if(k.v<target)k.v=Math.min(target,k.v+Math.abs(acc)*dt);
@@ -490,7 +498,7 @@ function moveKart(k,dt){
   if(!k.isPlayer&&k.blockedBy&&!k.finished){k.waitT+=dt;if(k.waitT>0.8){uTurn(k);k.waitT=0;}}
   else if(!k.isPlayer)k.waitT=0;
   const prevS=k.s;k.s+=k.v*dt;
-  for(const c of CONES){if(c.e!==k.e)continue;const cs=k.dir>0?c.d:c.e.len-c.d;if(prevS<cs&&k.s>=cs){k.stunT=1.3;if(k.isPlayer){toast('🚧 Obras na rua! Abrandaste','',1.3);beep(160,0.2);}}}
+  for(const c of CONES){if(c.e!==k.e)continue;const cs=k.dir>0?c.d:c.e.len-c.d;if(prevS<cs&&k.s>=cs){k.stunT=DIFF.stun;if(k.isPlayer){toast('🚧 Obras na rua! Abrandaste','',1.3);beep(160,0.2);}}}
   let guard=0;
   while(k.s>=k.e.len&&guard++<5){
     const node=endNode(k.e,k.dir);const rest=k.s-k.e.len;
@@ -542,7 +550,7 @@ function step(dt){
   RACE.t+=dt;
   TRAFFIC.forEach(c=>moveCar(c,dt));
   KARTS.forEach(k=>moveKart(k,dt));
-  RACE.nextBlock-=dt;if(RACE.nextBlock<=0&&RACE.state==='race'){spawnBlock();RACE.nextBlock=R(9,15);}
+  RACE.nextBlock-=dt;if(RACE.nextBlock<=0&&RACE.state==='race'){spawnBlock();RACE.nextBlock=R(DIFF.blk[0],DIFF.blk[1]);}
   for(const b of BLOCKS)b.life-=dt;
   const before=BLOCKS.length;BLOCKS=BLOCKS.filter(b=>b.life>0);if(BLOCKS.length!==before)blockVer++;
   const pl=KARTS[0];
@@ -1168,7 +1176,7 @@ function drawLandmark(c,k,P,t,sc){
 }
 
 // ---------- fluxo do jogo: menus, mapas, chegada, quiz, viagens e certificado ----------
-const BUILD='e6601138';
+const BUILD='71d933f3';
 const MAPS={};const COLLECTED=new Set();
 const LISBOA={id:'pt',n:'Lisboa',pais:'Portugal',flag:'🇵🇹',lat:38.72,lon:-9.14,col:'#1b7f3b'};
 const SAVEKEY='rotaDosDireitos.v1';
@@ -1182,7 +1190,7 @@ const TRUCK={
   palais:['Os karts seguem de camião até ao bairro das Nações','Do lago Léman até à zona internacional de Genebra são cerca de 2 km. A meta é o Palácio das Nações.']
 };
 let G=freshGame();
-function freshGame(){return {v:1,name:'',ci:0,ri:0,max:0,res:{},quiz:{},arts:[],done:false,opts:{auto:false,voice:true,snd:true}};}
+function freshGame(){return {v:1,name:'',ci:0,ri:0,max:0,res:{},quiz:{},arts:[],done:false,opts:{auto:false,voice:true,snd:true,lvl:'n'}};}
 function save(){try{G.arts=[...COLLECTED];localStorage.setItem(SAVEKEY,JSON.stringify(G));}catch(e){}}
 function loadSave(){
   try{const s=JSON.parse(localStorage.getItem(SAVEKEY)||'null');
@@ -1195,6 +1203,9 @@ const keyOf=()=>G.ci+'-'+G.ri;
 const curC=()=>COUNTRIES[G.ci];
 const curR=()=>curC().races[Math.min(2,G.ri)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const lvlHtml=cur=>`<div class="lvl" role="radiogroup" aria-label="Nível"><button type="button" class="lv ${cur!=='d'?'on':''}" data-lv="n" role="radio"><b>🙂 Normal</b><small>Karts a 76 km/h. Bom para começar.</small></button><button type="button" class="lv ${cur==='d'?'on':''}" data-lv="d" role="radio"><b>🔥 Difícil</b><small>Karts a 100 km/h, adversários mais rápidos, mais cortes e trânsito.</small></button></div>`;
+function bindLvl(onPick){const bs=document.querySelectorAll('#ovBox .lv');bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b);});onPick&&onPick(b.dataset.lv);beep(660,0.04);});}
+const curLvl=()=>{const b=document.querySelector('#ovBox .lv.on');return b?b.dataset.lv:'n';};
 const starStr=(n,m)=>'★'.repeat(n)+'☆'.repeat(Math.max(0,m-n));
 
 // ---------- mapas (carregados um a um, só quando são precisos) ----------
@@ -1267,6 +1278,7 @@ function title(){
 <p class="sub">Corrida de karts pelas ruas verdadeiras de Nova Iorque, Genebra e Paris</p>
 <p>Em 1947 e 1948, a <b>Declaração Universal dos Direitos Humanos</b> foi escrita e aprovada nestas três cidades. Conduz o teu kart nas <b>9 corridas</b>, apanha os <b>30 artigos</b> pelo caminho e descobre os lugares onde a história aconteceu.</p>
 <label for="pName"><b>Nome do piloto</b></label><input class="name" id="pName" maxlength="24" autocomplete="off" placeholder="Escreve o teu nome" value="${esc(nm)}">
+<p style="margin:10px 0 0"><b>Nível</b> <span class="sub">(podes mudar antes de cada corrida)</span></p>${lvlHtml(op.lvl)}
 <div class="opt"><input type="checkbox" id="oVoice" ${op.voice?'checked':''}><label for="oVoice">Narração com voz (se o aparelho tiver voz em português)</label></div>
 <div class="opt"><input type="checkbox" id="oSnd" ${op.snd?'checked':''}><label for="oSnd">Sons do jogo</label></div>
 <div class="opt"><input type="checkbox" id="oAuto" ${op.auto?'checked':''}><label for="oAuto">O kart acelera sozinho (mais fácil em tablets e telemóveis)</label></div>
@@ -1280,11 +1292,12 @@ ${hasSave&&s.max>0?'<button class="go alt" data-a="pick">🏁 Escolher uma corri
     skip:()=>{takeOpts(null);countryCard();},
     pick:()=>{takeOpts(s);pickRace();}
   });
+  bindLvl();
   const inp=$('#pName');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#ovBox .go');b&&b.click();}});
 }
 function takeOpts(s){
   const name=($('#pName').value||'').trim().slice(0,24);
-  const opts={voice:$('#oVoice').checked,snd:$('#oSnd').checked,auto:$('#oAuto').checked};
+  const opts={voice:$('#oVoice').checked,snd:$('#oSnd').checked,auto:$('#oAuto').checked,lvl:curLvl()};
   if(s){G=s;COLLECTED.clear();(s.arts||[]).forEach(n=>COLLECTED.add(n));}
   else{G=freshGame();COLLECTED.clear();}
   G.name=name;G.opts=opts;applyOpts();save();
@@ -1322,8 +1335,10 @@ function raceBrief(){
   showOv(`<p class="sub">${C.flag} ${esc(C.n)} · Corrida ${G.ri+1} de 3</p><h2>De ${esc(fp.short)} até ${esc(tp.n)}</h2>
 <p>Chega à 🏁 antes dos adversários e apanha pelo caminho os artigos:</p><div>${r.arts.map(n=>artTag(n)+(COLLECTED.has(n)?' ✔':'')).join(' ')}</div>
 <p>Adversários:</p>${RIVHTML}
+<p style="margin:10px 0 0"><b>Nível</b></p>${lvlHtml(G.opts.lvl)}
 ${first?'<h3>Como se joga</h3>'+HELP:'<details><summary><b>Como se joga</b></summary>'+HELP+'</details>'}
 <button class="go" data-a="go">▶ Partir!</button><button class="go alt" data-a="menu">☰ Menu inicial</button>`,{go:startRace,menu:title});
+  bindLvl(v=>{G.opts.lvl=v;save();});
 }
 async function startRace(){
   const C=curC(),r=curR();
@@ -1331,8 +1346,9 @@ async function startRace(){
   let d;
   try{d=await loadMap(r.map);}catch(e){showOv(`<h2>Não foi possível carregar o mapa</h2><p>Verifica a ligação à Internet e tenta outra vez.</p><button class="go" data-a="go">↻ Tentar outra vez</button><button class="go alt" data-a="menu">☰ Menu inicial</button>`,{go:startRace,menu:title});return;}
   useMap(d);
+  DIFF=NIVEIS[G.opts.lvl==='d'?'d':'n'];
   const fp=PLACES[r.from],tp=PLACES[r.to];
-  const rd={seed:r.seed,arts:r.arts,aiK:0.9+0.0125*raceIdx(G.ci,G.ri),label:C.n+' · Corrida '+(G.ri+1)+'/3',fromP:{n:fp.short,node:placeNode(fp)},toP:{n:tp.short,node:placeNode(tp)}};
+  const rd={seed:r.seed,arts:r.arts,aiK:DIFF.aiK0+DIFF.aiKs*raceIdx(G.ci,G.ri),label:C.n+' · Corrida '+(G.ri+1)+'/3'+(DIFF===NIVEIS.d?' · 🔥 Difícil':''),fromP:{n:fp.short,node:placeNode(fp)},toP:{n:tp.short,node:placeNode(tp)}};
   hideOv();document.body.classList.add('racing');
   setupRace(rd);syncBtns();PAUSED=false;
   G.max=Math.max(G.max,raceIdx(G.ci,G.ri));save();
@@ -1373,13 +1389,13 @@ FLOW.raceDone=()=>{
   const got=ARTS.filter(a=>a.got).map(a=>a.n);
   const stars=[3,2,1,1][pos]||1;
   const prev=G.res[keyOf()];
-  G.res[keyOf()]={pos:pos+1,t:Math.round(pl.time),stars:Math.max(stars,prev?prev.stars:0)};save();
+  G.res[keyOf()]={pos:pos+1,t:Math.round(pl.time),stars:Math.max(stars,prev?prev.stars:0),d:DIFF===NIVEIS.d||!!(prev&&prev.d)};save();
   const msg=pos===0?'🏆 Ganhaste a corrida!':pos===1?'🥈 Segundo lugar!':pos===2?'🥉 Terceiro lugar!':'🏁 Chegaste à meta!';
   leaveRace();
-  showOv(`<p class="sub">${C.flag} ${esc(C.n)} · Corrida ${G.ri+1} de 3</p><h2>${msg}</h2><div class="stars">${starStr(stars,3)}</div>
+  showOv(`<p class="sub">${C.flag} ${esc(C.n)} · Corrida ${G.ri+1} de 3 · nível ${DIFF.nome}</p><h2>${msg}</h2><div class="stars">${starStr(stars,3)}</div>
 <table>${rows.map((o,i)=>`<tr class="${o.k===pl?'me':''}"><td>${i+1}.º</td><td><span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${o.k.color};margin-right:6px"></span>${o.k.isPlayer?esc(G.name||'Tu'):esc(o.k.name)}</td><td>${o.est?'≈ ':''}${fmt(o.t)}</td></tr>`).join('')}</table>
 <p>📜 Apanhaste <b>${got.length} de ${r.arts.length}</b> artigos nesta corrida.${got.length<r.arts.length?' Podes repetir a corrida para apanhar os que faltam.':''}</p>
-<button class="go" data-a="go">📍 Conhecer ${esc(tp.short)} ▶</button><button class="go alt" data-a="again">↻ Repetir a corrida</button>`,{go:()=>showArrival(got),again:startRace});
+<button class="go" data-a="go">📍 Conhecer ${esc(tp.short)} ▶</button><button class="go alt" data-a="again">↻ Repetir a corrida</button>${DIFF===NIVEIS.n?'<button class="go alt" data-a="hard">🔥 Repetir no nível Difícil</button>':''}`,{go:()=>showArrival(got),again:startRace,hard:()=>{G.opts.lvl='d';save();startRace();}});
 };
 
 // ---------- chegada: animação do local, para que serve e direitos recolhidos ----------
@@ -1466,11 +1482,12 @@ ${nx?`<p><b>Próximo destino: ${esc(nx.n)} (${esc(nx.pais)}).</b> ${esc(CINFO[nx
 function certificate(){
   leaveRace();
   const got=COLLECTED.size;let st=0;for(let ci=0;ci<3;ci++)for(let ri=0;ri<3;ri++)st+=((G.res[ci+'-'+ri]||{}).stars||0)+(G.quiz[ci+'-'+ri]||0);
+  const nd=Object.values(G.res).filter(r=>r&&r.d).length;
   const date=new Date().toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'});
   showOv(`<div class="cert"><p class="sub">Clube Europeu · Rota dos Direitos</p><h1>Certificado de Piloto dos Direitos Humanos</h1>
 <p>Certifica-se que</p><div class="nm">${esc(G.name||'Piloto sem nome')}</div>
 <p>conduziu pelas ruas de Nova Iorque, Genebra e Paris, terminou as 9 corridas da Rota dos Direitos e recolheu <b>${got} dos 30 artigos</b> da Declaração Universal dos Direitos Humanos.</p>
-<div class="stars">⭐ ${st} / 54</div><p class="sub">${esc(date)}</p></div>
+<div class="stars">⭐ ${st} / 54</div>${nd?`<p><b>🔥 ${nd} de 9 corridas no nível Difícil</b></p>`:''}<p class="sub">${esc(date)}</p></div>
 <h3>Os 30 artigos da Declaração</h3><div class="arts">${Object.keys(ART).map(n=>artCard(+n,COLLECTED.has(+n))).join('')}</div>
 <button class="go gold" data-a="print">🖨️ Imprimir o certificado</button><div class="row2"><button class="go alt" data-a="pick">↻ Repetir uma corrida</button><button class="go alt" data-a="menu">☰ Menu inicial</button></div>`,{print:()=>window.print(),pick:pickRace,menu:title});
 }
