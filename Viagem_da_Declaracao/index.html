@@ -248,7 +248,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
 </div></div>
 <div id="folPrintArea"><img id="folImg" alt="Folha da turma"></div>
 <div id="fade"></div>
-<script src="three.min.js?v=4922f141"></script><script src="lib/GLTFLoader.js?v=4922f141"></script><script src="lib/SkeletonUtils.js?v=4922f141"></script><script src="lib/Sky.js?v=4922f141"></script><script src="lib/retarget.js?v=4922f141"></script>
+<script src="three.min.js?v=237cfb66"></script><script src="lib/GLTFLoader.js?v=237cfb66"></script><script src="lib/SkeletonUtils.js?v=237cfb66"></script><script src="lib/Sky.js?v=237cfb66"></script><script src="lib/retarget.js?v=237cfb66"></script>
 <script>
 {
 'use strict';
@@ -557,10 +557,11 @@ function play(P,type){P.anim={type,a:0,d:{wave:1.4,nod:1.1,cheer:1.6}[type]||1.2
 const _q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_ax=new V3();
 function updP(P,dt){P.t+=dt;let moving=false;
  if(P.path){const p=P.g.position,dx=P.path.x-p.x,dz=P.path.z-p.z,d=Math.hypot(dx,dz);
-  if(d<.06){const cb=P.path.cb;P.path=null;cb&&cb();}
+  if(P.path.via&&P.path.via.length&&d<.35){const w=P.path.via.shift();P.path.x=w.x;P.path.z=w.z;moving=true;}
+  else if(d<.06){const cb=P.path.cb;P.path=null;cb&&cb();}
   else{moving=true;const spd=P.path.fast?3.4:P.speed;const st=Math.min(d,spd*dt*(.35+.65*Math.min(1,P.walkW+P.runW+.2)));let nx=p.x+dx/d*st,nz=p.z+dz/d*st;[nx,nz]=collide(nx,nz,P);
    // ao tocar num obstáculo pára logo: deixa de andar no mesmo instante e, ao fim de um instante, larga o destino
-   if(Math.hypot(nx-p.x,nz-p.z)<st*.4){moving=false;P.stuck=(P.stuck||0)+dt;if(P.stuck>.12){P.stuck=0;const cb=P.path.cb;P.path=null;cb&&cb();}}else P.stuck=0;
+   if(Math.hypot(nx-p.x,nz-p.z)<st*.4){moving=false;P.stuck=(P.stuck||0)+dt;if(P.stuck>.12){P.stuck=0;const pa=P.path;if(pa.goal&&pa.tries<2&&Math.hypot(pa.goal.x-p.x,pa.goal.z-p.z)>.8)routeTo(P,pa.goal.x,pa.goal.z,pa.fast,pa.cb,pa.tries+1);else{P.path=null;pa.cb&&pa.cb();}}}else P.stuck=0;
    p.x=nx;p.z=nz;const tr=Math.atan2(dx,dz);let dr=tr-P.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));P.g.rotation.y+=dr*Math.min(1,dt*8);
    if(P.o.player&&P.walkW+P.runW>.5){P.stepT=(P.stepT||0)+dt;if(P.stepT>(P.runW>.5?.3:.5)){P.stepT=0;SFX.step&&SFX.step(P.runW>.5?1.3:1);}}}}
  // mistura suave entre parado e a andar
@@ -585,7 +586,7 @@ function statueOf(key,mat,sc,i){const B=BASE[key];const root=THREE.SkeletonUtils
  const mx=new THREE.AnimationMixer(root);mx.clipAction(B.clips.idle).play();mx.update(.3+i*.41);return root;}
 // carregamento dos modelos, animações, texturas e iluminação
 const HT0={w:1.67,m:1.76,r:1.78,b:1.65};
-const MODELS={w:'m/l_s_avaturn.json?v=4922f141',m:'m/l_s_avatarsdk.json?v=4922f141',r:'m/s_readyplayer.me.json?v=4922f141',b:'m/s_brunette.json?v=4922f141',x:'m/x_anim.json?v=4922f141'};
+const MODELS={w:'m/l_s_avaturn.json?v=237cfb66',m:'m/l_s_avatarsdk.json?v=237cfb66',r:'m/s_readyplayer.me.json?v=237cfb66',b:'m/s_brunette.json?v=237cfb66',x:'m/x_anim.json?v=237cfb66'};
 function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
  const keys=Object.keys(files);const fr={};const pr=()=>{let s=0;for(const k of keys)s+=fr[k]||0;onProg&&onProg(s/keys.length);};
  return Promise.all(keys.map(k=>new Promise((res,rej)=>L.load(files[k],g=>{fr[k]=1;pr();res([k,g]);},e=>{if(e.total)fr[k]=e.loaded/e.total*.95;pr();},rej)))).then(list=>{
@@ -595,10 +596,10 @@ function loadPeople(onProg){const L=new THREE.GLTFLoader();const files=MODELS;
    const hb=new THREE.Box3().setFromObject(g.scene);const HT=HT0;BASE[k]={scene:g.scene,scale:HT[k]/Math.max(1,hb.max.y-hb.min.y),clips:{idle:retargetWorld(src,xc.idle,null,tmp,null),walk:retargetWorld(src,xc.walk,null,tmp,null),run:retargetWorld(src,xc.run,null,tmp,null)}};}
  });}
 const TX={};
-function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=4922f141',wood:'t/hardwood2_diffuse.jpg?v=4922f141',woodB:'t/hardwood2_bump.jpg?v=4922f141',woodR:'t/hardwood2_roughness.jpg?v=4922f141'};
+function loadTex(){const L=new THREE.TextureLoader();const f={water:'t/waternormals.jpg?v=237cfb66',wood:'t/hardwood2_diffuse.jpg?v=237cfb66',woodB:'t/hardwood2_bump.jpg?v=237cfb66',woodR:'t/hardwood2_roughness.jpg?v=237cfb66'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();if(k==='wood')t.encoding=THREE.sRGBEncoding;TX[k]=t;res();},undefined,()=>{TX[k]=new THREE.Texture();res();}))));}
 const HDR={};
-function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=4922f141',sunrise:'t/spruit_sunrise_1k.hdr?v=4922f141'};
+function loadHDR(){const L=new THREE.RGBELoader();L.setDataType(THREE.UnsignedByteType);const f={sunset:'t/venice_sunset_1k.hdr?v=237cfb66',sunrise:'t/spruit_sunrise_1k.hdr?v=237cfb66'};
  return Promise.all(Object.keys(f).map(k=>new Promise(res=>L.load(f[k],t=>{HDR[k]=pmrem.fromEquirectangular(t).texture;t.dispose();res();},undefined,()=>res()))));}
 function loadAll(onProg){let a=0,b=0;const pr=()=>onProg&&onProg(a*.9+b*.1);
  return Promise.all([loadPeople(f=>{a=f;pr();}),loadTex().then(()=>{b=1;pr();})]);}
@@ -630,6 +631,32 @@ function mkPage(par,n,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);par
  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.75}));gl.scale.set(1.5,1.5,1);g.add(gl);
  const hit=new THREE.Mesh(sp(.5,8,6),new THREE.MeshBasicMaterial({visible:false}));g.add(hit);
  const P={n,g,m,gl,base:y,t:rnd()*6,got:false};g.traverse(o=>o.userData.page=P);PAGES.push(P);PICK.push(g);return P;}
+/* ---- caminho à volta dos obstáculos: A* numa grelha de 0,25 m, calculada uma vez por cenário ---- */
+function freeAt(x,z){const [cx,cz]=collide(x,z,null);return Math.hypot(cx-x,cz-z)<.01;}
+function navGrid(){if(CS&&CS._nav)return CS._nav;const s=.25,x0=BOUND[0],z0=BOUND[2],nx=Math.floor((BOUND[1]-x0)/s)+1,nz=Math.floor((BOUND[3]-z0)/s)+1,free=new Uint8Array(nx*nz);
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)free[i*nz+j]=freeAt(x0+i*s,z0+j*s)?1:0;
+ const N={s,x0,z0,nx,nz,free};if(CS)CS._nav=N;return N;}
+// pessoas paradas também contam como obstáculo para o caminho (o jogador não)
+let NAVPP=[];function navPeople(){NAVPP=PEOPLE.filter(Q=>!Q.o.player&&Q.g.visible&&Q.g.parent&&CS&&Q.g.parent===CS.G).map(Q=>Q.g.position);}
+function ppFree(x,z){for(const q of NAVPP)if(Math.hypot(x-q.x,z-q.z)<.7)return false;return true;}
+function clearLine(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.2);for(let k=1;k<n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;if(!freeAt(x,z)||!ppFree(x,z))return false;}return true;}
+function findPath(ax,az,bx,bz){navPeople();if(clearLine(ax,az,bx,bz))return [];
+ const N0=navGrid(),{s,x0,z0,nx,nz}=N0;const free=N0.free.slice();for(const q of NAVPP){const r=Math.ceil(.7/s),ci=Math.round((q.x-x0)/s),cj=Math.round((q.z-z0)/s);for(let a=ci-r;a<=ci+r;a++)for(let b=cj-r;b<=cj+r;b++)if(a>=0&&b>=0&&a<nx&&b<nz&&Math.hypot(x0+a*s-q.x,z0+b*s-q.z)<.7)free[a*nz+b]=0;}const cell=(x,z)=>[Math.max(0,Math.min(nx-1,Math.round((x-x0)/s))),Math.max(0,Math.min(nz-1,Math.round((z-z0)/s)))];
+ const near=([i,j])=>{if(free[i*nz+j])return [i,j];for(let r=1;r<28;r++)for(let di=-r;di<=r;di++)for(let dj=-r;dj<=r;dj++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<nx&&b<nz&&free[a*nz+b])return [a,b];}return null;};
+ const S=near(cell(ax,az)),T=near(cell(bx,bz));if(!S||!T)return null;const si=S[0]*nz+S[1],ti=T[0]*nz+T[1];
+ const g=new Float32Array(nx*nz).fill(1e9),from=new Int32Array(nx*nz).fill(-1),closed=new Uint8Array(nx*nz),H=[];
+ const push=(f,i)=>{H.push([f,i]);let k=H.length-1;while(k>0){const q=(k-1)>>1;if(H[q][0]<=H[k][0])break;[H[q],H[k]]=[H[k],H[q]];k=q;}};
+ const pop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m;}}return top;};
+ const hh=i=>Math.hypot(((i/nz)|0)-T[0],(i%nz)-T[1]);g[si]=0;push(hh(si),si);let it=0;
+ while(H.length&&it++<250000){const c=pop()[1];if(c===ti)break;if(closed[c])continue;closed[c]=1;const ci=(c/nz)|0,cj=c%nz;
+  for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;const a=ci+di,b=cj+dj;if(a<0||b<0||a>=nx||b>=nz)continue;const n=a*nz+b;if(!free[n]||closed[n])continue;
+   if(di&&dj&&!free[ci*nz+b]&&!free[a*nz+cj])continue;const ng=g[c]+(di&&dj?1.4142:1);if(ng<g[n]){g[n]=ng;from[n]=c;push(ng+hh(n),n);}}}
+ if(si!==ti&&from[ti]<0)return null;
+ const pts=[];for(let c=ti;c!==si&&c>=0;c=from[c])pts.push({x:x0+((c/nz)|0)*s,z:z0+(c%nz)*s});pts.reverse();pts.push({x:bx,z:bz});
+ const out=[];let cx=ax,cz=az,k=0;while(k<pts.length){let j=pts.length-1;while(j>k&&!clearLine(cx,cz,pts[j].x,pts[j].z))j--;out.push(pts[j]);cx=pts[j].x;cz=pts[j].z;k=j+1;}
+ return out;}
+function routeTo(P,x,z,fast,cb,tries=0){const p=P.g.position;let r=null;try{r=findPath(p.x,p.z,x,z);}catch(e){r=null;}
+ if(r&&r.length){const w=r.shift();P.path={x:w.x,z:w.z,fast,cb,via:r,goal:{x,z},tries};}else P.path={x,z,fast,cb,goal:{x,z},tries};}
 // estados da folha: trancada (cinzenta, parada), disponível (dourada, a rodar) e ao alcance (verde, maior, pronta a recolher)
 const PG_GOLD=new THREE.Color('#ffffff'),PG_GREY=new THREE.Color('#5d6470'),PG_GREEN=new THREE.Color('#5dff9a');
 function updPages(dt){for(const p of PAGES){if(!p.g.parent.visible)continue;p.t+=dt;if(p.got){p.g.visible=false;continue;}
@@ -1292,7 +1319,11 @@ const SAVE='viagem-declaracao-v1';
 const st={nome:'',av:{skin:1,hair:1,shirt:'#22506e'},got:[],stamps:[],talked:[]};
 try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)Object.assign(st,s);}catch(e){}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(st));}catch(e){}}
-let CUR=null,CS=null,PLAYER=null,inDlg=false,BUILT={};
+let CUR=null,CS=null,PLAYER=null,inDlg=false,BUILT={},PENDTALK=null;
+const TALKD=3;// a conversa só abre com a personagem a menos de 3 m
+function hdist(P){const a=P.g.position,b=PLAYER.g.position;return Math.hypot(a.x-b.x,a.z-b.z);}
+// tocar numa pessoa: se estiver perto, conversa; se estiver longe, a personagem vai até lá e a conversa abre ao chegar a 3 m
+function approach(P){if(hdist(P)<=TALKD){PENDTALK=null;PLAYER.path=null;talkTo(P);return;}PENDTALK=P;marker(P.g.position);goTo(P.g.position,()=>{},1.1);}
 const LOADED={};
 function busy(){return inDlg||['start','map','cad','art','src','fim','intro','folha'].some(i=>$(i).style.display==='flex');}
 function toast(t,ms=2600){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms);}
@@ -1339,18 +1370,18 @@ function refreshObj(){if(!CUR)return;const n=placeArts(CUR),P=PLACES[CUR];let o;
  $('obj').innerHTML=`<span class="pl">${esc(P.nome)}</span> · ${o}<small>${esc(P.sub)}</small>`;$('artN').textContent=st.got.length+'/30';
  for(const P2 of PEOPLE)P2.hi=false;if(n>=10&&!st.stamps.includes(CUR)&&!leftToTalk().length)CS.guide.hi=true;
  $('mapB').classList.toggle('pulse',st.stamps.includes(CUR)&&st.stamps.length<3);}
-function intro(){const g=CS.guide;face(g,PLAYER.g.position.x,PLAYER.g.position.z);if(!st.talked.includes(g.id))talkTo(g);else toast(PLACES[CUR].nome+': continua a explorar!');}
+function intro(){const g=CS.guide;face(g,PLAYER.g.position.x,PLAYER.g.position.z);if(!st.talked.includes(g.id)){play(g,'wave');if(hdist(g)>TALKD)toast(g.name.split(' ')[0]+' está à tua espera. A conversa abre quando chegares perto.',3200);approach(g);}else toast(PLACES[CUR].nome+': continua a explorar!');}
 
 /* ---- toque ---- */
-function tap(x,y){if(busy())return;const vis=PICK.filter(o=>o.parent&&o.parent.visible&&o.visible);
+function tap(x,y){if(busy())return;PENDTALK=null;const vis=PICK.filter(o=>o.parent&&o.parent.visible&&o.visible);
  const h=hit(x,y,vis.concat([CS.floor]));for(const i of h){const u=i.object.userData;
   if(u.page&&!u.page.got){tryPage(u.page);return;}
-  if(u.P&&u.P!==PLAYER){goTo(u.P.g.position,()=>{},1.1);talkTo(u.P);return;}
+  if(u.P&&u.P!==PLAYER){approach(u.P);return;}
   if(u.floor){const p=i.point;marker(p);PLAYER.path={x:p.x,z:p.z,fast:Math.hypot(p.x-PLAYER.g.position.x,p.z-PLAYER.g.position.z)>9};return;}}
  const gp=new V3();if(ray.ray.intersectPlane(new THREE.Plane(new V3(0,1,0),0),gp)){marker(gp);PLAYER.path={x:gp.x,z:gp.z,fast:Math.hypot(gp.x-PLAYER.g.position.x,gp.z-PLAYER.g.position.z)>9};}}
 let MK=null;function marker(p){if(!MK){MK=new THREE.Mesh(new THREE.RingGeometry(.18,.26,32),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.9,depthWrite:false}));MK.rotation.x=-Math.PI/2;scene.add(MK);}MK.position.set(p.x,.03,p.z);MK.material.opacity=.9;MK.scale.setScalar(1);}
 function goTo(t,cb,dist){const p=PLAYER.g.position;let dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz)||1;if(d<=dist+.3){face(PLAYER,t.x,t.z);cb();return;}
- PLAYER.path={x:t.x+dx/d*dist,z:t.z+dz/d*dist,fast:d>9,cb:()=>{face(PLAYER,t.x,t.z);cb();}};}
+ routeTo(PLAYER,t.x+dx/d*dist,t.z+dz/d*dist,d>9,()=>{face(PLAYER,t.x,t.z);cb();});}
 
 /* ---- conversas ---- */
 let Q=[],qDone=null,SPK=null;
@@ -1423,6 +1454,7 @@ function renderSrc(){const T2=[['fontes','Fontes'],['lugares','Onde está a Decl
  <p><b>Em Portugal.</b> O texto oficial em português foi publicado no Diário da República, I Série, n.º 57/78, de 9 de março de 1978.${S_(6)}</p>`;
  if(srcTab==='prof')h=`<p><b>Duração:</b> 35 a 50 minutos para os três lugares. Funciona em computador, tablet e telemóvel; o progresso fica guardado neste navegador.</p>
  <p><b>Como se joga:</b> arrastar roda a câmara 360º, a roda do rato ou dois dedos aproximam, tocar no chão faz andar (ou teclas W, A, S, D). Em cada lugar há 10 folhas de artigos e um desafio de 3 perguntas com o guia.</p>
+ <p><b>Conversas:</b> só abrem com a personagem a menos de 3 m. Tocar numa pessoa longe faz a personagem caminhar até ela, contornando mesas e obstáculos.</p>
  <p><b>Folhas:</b> só se recolhem depois de o aluno falar com mais de metade das pessoas do lugar; antes disso ficam cinzentas e aparece um aviso. A folha só abre com a personagem a menos de 2 m: ao chegar, fica verde e surge o botão «Recolher o artigo».</p>
  <p><b>Desafios:</b> só abrem depois de o aluno encontrar as 10 folhas e falar com todas as pessoas do lugar. Cada resposta está no que as personagens dizem ou nas folhas dos artigos. Em cada lugar há 9 perguntas e cada desafio sorteia 3, por isso quem volta a jogar encontra perguntas diferentes. As opções também aparecem por outra ordem. Depois de cada resposta, o guia explica a resposta certa.</p>
  <p><b>Perguntas para a turma:</b></p><ol>${PROF_Q.map(q=>`<li data-st="margin-bottom:6px">${esc(q)}</li>`).join('')}</ol>
@@ -1516,8 +1548,8 @@ $('fimX').onclick=()=>$('fim').style.display='none';
 document.querySelectorAll('.pb').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();ac();KEYS[k]=1;},off=()=>{KEYS[k]=0;};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);});
 $('nextB').onclick=()=>{if(busy()||!CS)return;const p=PLAYER.g.position;const left=PAGES.filter(pg=>!pg.got&&pg.g.parent===CS.G).sort((a,b)=>a.g.position.distanceTo(p)-b.g.position.distanceTo(p));
- if(!left.length){toast(st.stamps.includes(CUR)?'Já tens tudo aqui! Abre o mapa.':'Já tens as 10 folhas! Fala com '+CS.guide.name.split(' ')[0]+'.');if(!st.stamps.includes(CUR)){goTo(CS.guide.g.position,()=>talkTo(CS.guide),1.1);}return;}
- const G=pagesGate();if(!G.ok){const pp=G.left.sort((a,b)=>a.g.position.distanceTo(p)-b.g.position.distanceTo(p))[0];toast(lockedMsg(G),4800);if(pp){marker(pp.g.position);goTo(pp.g.position,()=>talkTo(pp),1.1);}return;}
+ if(!left.length){toast(st.stamps.includes(CUR)?'Já tens tudo aqui! Abre o mapa.':'Já tens as 10 folhas! Fala com '+CS.guide.name.split(' ')[0]+'.');if(!st.stamps.includes(CUR)){approach(CS.guide);}return;}
+ const G=pagesGate();if(!G.ok){const pp=G.left.sort((a,b)=>a.g.position.distanceTo(p)-b.g.position.distanceTo(p))[0];toast(lockedMsg(G),4800);if(pp)approach(pp);return;}
  const pg=left[0];if(pageDist(pg)<=PICKD){openArt(pg);return;}marker(pg.g.position);goTo(pg.g.position,()=>{},.9);toast('Quando a folha ficar verde, toca nela para a recolher.',3000);};
 $('muteB').onclick=()=>{setMute(!muted);$('muteB').textContent=muted?'Sem som':'Som';};
 $('spinB').onclick=()=>{C.spin=.7;C.spinLeft=TAU;};
@@ -1573,8 +1605,10 @@ function loop(){const raw=clock.getDelta(),dt=Math.min(.1,raw);TT+=dt;
  if(CS){// teclado
   let kx=(KEYS.d||KEYS.arrowright?1:0)-(KEYS.a||KEYS.arrowleft?1:0),kz=(KEYS.s||KEYS.arrowdown?1:0)-(KEYS.w||KEYS.arrowup?1:0);
   if(kx&&!kz&&!busy()){C.g.az-=kx*dt*1.6;kx=0;}
+  if(kx||kz)PENDTALK=null;
   if((kx||kz)&&!busy()){const f=new V3(Math.sin(C.az),0,Math.cos(C.az));const r=new V3(f.z,0,-f.x);const d=f.multiplyScalar(kz).add(r.multiplyScalar(-kx)).normalize();const p=PLAYER.g.position;PLAYER.path={x:p.x+d.x*.6,z:p.z+d.z*.6};}
   for(const P of PEOPLE)if(P.g.parent&&P.g.parent.visible)updP(P,dt);
+  if(PENDTALK){const P=PENDTALK;if(busy()||P.g.parent!==CS.G)PENDTALK=null;else if(hdist(P)<=TALKD){PENDTALK=null;PLAYER.path=null;talkTo(P);}else if(!PLAYER.path)PENDTALK=null;}
   // balões de conversa e botão «Falar com…» quando há alguém perto
   {let best=null,bd=2.8;const pp=PLAYER.g.position;for(const P of PEOPLE){if(!P.bub)continue;const vis=P.g.parent===CS.G&&!st.talked.includes(P.id)&&!(inDlg&&SPK===P);P.bub.visible=vis;
     if(vis){P.bub.position.y=P.bubY+Math.sin(TT*2.6+P.t)*.07;const s2=.42*(1+.08*Math.sin(TT*5+P.t));P.bub.scale.set(s2,s2,1);}
@@ -1604,7 +1638,7 @@ loadAll(f=>{const p=Math.round(f*100)+'%';$('loadI').style.width=p;$('inLB').sty
 }).catch(e=>{console.error(e);$('loadS').textContent='Não foi possível carregar os modelos 3D: '+(e&&e.message||e);$('intro').style.display='none';$('start').style.display='flex';});
 const idle=()=>{if($('start').style.display==='flex'){C.g.az+=.0016;}requestAnimationFrame(idle);};idle();
 if(st.stamps.length||st.got.length){$('goB').textContent='Continuar a viagem';}
-window.__T={tryPage,pagesGate,refreshObj,R,BASE,statueOf,cam,st,enter,openMap,openSrc,fimTest:()=>{st.stamps=['paris','ny','gen'];fim();},get PLAYER(){return PLAYER;},C,PAGES,openArt,closeArt,talkTo,PEOPLE,quiz,fim,BUILT,get CUR(){return CUR;},next};
+window.__T={freeAt,clearLine,collide,findPath,navGrid,approach,hdist,get PENDTALK(){return PENDTALK;},tryPage,pagesGate,refreshObj,R,BASE,statueOf,cam,st,enter,openMap,openSrc,fimTest:()=>{st.stamps=['paris','ny','gen'];fim();},get PLAYER(){return PLAYER;},C,PAGES,openArt,closeArt,talkTo,PEOPLE,quiz,fim,BUILT,get CUR(){return CUR;},next};
 loop();
 }
 </script>
