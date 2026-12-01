@@ -150,6 +150,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
 #folPrintArea{display:none}
 @media(max-width:700px){.fg{grid-template-columns:1fr}}
 @media print{body>*:not(#folPrintArea){display:none!important}#folPrintArea{display:block!important}#folPrintArea img{max-width:100%;max-height:100vh;width:auto;height:auto;display:block;margin:0 auto}@page{margin:0}html,body{background:#fff!important;overflow:visible!important;height:auto!important}}
+.about h3{font-size:17px;margin:16px 0 6px}.about ul{margin:4px 0 0;padding-left:20px;line-height:1.5}.about li{margin:4px 0}.about .abNote{font-size:14px;color:var(--soft)}.abLnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -189,7 +190,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
   <button class="btn" id="introB" disabled>Ver introdução</button>
   <button class="btn pri" id="goB">Começar a viagem</button>
  </div>
- <p class="fine" data-st="margin:0 0 16px">Lugares recriados para fins educativos, com base em fotografias e mapas. As figuras históricas são representações; guias e visitantes são inventados. Sem símbolos oficiais da ONU.</p>
+ <p class="fine" data-st="margin:0 0 16px">Lugares recriados para fins educativos, com base em fotografias e mapas. As figuras históricas são representações; guias e visitantes são inventados. Sem símbolos oficiais da ONU. <button class="abLnk" id="aboutS">Sobre este jogo e créditos</button></p>
 </div></div>
 
 <div class="ovl" id="map"><div class="card">
@@ -224,9 +225,33 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
  <h2 id="srcH">Fontes e factos</h2>
  <div class="tabs" id="srcT"></div>
  <div id="srcC"></div>
- <div class="row endBar"><button class="btn pri" id="srcOK">Fechar</button></div>
+ <div class="row endBar"><button class="btn" id="aboutF">Sobre e créditos</button><button class="btn pri" id="srcOK">Fechar</button></div>
 </div></div>
 
+<div class="ovl" id="about"><div class="card about">
+ <button class="x" id="aboutX" aria-label="Fechar">✕</button>
+ <div class="kick">Sobre este jogo</div>
+ <h2>Desenvolvido com inteligência artificial</h2>
+ <p>A Viagem da Declaração foi criada com o <b>Claude</b>, um assistente de inteligência artificial da <b>Anthropic</b>, usado através do Claude Code. O Claude escreveu o código, construiu os lugares em 3D, redigiu os textos, os diálogos e as perguntas e pesquisou os factos, a partir das ideias, dos pedidos e dos testes do autor do projeto.</p>
+ <p class="abNote">A inteligência artificial pode errar. Por isso, as citações, as datas e os números foram verificados em fontes oficiais. Se encontrares um erro, avisa o teu professor.</p>
+ <h3>Tecnologias</h3>
+ <ul>
+  <li><b>three.js r187</b> (licença MIT): o motor 3D que desenha tudo no navegador, com WebGL. Inclui o céu físico Sky (modelo de Preetham) e o carregador de modelos glTF.</li>
+  <li><b>HTML, CSS e JavaScript</b>, sem servidor nem contas. O progresso fica guardado só neste navegador.</li>
+  <li><b>Web Audio</b>: os sons são sintetizados no próprio navegador.</li>
+  <li>A folha da turma em imagem e em PDF é gerada no navegador, sem bibliotecas externas.</li>
+ </ul>
+ <h3>Pessoas, animações e texturas</h3>
+ <ul>
+  <li>Pessoas 3D: modelos de exemplo do projeto three.js, criados com Avaturn, Avatar SDK e Ready Player Me, usados só para fins educativos e não comerciais.</li>
+  <li>Animações: Mixamo (Adobe), a partir do modelo Xbot dos exemplos do three.js, adaptadas a cada pessoa por código.</li>
+  <li>Modelos otimizados com glTF-Transform.</li>
+  <li>Texturas de madeira e de água: exemplos do three.js.</li>
+  <li>Os edifícios, as salas, as estátuas e os objetos foram modelados por código.</li>
+ </ul>
+ <p class="abNote">As fontes dos factos estão no botão «Fontes».</p>
+ <div class="row endBar"><button class="btn pri" id="aboutOK">Fechar</button></div>
+</div></div>
 <div class="ovl" id="fim"><div class="card">
  <button class="x" id="fimX" aria-label="Fechar">✕</button>
  <div id="fimC"></div>
@@ -1586,6 +1611,7 @@ const folName=ext=>('folha-da-turma'+(st.folha&&st.folha.tur?'-'+st.folha.tur:''
 $('folPng').onclick=()=>{drawFolha();$('folC').toBlob(b=>saveFile(folName('png'),b),'image/png');};
 $('folPdf').onclick=()=>{drawFolha();saveFile(folName('pdf'),folPDF(st.folha.fmt));};
 $('folPrint').onclick=()=>{drawFolha();const F=st.folha;let ps=document.getElementById('pgSize');if(!ps){ps=document.createElement('style');ps.id='pgSize';document.head.appendChild(ps);}ps.textContent='@page{size:'+(F.fmt||'A4')+' portrait;margin:0}';setTimeout(()=>{try{window.print();}catch(e){toast('Não foi possível imprimir aqui. Usa «Guardar PDF».');}},200);};
+$('aboutS').onclick=$('aboutF').onclick=()=>{$('about').style.display='flex';};$('aboutX').onclick=$('aboutOK').onclick=()=>{$('about').style.display='none';};
 $('srcOK').onclick=()=>$('srcX').onclick();
 $('srcB').onclick=()=>{if(!inDlg)openSrc('fontes');};$('srcX').onclick=()=>$('src').style.display='none';
 $('profB').onclick=()=>{$('start').style.display='none';openSrc('prof');$('srcX').onclick=()=>{$('src').style.display='none';if(!CUR)$('start').style.display='flex';};};
