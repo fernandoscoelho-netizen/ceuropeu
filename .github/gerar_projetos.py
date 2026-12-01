@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IGNORAR = {"info.txt", "readme.md", "license", ".gitkeep", "desktop.ini", "thumbs.db"}
-PASTAS_IGNORADAS = {".github", ".git", "assets", "node_modules"}
+PASTAS_IGNORADAS = {".github", ".git", "assets", "node_modules", "BCK"}
 # páginas que não são o projeto principal de uma pasta
 SECUNDARIAS = re.compile(r"^(le-?me|leia-?me|readme|notas|base-de|guia|creditos|runner)", re.I)
 
