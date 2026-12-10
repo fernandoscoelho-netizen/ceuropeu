@@ -162,7 +162,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.12;text
   <button class="btn dk" id="mapB">Mapa</button>
   <button class="btn dk" id="cadB">Artigos <span class="cnt" id="artN">0/30</span></button>
   <button class="btn dk" id="srcB">Fontes</button>
-  <button class="btn dk" id="muteB" aria-label="Som">Som</button>
+  <button class="btn dk" id="muteB" aria-label="Ligar ou desligar o som" aria-pressed="false">Sem som</button>
  </div>
 </div>
 <div id="help" class="dk">Arrasta para olhar à volta · toca no chão ou usa as setas para andar · fala com quem tem um balão por cima · depois vai até às folhas e, quando ficarem verdes, toca para as recolher</div>
@@ -782,9 +782,9 @@ let hoverT=0;function hover(x,y){if(performance.now()-hoverT<80||busy())return;h
  cv.style.cursor=any?'pointer':'grab';}
 
 /* ================= SOM (tudo sintetizado: vento, cidade, pombos, passos, salas) ================= */
-let AC=null,muted=false,MST=null;
+let AC=null,muted=true,MST=null;
 function ac(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MST=AC.createGain();MST.gain.value=muted?0:1;MST.connect(AC.destination);}if(AC.state==='suspended')AC.resume();}catch(e){}return AC;}
-function setMute(m){muted=m;if(MST)MST.gain.setTargetAtTime(m?0:1,AC.currentTime,.05);}
+function setMute(m){muted=m;if(m===false){ac();MUS.next=.3;}if(MST)MST.gain.setTargetAtTime(m?0:1,AC.currentTime,.05);}
 let NBUF=null;
 function nbuf(){if(NBUF)return NBUF;const a=AC,n=a.sampleRate*3;const mk=f=>{const b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);f(d);return b;};
  NBUF={white:mk(d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}),
@@ -797,11 +797,25 @@ function burst(type,f,q,v,d,when=0,ftype='bandpass'){const a=ac();if(!a||muted)r
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b).connect(g).connect(MST);s.start(t,Math.random()*2);s.stop(t+d+.05);}
 function tone(f,d=.15,type='sine',v=.08,when=0,f2){const a=ac();if(!a||muted)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(MST);o.start(t);o.stop(t+d+.05);}
+/* música ambiente calma e suave: acordes longos e notas soltas, tudo sintetizado */
+const MUS={bus:null,next:1,i:0,
+ CH:[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,55,62]],PN:[[72,74,76,79,81],[69,72,74,76,79],[69,72,74,77,81],[67,71,74,76,79]],
+ init(){const a=AC;this.bus=gain(0);const lp=filt('lowpass',1500,.5),dl=a.createDelay(2),fb=gain(.38),df=filt('lowpass',1100,.5),wet=gain(.32);dl.delayTime.value=.48;
+  this.bus.connect(lp);lp.connect(MST);lp.connect(dl);dl.connect(df).connect(fb).connect(dl);df.connect(wet).connect(MST);this.bus.gain.setTargetAtTime(.55,a.currentTime,2.5);},
+ hz:m=>440*Math.pow(2,(m-69)/12),
+ pad(m,t,d,v){const a=AC;for(const [ty,dt,k] of [['sine',0,1],['triangle',4,.25]]){const o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=this.hz(m);o.detune.value=dt;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*k,t+3);g.gain.setValueAtTime(v*k,t+d);g.gain.linearRampToValueAtTime(0,t+d+3.5);o.connect(g).connect(this.bus);o.start(t);o.stop(t+d+3.6);}},
+ pluck(m,t,v){const a=AC;for(const [mul,k] of [[1,1],[2,.18]]){const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=this.hz(m)*mul;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*k,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+3.2);o.connect(g).connect(this.bus);o.start(t);o.stop(t+3.3);}},
+ upd(dt){if(!AC||muted||AC.state!=='running')return;if(!this.bus)this.init();this.next-=dt;if(this.next>0)return;
+  const k=this.i++%4,t=AC.currentTime+.05,D=9;this.CH[k].forEach((m,j)=>this.pad(m,t,D,j?.022:.03));
+  const n=2+Math.floor(Math.random()*3);for(let j=0;j<n;j++){const ps=this.PN[k];this.pluck(ps[Math.floor(Math.random()*ps.length)],t+1.2+j*(D/n)+Math.random()*.8,.035);}
+  this.next=D;}};
 // rajadas de vento partilhadas pelo som e pelas folhas
 const WIND={g:.5,dir:new V3(-.85,0,.5).normalize(),t:0,upd(dt){this.t+=dt;const t=this.t;let g=.42+.28*Math.sin(t*.21)+.2*Math.sin(t*.53+1.3)+.14*Math.sin(t*1.31+.4);g+=Math.max(0,Math.sin(t*.083))*.35;this.g=Math.max(.05,Math.min(1.25,g));}};
 let N0=null;const AMB={nodes:[],id:null,
  stop(){for(const n of this.nodes){try{n.stop&&n.stop();}catch(e){}try{n.disconnect();}catch(e){}}this.nodes=[];if(this.out){const o=this.out;o.gain.setTargetAtTime(0,AC.currentTime,.3);setTimeout(()=>{try{o.disconnect();}catch(e){}},1500);}this.out=null;},
- start(id){const a=ac();if(!a)return;this.stop();this.id=id;const out=gain(0);const soft=filt('lowpass',2400,.5);out.connect(soft).connect(MST);N0=soft;out.gain.setTargetAtTime(.55,a.currentTime,1.5);this.out=out;const N=this.nodes;N.push(N0);const add=(...x)=>{N.push(...x);return x[0];};
+ start(id){const a=ac();if(!a)return;this.stop();this.id=id;const out=gain(0);const soft=filt('lowpass',2400,.5);out.connect(soft).connect(MST);N0=soft;out.gain.setTargetAtTime(.18,a.currentTime,1.5);this.out=out;const N=this.nodes;N.push(N0);const add=(...x)=>{N.push(...x);return x[0];};
   if(id==='paris'){// vento nas orelhas e nas árvores, a cidade ao longe
    const wf=add(filt('lowpass',420,.7)),wg=add(gain(.16));add(nsrc('brown',wf));wf.connect(wg).connect(out);this.wf=wf;this.wg=wg;
    const hf=add(filt('bandpass',1800,.6)),hg=add(gain(.012));add(nsrc('pink',hf));hf.connect(hg).connect(out);this.hg=hg;
@@ -1635,7 +1649,7 @@ $('nextB').onclick=()=>{if(busy()||!CS)return;const p=PLAYER.g.position;const le
  if(!left.length){toast(st.stamps.includes(CUR)?'Já tens tudo aqui! Abre o mapa.':'Já tens as 10 folhas! Fala com '+CS.guide.name.split(' ')[0]+'.');if(!st.stamps.includes(CUR)){approach(CS.guide);}return;}
  const G=pagesGate();if(!G.ok){const pp=G.left.sort((a,b)=>a.g.position.distanceTo(p)-b.g.position.distanceTo(p))[0];toast(lockedMsg(G),4800);if(pp)approach(pp);return;}
  const pg=left[0];if(pageDist(pg)<=PICKD){openArt(pg);return;}marker(pg.g.position);goTo(pg.g.position,()=>{},.9);toast('Quando a folha ficar verde, toca nela para a recolher.',3000);};
-$('muteB').onclick=()=>{setMute(!muted);$('muteB').textContent=muted?'Sem som':'Som';};
+$('muteB').onclick=()=>{setMute(!muted);$('muteB').textContent=muted?'Sem som':'Som';$('muteB').setAttribute('aria-pressed',String(!muted));};
 $('spinB').onclick=()=>{C.spin=.7;C.spinLeft=TAU;};
 $('goB').onclick=()=>{st.nome=($('nome').value||'').trim().slice(0,18)||'Viajante';save();ac();$('start').style.display='none';if(PLAYER){/* reconstrói o avatar */PLAYER.g.parent&&PLAYER.g.parent.remove(PLAYER.g);PEOPLE.splice(PEOPLE.indexOf(PLAYER),1);PLAYER=null;}CS=null;CUR=null; openMap();};
 $('introB').onclick=()=>{$('start').style.display='none';playIntro(startBg);};
@@ -1707,7 +1721,7 @@ function loop(){clock.update();const raw=clock.getDelta(),dt=Math.min(.1,raw);TT
   // personagens olham para quem passa perto
   for(const P of PEOPLE){if(P===PLAYER||!P.g.parent.visible||P===SPK&&inDlg)continue;const d=P.g.position.distanceTo(p);P.look=d<3.2?p:null;}
  }
- WIND.upd(dt);AMB.upd(dt);updCam(dt);updBubs();renderFrame();requestAnimationFrame(loop);}
+ WIND.upd(dt);AMB.upd(dt);MUS.upd(dt);updCam(dt);updBubs();renderFrame();requestAnimationFrame(loop);}
 // ecrã inicial: Paris ao fundo, a rodar devagar
 $('goB').disabled=true;
 $('start').style.display='none';$('intro').style.display='flex';$('inSkip').style.display='none';$('inLoad').style.display='block';
